@@ -4,7 +4,7 @@ name: scout
 # to r-pcue-<slug>.
 on:
   workflow_dispatch:
-    inputs: {}
+
 permissions:
   contents: write
 jobs:
