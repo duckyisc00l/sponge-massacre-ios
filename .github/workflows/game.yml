@@ -96,6 +96,56 @@ jobs:
           ./godot --headless --path game --script res://tools/build_level.gd -- res://level.json 2>&1 | grep -E "LEVEL BUILT|LANDSCAPE|MATERIALS|LIGHTMAPS|LIGHTS|ANIMATIONS|ANIM |rest check|BSP|missing|ERROR|SCRIPT" | head -20 | tee -a out/lab.md
           ./godot --headless --path game --import > out/import2.log 2>&1 || true
           ls -la game/level.tscn | tee -a out/lab.md
+      - name: Project for the Mac (only what the game uses, no import cache)
+        run: |
+          cp -a game /tmp/game-lab   # the lab job gets the full imported project
+          # models are stored inside level.tscn; keep only the textures it (and the menus) load, drop the rest
+          python3 - <<'PY2' | tee -a out/lab.md
+          import os, re
+          keep = set(re.findall(r'res://(assets/[^"]+)', open('game/level.tscn', errors='replace').read()))
+          for f in ['game/main.gd', 'game/game.gd', 'game/touch.gd']:
+              keep |= set(re.findall(r'res://(assets/[^"]+)', open(f).read()))
+          removed = 0; size = 0
+          for top in ['game/assets/meshes', 'game/assets/tex']:
+              for d, _, fs in os.walk(top):
+                  for f in fs:
+                      rel = os.path.join(d, f)[len('game/'):]
+                      base = rel[:-len('.import')] if rel.endswith('.import') else rel
+                      if base not in keep:
+                          size += os.path.getsize(os.path.join('game', rel)); os.remove(os.path.join('game', rel)); removed += 1
+          print(f'trimmed {removed} unused files ({size // 1048576} MB); kept {len(keep)} referenced assets')
+          PY2
+          du -sh game/assets/* game/level.tscn | tee -a out/lab.md
+          rm -rf game/.godot
+          tar -czf project.tgz game
+          ls -la project.tgz
+      - uses: actions/upload-artifact@v4
+        with: { name: project, path: project.tgz, retention-days: 7 }
+      - name: Hand the imported project to the lab job
+        run: |
+          mkdir -p out; cp -a out /tmp/game-lab/.lab-out
+          tar -cf - -C /tmp game-lab | zstd -T0 -3 -q -o lab.tar.zst; cp godot lab-godot; ls -la lab.tar.zst
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab
+          retention-days: 2
+          compression-level: 0
+          path: |
+            lab.tar.zst
+            lab-godot
+  lab:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: lab }
+      - name: Unpack
+        run: |
+          sudo apt-get update -q > /dev/null 2>&1; sudo apt-get install -y -q xvfb zstd > /dev/null 2>&1 || true
+          zstd -dc lab.tar.zst | tar -xf -; mv game-lab game; mv game/.lab-out out; mv lab-godot godot; chmod +x godot
       - name: Lab (Linux, screenshots)
         run: |
           mkdir -p out/shots; export SHOT_DIR=$GITHUB_WORKSPACE/out/shots
@@ -125,30 +175,6 @@ jobs:
           run lm-patty LAB_AUTOSTART=1 LAB_AT="-80.1,1.9,9.4,0" LAB_LMDEBUG=1 LAB_SHOTS="4.5:lm-patty"
           run kitchen LAB_AUTOSTART=1 LAB_AT="-124.0,1.6,14.0,180" LAB_LIGHT=1 LAB_PATTIES=7 LAB_SHOTS="5:kitchen-door"
           ls out/shots | tee -a out/lab.md
-      - name: Project for the Mac (only what the game uses, no import cache)
-        run: |
-          # models are stored inside level.tscn; keep only the textures it (and the menus) load, drop the rest
-          python3 - <<'PY2' | tee -a out/lab.md
-          import os, re
-          keep = set(re.findall(r'res://(assets/[^"]+)', open('game/level.tscn', errors='replace').read()))
-          for f in ['game/main.gd', 'game/game.gd', 'game/touch.gd']:
-              keep |= set(re.findall(r'res://(assets/[^"]+)', open(f).read()))
-          removed = 0; size = 0
-          for top in ['game/assets/meshes', 'game/assets/tex']:
-              for d, _, fs in os.walk(top):
-                  for f in fs:
-                      rel = os.path.join(d, f)[len('game/'):]
-                      base = rel[:-len('.import')] if rel.endswith('.import') else rel
-                      if base not in keep:
-                          size += os.path.getsize(os.path.join('game', rel)); os.remove(os.path.join('game', rel)); removed += 1
-          print(f'trimmed {removed} unused files ({size // 1048576} MB); kept {len(keep)} referenced assets')
-          PY2
-          du -sh game/assets/* game/level.tscn | tee -a out/lab.md
-          rm -rf game/.godot
-          tar -czf project.tgz game
-          ls -la project.tgz
-      - uses: actions/upload-artifact@v4
-        with: { name: project, path: project.tgz, retention-days: 7 }
       - name: Publish lab report to r-lab
         if: always()
         run: |
