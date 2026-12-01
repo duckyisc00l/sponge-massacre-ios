@@ -272,7 +272,7 @@ foreach (var map in maps)
                         else
                         {
                             var b = model.Points[surf.pBase];
-                            uvs.Add((((pv - b) | model.Vectors[surf.vTextureU]) / 128f, ((pv - b) | model.Vectors[surf.vTextureV]) / 128f)); lus.Add((0, 0));
+                            uvs.Add((((pv - b) | model.Vectors[surf.vTextureU]) / 100f, ((pv - b) | model.Vectors[surf.vTextureV]) / 100f)); lus.Add((0, 0));
                         }
                     }
                     for (var i = 1; i + 1 < pts.Count; i++)   // triangle fan
