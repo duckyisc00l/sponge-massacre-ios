@@ -372,7 +372,8 @@ foreach (var file in provider.Files.Keys.Where(k => k.EndsWith(".uasset", String
                     var p2 = Gltf.SwapYZ(pos * 0.01f); var q2 = Gltf.SwapYZ(q); var s2 = Gltf.SwapYZ(sc);
                     P.AddRange([p2.X, p2.Y, p2.Z]); R.AddRange([q2.X, q2.Y, q2.Z, q2.W]); S.AddRange([s2.X, s2.Y, s2.Z]);
                 }
-                tracks[refs.FinalRefBoneInfo[b].Name.Text] = new { p = P, r = R, s = S };
+                var rp = Gltf.SwapYZ(refs.FinalRefBonePose[b].Translation * 0.01f); var rq = Gltf.SwapYZ(refs.FinalRefBonePose[b].Rotation);
+                tracks[refs.FinalRefBoneInfo[b].Name.Text] = new { p = P, r = R, s = S, rp = new[] { rp.X, rp.Y, rp.Z }, rq = new[] { rq.X, rq.Y, rq.Z, rq.W } };
             }
             var o = Path.Combine(outDir, "anims", file[..^7] + ".json");
             Directory.CreateDirectory(Path.GetDirectoryName(o)!);

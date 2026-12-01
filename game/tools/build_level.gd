@@ -207,22 +207,40 @@ func _animated(glb: String, anim_json: String, root: Node) -> Node3D:
 
 # Build a looping Animation from the exported bone keyframes for a skeleton inside `base`
 func make_animation(d: Dictionary, sk: Skeleton3D, base: Node) -> Animation:
-	var a = Animation.new(); var fps = max(1.0, float(d["fps"])); var n = int(d["frames"])
+	var a = Animation.new(); a.resource_name = str(d.get("name", "")); var fps = max(1.0, float(d["fps"])); var n = int(d["frames"])
 	a.length = max(0.1, (n - 1) / fps) if n > 1 else 0.1
 	a.loop_mode = Animation.LOOP_LINEAR
 	var skp = str(base.get_path_to(sk))
+	# Godot's importer can rescale the skeleton, so positions are applied as offsets from the rest pose, scaled to match
+	var ratios = []
+	for bone in d["tracks"]:
+		var bi = sk.find_bone(bone)
+		if bi < 0 or not d["tracks"][bone].has("rp"): continue
+		var rp = d["tracks"][bone]["rp"]; var ue = Vector3(rp[0], rp[1], rp[2]).length(); var gd = sk.get_bone_rest(bi).origin.length()
+		if ue > 1e-4 and gd > 1e-6: ratios.append(gd / ue)
+	ratios.sort(); var k = ratios[ratios.size() / 2] if ratios.size() > 0 else 1.0
+	if anim_stats["characters"] < 3: print("ANIM ", a.resource_name, " scale ratio ", k, " bones ", ratios.size())
+	var first = true
 	for bone in d["tracks"]:
 		var bi = sk.find_bone(bone)
 		if bi < 0: bi = sk.find_bone(str(bone).validate_node_name())
 		if bi < 0: anim_stats["missing_bones"] += 1; continue
 		var tr = d["tracks"][bone]; var path = NodePath(skp + ":" + sk.get_bone_name(bi))
+		var rest: Transform3D = sk.get_bone_rest(bi)
+		var rp = Vector3(tr["rp"][0], tr["rp"][1], tr["rp"][2]) if tr.has("rp") else Vector3.ZERO
+		var rq = Quaternion(tr["rq"][0], tr["rq"][1], tr["rq"][2], tr["rq"][3]).normalized() if tr.has("rq") else Quaternion.IDENTITY
+		var gq = rest.basis.get_rotation_quaternion()
+		if first and anim_stats["characters"] < 3:
+			print("  rest check ", bone, " godot ", rest.origin, " ", gq, " | unreal ", rp * k, " ", rq); first = false
 		var tp = a.add_track(Animation.TYPE_POSITION_3D); a.track_set_path(tp, path)
 		var trr = a.add_track(Animation.TYPE_ROTATION_3D); a.track_set_path(trr, path)
 		var P = tr["p"]; var R = tr["r"]
 		for f in range(min(n, R.size() / 4)):
 			var t = f / fps
-			a.position_track_insert_key(tp, t, Vector3(P[f * 3], P[f * 3 + 1], P[f * 3 + 2]))
-			a.rotation_track_insert_key(trr, t, Quaternion(R[f * 4], R[f * 4 + 1], R[f * 4 + 2], R[f * 4 + 3]).normalized())
+			var pos = Vector3(P[f * 3], P[f * 3 + 1], P[f * 3 + 2])
+			a.position_track_insert_key(tp, t, rest.origin + (pos - rp) * k)
+			var q = Quaternion(R[f * 4], R[f * 4 + 1], R[f * 4 + 2], R[f * 4 + 3]).normalized()
+			a.rotation_track_insert_key(trr, t, (gq * rq.inverse() * q).normalized())
 		anim_stats["tracks"] += 1
 	return a
 
