@@ -349,9 +349,9 @@ static List<object?> Mats(CUE4Parse.UE4.Objects.UObject.FPackageIndex?[]? over, 
         var ptr = (over != null && i < over.Length && over[i] != null && !over[i]!.IsNull) ? over[i] : (defaults != null && i < defaults.Length ? defaults[i] : null);
         if (ptr == null || !ptr.TryLoad<CUE4Parse.UE4.Assets.Exports.Material.UMaterialInterface>(out var m)) { res.Add(null); continue; }
         var prm = new CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2();
-        try { m.GetParams(prm, CUE4Parse.UE4.Assets.Exports.Material.EMaterialDepth.AllLayersNoRef); } catch { }
+        try { m.GetParams(prm, CUE4Parse.UE4.Assets.Exports.Material.EMaterialDepth.AllLayers); } catch { }   // cooked materials keep only their referenced textures
         string? tex = null;
-        if (prm.TryGetTexture2d(out var t, CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2.Diffuse[0])) tex = t.GetPathName();
+        if (prm.TryGetTexture2d(out var t, CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2.Diffuse[0].Prepend(CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2.FallbackDiffuse).ToArray())) tex = t.GetPathName();
         else
             foreach (var kv in prm.Textures)
                 if (!System.Text.RegularExpressions.Regex.IsMatch(kv.Key, CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2.RegexNormals + "|" + CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2.RegexSpecularMasks, System.Text.RegularExpressions.RegexOptions.IgnoreCase)
