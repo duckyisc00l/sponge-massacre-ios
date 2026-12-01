@@ -1,0 +1,125 @@
+# Build res://level.tscn from the Unreal level exported by ue2godot (skill step X4).
+# Run in CI: godot --headless --path game --script res://tools/build_level.gd -- res://level.json
+# Every Unreal actor becomes a Node3D named "A_<actor name>" holding its models, lights and collision, so the
+# game logic (game.gd) can show, hide, move or remove a whole actor the way the original level script does.
+extends SceneTree
+
+# actors whose parts never collide (pickups, characters, the player's own gun, effects)
+const NO_COLLISION := ["BP_KeyPart", "Key_BP", "SpongeBoB_AI", "Dissapier", "FirstPersonCharacter", "Decal", "Blood"]
+var cache := {}   # glb path -> [[mesh, transform relative to the glb root], ...]
+
+func _init():
+	var args = OS.get_cmdline_user_args()
+	var data = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
+	var root = Node3D.new(); root.name = "Level"
+	var actors := {}
+	var placed := 0; var missing := {}; var shapes := 0
+	for m in data["meshes"]:
+		var path = "res://assets/meshes/" + str(m["mesh"]).trim_prefix("/")
+		if not ResourceLoader.exists(path): missing[path] = true; continue
+		var actor = str(m.get("actor", "none"))
+		var an = _actor_node(root, actors, actor)
+		var xf = m["xf"]
+		var inst = Node3D.new(); inst.name = str(m["name"]).validate_node_name()
+		inst.transform = _xf(xf)
+		an.add_child(inst, true); inst.owner = root
+		var visible = bool(m.get("visible", true))
+		var skel = bool(m.get("skel", false))
+		var collide = not skel and not _no_collision(actor)
+		for pair in _meshes(path):
+			var mi = MeshInstance3D.new(); mi.mesh = pair[0]; mi.transform = pair[1]
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if skel else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			inst.add_child(mi); mi.owner = root
+			if collide:
+				var body = StaticBody3D.new(); body.name = "Body"
+				var cs = CollisionShape3D.new(); cs.shape = mi.mesh.create_trimesh_shape()
+				body.add_child(cs); mi.add_child(body); body.owner = root; cs.owner = root; shapes += 1
+				if not visible: body.collision_layer = 0   # hidden in game: no collision until the level script shows it
+		inst.visible = visible
+		if skel: inst.set_meta("skel", true)
+		placed += 1
+	# Unreal's terrain (landscape): one mesh, placed at the landscape actor, scaled to metres
+	for l in data.get("landscapes", []):
+		var p = "res://assets/meshes/" + str(l["path"]).split(":")[0].split(".")[0].trim_prefix("/") + "/" + str(l["path"]).split(".")[-1] + ".glb"
+		p = p.replace("res://assets/meshes/" + str(l["path"]).split(".")[0], "")
+		var found = _find("res://assets/meshes", "Landscape")
+		if found == "": print("LANDSCAPE: glb not found"); continue
+		var land = Node3D.new(); land.name = "A_Landscape"; root.add_child(land); land.owner = root
+		var aabb := AABB()
+		for pair in _meshes(found):
+			var mi = MeshInstance3D.new(); mi.mesh = pair[0]; mi.transform = pair[1]
+			land.add_child(mi); mi.owner = root
+			aabb = aabb.merge(pair[1] * mi.mesh.get_aabb())
+		var t = _xf(l)
+		var s = 1.0 if aabb.size.x < 2000.0 else 0.01   # glb in quads/metres vs centimetres
+		land.transform = Transform3D(t.basis.orthonormalized().scaled(Vector3(s, s, s)), t.origin)
+		var sand = StandardMaterial3D.new(); sand.albedo_color = Color(0.86, 0.78, 0.55); sand.roughness = 1.0
+		for mi in land.get_children():
+			for i in mi.mesh.get_surface_count(): mi.set_surface_override_material(i, sand)
+			var body = StaticBody3D.new(); var cs = CollisionShape3D.new(); cs.shape = mi.mesh.create_trimesh_shape()
+			body.add_child(cs); mi.add_child(body); body.owner = root; cs.owner = root
+		print("LANDSCAPE: %s aabb %s scale %s -> world %s" % [found, aabb, s, land.transform * aabb])
+	# invisible walls (BlockingVolume brushes are 2 m cubes scaled by the actor)
+	for o in data.get("objects", []):
+		if o["cls"] == "BlockingVolume":
+			var an = _actor_node(root, actors, o["name"])
+			var body = StaticBody3D.new(); body.name = "Wall"
+			var cs = CollisionShape3D.new(); var box = BoxShape3D.new()
+			var sc = o["scale"]; box.size = Vector3(abs(sc[0]), abs(sc[1]), abs(sc[2])) * 2.0
+			cs.shape = box; body.add_child(cs)
+			var q = o["rot"]; body.transform = Transform3D(Basis(Quaternion(q[0], q[1], q[2], q[3]).normalized()), _v(o["pos"]))
+			an.add_child(body); body.owner = root; cs.owner = root
+			if o["name"] == "BlockingVolume8_6": body.collision_layer = 0   # the level script turns this one on later
+	# lights (their brightness isn't exported: use moderate defaults)
+	var nl := 0
+	for l in data.get("lights", []):
+		var an = _actor_node(root, actors, str(l.get("actor", l["name"])))
+		var lt: Light3D
+		match l["kind"]:
+			"PointLight": var o = OmniLight3D.new(); o.omni_range = 7.0; lt = o; lt.light_energy = 1.2
+			"SpotLight": var sp = SpotLight3D.new(); sp.spot_range = 12.0; sp.spot_angle = 40.0; lt = sp; lt.light_energy = 2.5
+			_: continue
+		lt.light_color = Color(1.0, 0.86, 0.7)
+		var t = _xf(l["xf"]); lt.transform = Transform3D(t.basis.orthonormalized() * Basis(Vector3.UP, -PI / 2), t.origin)
+		an.add_child(lt); lt.owner = root; nl += 1
+	var scene = PackedScene.new(); scene.pack(root)
+	ResourceSaver.save(scene, "res://level.tscn")
+	print("LEVEL BUILT: placed %d meshes, %d actors, %d collision shapes, %d lights, missing %d files" % [placed, actors.size(), shapes, nl, missing.size()])
+	for k in missing.keys().slice(0, 10): print("  missing ", k)
+	quit()
+
+func _actor_node(root, actors, actor):
+	if actors.has(actor): return actors[actor]
+	var n = Node3D.new(); n.name = ("A_" + actor).validate_node_name()
+	root.add_child(n); n.owner = root; actors[actor] = n
+	return n
+
+func _no_collision(actor):
+	for p in NO_COLLISION:
+		if actor.begins_with(p): return true
+	return false
+
+func _meshes(path):
+	if cache.has(path): return cache[path]
+	var src = (load(path) as PackedScene).instantiate()
+	var out = []
+	for mi in src.find_children("*", "MeshInstance3D", true, false):
+		var t = Transform3D.IDENTITY; var n = mi
+		while n != null and n != src: t = n.transform * t; n = n.get_parent()
+		out.append([mi.mesh, t])
+	src.free()
+	cache[path] = out
+	return out
+
+func _find(dir, name_part):
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".glb") and f.contains(name_part): return dir + "/" + f
+	for d in DirAccess.get_directories_at(dir):
+		var r = _find(dir + "/" + d, name_part)
+		if r != "": return r
+	return ""
+
+static func _v(a): return Vector3(a[0], a[1], a[2])
+static func _xf(x):
+	var r = x["rot"]; var s = x["scale"]
+	return Transform3D(Basis(Quaternion(r[0], r[1], r[2], r[3]).normalized()).scaled(Vector3(s[0], s[1], s[2])), _v(x["pos"]))

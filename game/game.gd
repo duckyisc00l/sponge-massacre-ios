@@ -1,0 +1,484 @@
+# The level (FirstPersonExampleMap) and its logic, rebuilt from the decompiled blueprints:
+#   FirstPersonCharacter (move, look, shoot, flashlight F, pause), BP_HealthComp, FirstPersonProjectile (20 damage),
+#   SpongeBoB_AI* (see -> chase; touch -> laugh and vanish, or jumpscare -> EndingDead), Dissapier (piano jumpscare),
+#   BP_KeyPart (krabby patties), BP_KeyDoor (needs 7), Key_BP (crowbar, press E), LockedDoor_BP (planks, needs crowbar),
+#   and the level blueprint's triggers (door into the house, hint, invisible wall, lights off, Patrick, Plankton room,
+#   end cutscene, ending 2).
+extends Node3D
+
+const SND := "res://assets/sounds/SpongeMassacre/Content/"
+const WALK_SPEED := 6.0        # UE CharacterMovement default MaxWalkSpeed 600 cm/s
+const JUMP := 4.2              # UE JumpZVelocity 420 cm/s
+const AI_SPEED := 5.0
+const EYE := 0.64              # FirstPersonCamera sits 64 cm above the capsule centre
+
+var main
+var data := {}
+var level: Node3D
+var objs := {}                 # actor name -> object entry from level.json
+var player: CharacterBody3D
+var cam: Camera3D
+var gun: Node3D
+var flashlight: SpotLight3D
+var touch                      # touch.gd overlay
+var patties := 0
+var has_key := false
+var locked := false            # movement disabled (cutscene)
+var fired := {}
+var triggers := []
+var ais := []
+var shake := 0.0
+var gun_kick := 0.0
+var planks: Node3D = null
+var door_msg_ready := true
+var door_open := false
+var door_away := 0.0
+var t0 := 0
+
+func _ready():
+	t0 = Time.get_ticks_msec()
+	data = JSON.parse_string(FileAccess.get_file_as_string("res://level.json"))
+	for o in data["objects"]: objs[o["name"]] = o
+	level = load("res://level.tscn").instantiate(); add_child(level)
+	_environment()
+	_player()
+	_ambient()
+	_ais()
+	_triggers()
+	for n in level.get_children():
+		if n.name.begins_with("A_BP_KeyPart") or n.name.begins_with("A_Key_BP"): n.set_meta("spin", true)
+	touch = load("res://touch.gd").new(); touch.game = self; add_child(touch)
+	apply_quality(main.quality)
+	_lab_setup()
+
+# ---------- world ----------
+func _environment():
+	var env = WorldEnvironment.new(); var e = Environment.new()
+	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.02, 0.05, 0.09)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.45, 0.5, 0.6); e.ambient_light_energy = 0.55
+	e.fog_enabled = true; e.fog_light_color = Color(0.05, 0.1, 0.16); e.fog_density = 0.02   # ExponentialHeightFog
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.environment = e; add_child(env)
+	var sun = DirectionalLight3D.new(); sun.light_energy = 0.35; sun.light_color = Color(0.6, 0.7, 0.9)
+	sun.rotation_degrees = Vector3(-55, -30, 0); add_child(sun)
+
+func _player():
+	var o = objs.get("FirstPersonCharacter_C_1", {"pos": [-5.37, 2.05, 1.82], "rot": [0, 0, 0, 1]})
+	player = CharacterBody3D.new(); player.name = "Player"
+	var cs = CollisionShape3D.new(); var cap = CapsuleShape3D.new(); cap.radius = 0.42; cap.height = 1.92
+	cs.shape = cap; player.add_child(cs)
+	player.floor_snap_length = 0.3; player.floor_max_angle = deg_to_rad(50)
+	add_child(player)
+	player.global_position = _v(o["pos"])
+	var fwd = Basis(_q(o["rot"])) * Vector3(1, 0, 0)    # UE actors face +X
+	player.rotation.y = atan2(-fwd.x, -fwd.z)
+	cam = Camera3D.new(); cam.position = Vector3(0, EYE, 0); cam.fov = 90.0; cam.near = 0.05; cam.far = 300.0
+	player.add_child(cam); cam.current = true
+	flashlight = SpotLight3D.new(); flashlight.spot_range = 25.0; flashlight.spot_angle = 28.0; flashlight.light_energy = 6.0
+	flashlight.shadow_enabled = true; flashlight.position = Vector3(0.15, -0.1, 0); flashlight.visible = false
+	cam.add_child(flashlight)
+	# the character's own pistol (Beretta parts placed with the player in the level) goes into the view
+	gun = Node3D.new(); gun.name = "Gun"; cam.add_child(gun)
+	var src = level.get_node_or_null("A_FirstPersonCharacter_C_1")
+	if src:
+		var cam_xf = Transform3D(player.global_transform.basis, player.global_position + Vector3(0, EYE, 0))
+		for c in src.get_children():
+			if c.has_meta("skel") or not c.name.begins_with("Beretta"): continue
+			var g = c.global_transform; src.remove_child(c); gun.add_child(c)
+			c.transform = cam_xf.affine_inverse() * g; c.visible = true
+		src.queue_free()
+	if gun.get_child_count() == 0:   # fallback position if the pistol parts are missing
+		var b = MeshInstance3D.new(); var bm = BoxMesh.new(); bm.size = Vector3(0.05, 0.1, 0.22); b.mesh = bm
+		b.position = Vector3(0.22, -0.2, -0.45); gun.add_child(b)
+	for mi in gun.find_children("*", "MeshInstance3D", true, false): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for b in gun.find_children("*", "StaticBody3D", true, false): b.queue_free()
+
+func _ambient():
+	var map = {"Police_Siren": "Sound/Police_siren/Police_Siren_Sound_Effect", "Ambient1": "Sound/AmbientMusic/Ambient1",
+		"clarinet": "Sound/Clarinet/clarinet", "Saw": "Sound/Saw/Saw", "planktons_death": "Sound/PlanktonsDeath/planktons_death"}
+	for o in data["objects"]:
+		if o["cls"] != "AmbientSound": continue
+		for k in map:
+			if o["name"].begins_with(k):
+				var a = AudioStreamPlayer3D.new(); a.name = "Snd_" + o["name"]; a.stream = _snd(map[k], true)
+				a.unit_size = 6.0; a.max_distance = 45.0; add_child(a); a.global_position = _v(o["pos"]); a.play()
+
+func _ais():
+	for o in data["objects"]:
+		if not o["cls"].begins_with("SpongeBoB_AI"): continue
+		var src = level.get_node_or_null("A_" + o["name"])
+		if src == null: continue
+		var killer = o["cls"] in ["SpongeBoB_AI2_C", "SpongeBoB_AI3_C", "SpongeBoB_AI5_C"]   # the ones with BP_HealthComp
+		var body = CharacterBody3D.new(); body.name = "AI_" + o["name"]; body.collision_layer = 2; body.collision_mask = 1
+		var cs = CollisionShape3D.new(); var cap = CapsuleShape3D.new(); cap.radius = 0.4; cap.height = 1.8; cs.shape = cap; body.add_child(cs)
+		add_child(body); body.global_position = _v(o["pos"])
+		for c in src.get_children():
+			var g = c.global_transform; src.remove_child(c); body.add_child(c); c.global_transform = g
+			c.visible = false   # PawnSensing shows the mesh and light when he sees you
+		src.queue_free()
+		var audio = AudioStreamPlayer3D.new(); audio.stream = _snd("Sound/ChaseMusic/SpongeBobChaseMusic", true)
+		audio.unit_size = 10.0; audio.max_distance = 60.0; body.add_child(audio)
+		ais.append({"body": body, "killer": killer, "health": 100.0, "sees": false, "lost": 0.0, "audio": audio, "next_look": 0.0, "dead": false})
+
+# ---------- triggers (TriggerBox / TriggerVolume actors and the blueprint actors' boxes) ----------
+func _triggers():
+	_trig("EnterDoorTriggerBox", 1.2, _enter_house)
+	_trig("HintBox1", 1.5, func(): main.show_message("Pro gamer hint: Turn on your flashlight with the f key", 4.0))
+	_trig("PatrickTickOfVisable", 1.6, _patrick)
+	_trig("invisibleWallTriggerBox", 1.2, _invisible_wall)
+	_trig("LightsTurnOff", 1.2, _lights_off)
+	_trig("TriggerBox2_3", 1.2, _plankton_room)
+	_trig("CutsceneEndTrigger", 1.2, _end_cutscene)
+	_trig("Ending2Trigger", 1.2, _ending2)
+	_trig("Dissapier_2", 1.6, _dissapier)
+
+func _trig(name, half, fn):
+	if objs.has(name): triggers.append({"name": name, "pos": _v(objs[name]["pos"]), "half": half, "fn": fn})
+
+func _check_triggers():
+	var p = player.global_position
+	for t in triggers:
+		if fired.has(t["name"]): continue
+		var d = (p - t["pos"]).abs()
+		if d.x < t["half"] and d.z < t["half"] and d.y < 2.2:
+			fired[t["name"]] = true; t["fn"].call()
+
+func _enter_house():   # MetalDoorOpen, then into the house; Objective1 2 s later
+	_play2d("Sound/DoorOpen/MetalDoorOpen")
+	locked = true
+	await main.fade(true, 0.5)
+	_teleport(_ue(-11567.8525, 1233.7504, 179.0))
+	locked = false
+	main.fade(false, 1.0)
+	await get_tree().create_timer(2.0).timeout
+	main.show_message("Objective: Find 7 krabby patties to open the secret door in the kitchen", 5.0)
+
+func _patrick():
+	_play2d("Sound/Walk1/SpongeBobWalk1")
+	_hide("Injured_Idle_14"); _hide("PointLight25")
+
+func _invisible_wall():
+	_show_collide("CubeInvisible")
+	_free("BP_KeyPart5")
+	_play2d("Sound/PianoScare/Piano_jumpscare")
+	await get_tree().create_timer(5.0).timeout
+	_hide("CubeInvisible", true)
+
+func _lights_off():
+	_hide("SpotLight2_6"); _hide("PointLight30_3")
+	_play2d("Sound/LightsBreak/LightBreak")
+	var saw = get_node_or_null("Snd_Saw_5")
+	if saw: saw.stop()
+
+func _plankton_room():   # spawns the planked-up door (LockedDoor_BP) by the secret door
+	_spawn_planks(_ue(-12133.714, 1699.3237, 235.96315))
+
+func _end_cutscene():   # EndCutScene (12 s): you watch SpongeBob in his secret room
+	locked = true; flashlight.light_energy = 0.0
+	var sb = level.get_node_or_null("A_Sitting_Idle_5")
+	if sb: _look_at(_centre(sb) + Vector3(0, 0.3, 0))
+	_play2d("Sound/CreepyMusic/SpongeBob_Production_Music_Shock")
+	await get_tree().create_timer(8.0).timeout
+	_play2d("Sound/ShotgunSounds/Shotgun_Sound_Effects")
+	await main.fade(true, 0.15)
+	_hide("Sitting_Idle_5"); _show("spongebob_drunk_bind_Anim_8"); _show("Blood"); _hide("Shotgun_14")
+	var bv = level.get_node_or_null("A_BlockingVolume8_6/Wall")
+	if bv: bv.collision_layer = 1
+	await get_tree().create_timer(3.0).timeout
+	main.fade(false, 1.0)
+	locked = false; flashlight.light_energy = 6.0
+
+func _ending2():
+	locked = true
+	await main.fade(true, 1.5)
+	main.end_game(2)
+
+func _dissapier():
+	_play2d("Sound/PianoScare/Piano_jumpscare")
+	var n = level.get_node_or_null("A_Dissapier_2")
+	if n:
+		for c in n.get_children(): c.rotate_x(deg_to_rad(39))
+	await get_tree().create_timer(0.2).timeout
+	_free("Dissapier_2")
+
+# ---------- frame ----------
+func _physics_process(dt):
+	if player == null: return
+	var mv: Vector2 = touch.move if touch else Vector2.ZERO
+	mv += Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if lab_move_until > 0 and _secs() < lab_move_until: mv = lab_move
+	if locked: mv = Vector2.ZERO
+	var dir = (player.transform.basis * Vector3(mv.x, 0, mv.y))
+	dir = dir.normalized() * min(mv.length(), 1.0)
+	player.velocity.x = dir.x * WALK_SPEED; player.velocity.z = dir.z * WALK_SPEED
+	player.velocity.y = 0.0 if player.is_on_floor() else player.velocity.y - 9.8 * dt
+	player.move_and_slide()
+	if player.global_position.y < -40: _teleport(_v(objs["FirstPersonCharacter_C_1"]["pos"]))   # fell out of the world
+	_check_triggers()
+	_pickups()
+	_key_door()
+	for a in ais: _ai(a, dt)
+
+func _process(dt):
+	for n in level.get_children():
+		if n.has_meta("spin"):
+			for c in n.get_children(): c.rotate_y(dt * 1.6)   # RotatingMovement
+	if shake > 0:
+		shake = max(0.0, shake - dt)
+		cam.h_offset = randf_range(-1, 1) * shake * 0.12; cam.v_offset = randf_range(-1, 1) * shake * 0.12
+	else: cam.h_offset = 0; cam.v_offset = 0
+	gun_kick = max(0.0, gun_kick - dt * 6.0)
+	gun.position = Vector3(0, 0, gun_kick * 0.06); gun.rotation.x = gun_kick * 0.25
+	if touch: touch.can_use = _usable() != ""
+	_lab_tick()
+
+# ---------- input actions (touch buttons call these) ----------
+func look(rel: Vector2):
+	if locked: return
+	player.rotate_y(-rel.x * 0.0045)
+	cam.rotation.x = clamp(cam.rotation.x - rel.y * 0.0045, -1.45, 1.45)
+
+func jump():
+	if not locked and player.is_on_floor(): player.velocity.y = JUMP
+
+func toggle_light():
+	flashlight.visible = not flashlight.visible
+
+func pause():
+	main.pause_menu()
+
+func shoot():
+	if locked: return
+	_play2d("Sound/Weapons/9mm_shoot")
+	shake = max(shake, 0.15); gun_kick = 1.0
+	var from = cam.global_position; var to = from - cam.global_transform.basis.z * 120.0
+	var q = PhysicsRayQueryParameters3D.create(from, to, 1 | 2, [player.get_rid()])
+	var hit = get_world_3d().direct_space_state.intersect_ray(q)
+	if hit and hit.collider:
+		for a in ais:
+			if a["body"] == hit.collider and a["killer"] and not a["dead"]:
+				_play2d("Sound/Hitmarker/Hit_Marker_sound_effect")
+				a["health"] -= 20.0                   # FirstPersonProjectile: ApplyDamage 20
+				if a["health"] <= 0: a["dead"] = true; a["audio"].stop(); a["body"].queue_free()
+
+func use():
+	match _usable():
+		"key":
+			has_key = true
+			var k = _first("Key_BP")
+			_play3d("Sound/Pickup/FOLEY_TOWEL_DRY_PICK_UP_FLOOR_01", _centre(k)); k.queue_free()
+			main.show_message("You pickd up a crowbar")
+		"planks":
+			if has_key: _break_planks()
+			else: main.show_message("Looks like i need a crowbar")
+
+func _usable() -> String:
+	var k = _first("Key_BP")
+	if k and _centre(k).distance_to(player.global_position) < 1.8: return "key"
+	if planks and is_instance_valid(planks) and not planks.has_meta("broken") and planks.global_position.distance_to(player.global_position) < 2.4: return "planks"
+	return ""
+
+# ---------- pickups and doors ----------
+func _pickups():
+	for n in level.get_children():
+		if not n.name.begins_with("A_BP_KeyPart") or n.is_queued_for_deletion(): continue
+		if _centre(n).distance_to(player.global_position) < 1.3:
+			patties += 1; n.queue_free()
+			main.show_message("You picked up a krabby patty", 2.5)
+
+func _key_door():
+	var d = _first("BP_KeyDoor")
+	if d == null or door_open: return
+	var near = _centre(d).distance_to(player.global_position) < 2.6
+	if near and patties >= 7:
+		door_open = true
+		_play3d("Sound/DoorOpen/MetalDoorOpen", _centre(d))
+		var t = create_tween(); t.tween_property(d, "position", d.position + Vector3(0, 2.6, 0), 2.0)
+		main.show_message("You opened the secret door")
+	elif near and door_msg_ready:
+		door_msg_ready = false; door_away = 0.0
+		main.show_message("You need 7 krabby patties to open this door")
+	elif not near and not door_msg_ready:
+		door_away += get_physics_process_delta_time()
+		if door_away > 2.0: door_msg_ready = true   # DoOnce resets 2 s after you leave the door
+
+func _spawn_planks(at: Vector3):
+	if planks: return
+	planks = Node3D.new(); planks.name = "LockedDoor"; add_child(planks); planks.global_position = at
+	var wood = StandardMaterial3D.new(); wood.albedo_color = Color(0.45, 0.3, 0.16); wood.roughness = 1.0
+	for i in 3:
+		var b = StaticBody3D.new(); var m = MeshInstance3D.new(); var bm = BoxMesh.new(); bm.size = Vector3(1.6, 0.18, 0.06); bm.material = wood
+		m.mesh = bm; b.add_child(m); var cs = CollisionShape3D.new(); var sh = BoxShape3D.new(); sh.size = bm.size; cs.shape = sh; b.add_child(cs)
+		b.position = Vector3(0, -0.7 + i * 0.6, 0); b.rotation.z = [0.12, -0.1, 0.08][i]
+		planks.add_child(b)
+
+func _break_planks():   # LockedDoor_BP: the planks fall (physics) with the wood sound
+	planks.set_meta("broken", true)
+	_play3d("Sound/RemovePlanks/Wood_Bouncing_on_Wood_Planks", planks.global_position)
+	for b in planks.get_children():
+		var g = b.global_transform; var rb = RigidBody3D.new(); rb.global_transform = g
+		for c in b.get_children(): b.remove_child(c); rb.add_child(c)
+		planks.add_child(rb); rb.global_transform = g; b.queue_free()
+		rb.apply_impulse(Vector3(randf_range(-1, 1), 0.5, randf_range(-1, 1)))
+
+# ---------- SpongeBob AI ----------
+func _ai(a, dt):
+	if a["dead"] or not is_instance_valid(a["body"]): return
+	var b: CharacterBody3D = a["body"]
+	var to_p = player.global_position - b.global_position
+	var dist = to_p.length()
+	# PawnSensing (sight 50 m, half-angle 90°, line of sight), checked a few times a second
+	a["next_look"] -= dt
+	if a["next_look"] <= 0:
+		a["next_look"] = 0.25
+		var seen = dist < 50.0 and _line_of_sight(b.global_position + Vector3(0, 0.6, 0), cam.global_position, b)
+		if seen:
+			if not a["sees"]:
+				a["sees"] = true
+				for c in b.get_children():
+					if c is Node3D: c.visible = true
+				if a["killer"]: _play2d("Sound/SpongeBobDialog/Hi_How_Are_Ya")
+				if not a["audio"].playing: a["audio"].volume_db = 0; a["audio"].play()
+			a["lost"] = 0.0
+		elif a["sees"]:
+			a["lost"] += 0.25
+			if a["lost"] >= 0.6:   # RetriggerableDelay 0.6: can't see, chase music fades out over 3 s
+				a["sees"] = false
+				var t = create_tween(); t.tween_property(a["audio"], "volume_db", -60.0, 3.0); t.tween_callback(a["audio"].stop)
+	if a["sees"] and not locked:
+		var flat = Vector3(to_p.x, 0, to_p.z)
+		if flat.length() > 0.1:
+			b.rotation.y = atan2(flat.x, flat.z) - PI / 2   # meshes face +X like in Unreal
+			var v = flat.normalized() * AI_SPEED
+			b.velocity.x = v.x; b.velocity.z = v.z
+	else:
+		b.velocity.x = 0; b.velocity.z = 0
+	b.velocity.y = 0.0 if b.is_on_floor() else b.velocity.y - 9.8 * dt
+	b.move_and_slide()
+	if dist < 1.1 and not lab.has("LAB_GOD"):
+		if a["killer"]: _caught(a)
+		else:   # SpongeBoB_AI: laugh, jumpscare shake, gone
+			a["dead"] = true; a["audio"].stop(); b.queue_free()
+			_play2d("Sound/Laugh/SpongeBobLaughing"); shake = 1.0
+
+func _caught(a):   # SpongeBobJumpdcare sequence, 3 s, EndingDead
+	a["dead"] = true; locked = true
+	var b: CharacterBody3D = a["body"]
+	var fwd = -cam.global_transform.basis.z; fwd.y = 0; fwd = fwd.normalized()
+	b.global_position = player.global_position + fwd * 0.9
+	b.rotation.y = atan2(-fwd.x, -fwd.z) - PI / 2   # face the player (meshes face +X)
+	_play2d("Sound/Laugh/SpongeBobLaughing_LOUD"); shake = 3.0
+	await get_tree().create_timer(3.0).timeout
+	main.end_game(1)
+
+func _line_of_sight(from, to, exclude) -> bool:
+	var q = PhysicsRayQueryParameters3D.create(from, to, 1, [exclude.get_rid(), player.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+# ---------- settings ----------
+func apply_quality(q):
+	var vp = get_viewport()
+	match q:
+		"Low": vp.scaling_3d_scale = 0.7; vp.msaa_3d = Viewport.MSAA_DISABLED; flashlight.shadow_enabled = false; cam.far = 60.0
+		"Medium": vp.scaling_3d_scale = 0.85; vp.msaa_3d = Viewport.MSAA_2X; flashlight.shadow_enabled = true; cam.far = 120.0
+		_: vp.scaling_3d_scale = 1.0; vp.msaa_3d = Viewport.MSAA_4X; flashlight.shadow_enabled = true; cam.far = 300.0
+
+# ---------- helpers ----------
+static func _v(a): return Vector3(a[0], a[1], a[2])
+static func _q(a): return Quaternion(a[0], a[1], a[2], a[3]).normalized()
+static func _ue(x, y, z): return Vector3(x, z, y) * 0.01   # Unreal cm -> metres, Y/Z swapped like the exported meshes
+
+func _teleport(p: Vector3):
+	player.global_position = p; player.velocity = Vector3.ZERO
+
+func _look_at(p: Vector3):
+	var d = p - cam.global_position
+	player.rotation.y = atan2(-d.x, -d.z)
+	cam.rotation.x = atan2(d.y, Vector2(d.x, d.z).length())
+
+func _first(prefix: String) -> Node3D:
+	for n in level.get_children():
+		if n.name.begins_with("A_" + prefix) and not n.is_queued_for_deletion(): return n
+	return null
+
+func _centre(n: Node3D) -> Vector3:
+	var box := AABB(); var any = false
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var bb = mi.global_transform * mi.get_aabb()
+		box = bb if not any else box.merge(bb); any = true
+	return box.get_center() if any else n.global_position
+
+func _hide(actor, no_collide := false):
+	var n = level.get_node_or_null("A_" + actor)
+	if n == null: return
+	for c in n.get_children():
+		if c is Node3D: c.visible = false
+	if no_collide:
+		for b in n.find_children("*", "StaticBody3D", true, false): b.collision_layer = 0
+
+func _show(actor):
+	var n = level.get_node_or_null("A_" + actor)
+	if n == null: return
+	for c in n.get_children():
+		if c is Node3D: c.visible = true
+
+func _show_collide(actor):
+	_show(actor)
+	var n = level.get_node_or_null("A_" + actor)
+	if n == null: return
+	for b in n.find_children("*", "StaticBody3D", true, false): b.collision_layer = 1
+
+func _free(actor):
+	var n = level.get_node_or_null("A_" + actor)
+	if n: n.queue_free()
+
+func _snd(rel: String, loop := false):
+	for ext in [".ogg", ".wav"]:
+		if ResourceLoader.exists(SND + rel + ext):
+			var s = load(SND + rel + ext)
+			if loop and s is AudioStreamOggVorbis: s = s.duplicate(); s.loop = true
+			return s
+	return null
+
+func _play2d(rel):
+	var a = AudioStreamPlayer.new(); a.stream = _snd(rel); add_child(a); a.play(); a.finished.connect(a.queue_free)
+
+func _play3d(rel, at):
+	var a = AudioStreamPlayer3D.new(); a.stream = _snd(rel); a.unit_size = 6.0; add_child(a); a.global_position = at; a.play(); a.finished.connect(a.queue_free)
+
+func _secs() -> float: return (Time.get_ticks_msec() - t0) / 1000.0
+
+# ---------- lab hooks (only used by the automatic tests) ----------
+var lab := {}
+var lab_move := Vector2.ZERO
+var lab_move_until := 0.0
+var shots := []
+
+func _lab_setup():
+	lab = main.lab
+	if lab.has("LAB_PATTIES"): patties = int(lab["LAB_PATTIES"])
+	if lab.has("LAB_KEY"): has_key = true
+	if lab.has("LAB_INSIDE"): fired["EnterDoorTriggerBox"] = true; _teleport(_ue(-11567.8525, 1233.7504, 179.0))
+	if lab.has("LAB_AT"):
+		var p = lab["LAB_AT"].split(","); fired["EnterDoorTriggerBox"] = true
+		_teleport(Vector3(float(p[0]), float(p[1]), float(p[2])))
+		if p.size() > 3: player.rotation.y = deg_to_rad(float(p[3]))
+	if lab.has("LAB_LOOK"):
+		var l = lab["LAB_LOOK"].split(","); player.rotation.y = deg_to_rad(float(l[0])); cam.rotation.x = deg_to_rad(float(l[1]))
+	if lab.has("LAB_LIGHT"): flashlight.visible = true
+	if lab.has("LAB_MOVE"):   # "x,y,seconds": hold the stick that way for that long
+		var m = lab["LAB_MOVE"].split(","); lab_move = Vector2(float(m[0]), float(m[1])); lab_move_until = float(m[2])
+	if lab.has("LAB_SHOTS"):   # "seconds:name,seconds:name" -> SHOT_DIR/name.png, then quit
+		for s in lab["LAB_SHOTS"].split(","):
+			var kv = s.split(":"); shots.append([float(kv[0]), kv[1]])
+
+func _lab_tick():
+	if shots.is_empty(): return
+	if _secs() >= shots[0][0]:
+		var s = shots.pop_front()
+		var img = get_viewport().get_texture().get_image()
+		var dir = OS.get_environment("SHOT_DIR")
+		if dir == "": dir = "user://"
+		img.save_png(dir + "/" + s[1] + ".png")
+		print("SHOT %s t=%.1f pos=%s patties=%d key=%s" % [s[1], _secs(), player.global_position, patties, has_key])
+		if shots.is_empty(): get_tree().quit()
