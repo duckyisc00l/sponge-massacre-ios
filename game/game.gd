@@ -560,7 +560,7 @@ func _lab_setup():
 			var kv = s.split(":"); shots.append([float(kv[0]), kv[1]])
 
 var lab_shot_t := 0.0
-var tour := []; var tour_i := 0; var tour_t := 0.0
+var tour := []; var tour_i := 0; var tour_t := 0.0; var tour_placed := false
 # LAB_TOUR="x0,z0,x1,z1,step": stand at every walkable spot on a grid over that area and photograph both ways
 func _tour_points(spec: String):
 	var a = spec.split(","); var space = get_world_3d().direct_space_state
@@ -578,15 +578,19 @@ func _tour_points(spec: String):
 
 func _lab_tick():
 	if lab.has("LAB_TOUR"):
-		if tour.is_empty() and tour_i == 0 and _secs() > 3.0: _tour_points(lab["LAB_TOUR"]); tour_t = _secs(); if tour.is_empty(): get_tree().quit()
+		if tour.is_empty() and tour_i == 0 and _secs() > 3.0:
+			_tour_points(lab["LAB_TOUR"]); tour_t = _secs()
+			if tour.is_empty(): get_tree().quit()
 		if tour_i < tour.size() and _secs() - tour_t > 0.0:
 			var tp = tour[tour_i]
-			if player.global_position.distance_to(tp[0]) > 0.05 or abs(player.rotation_degrees.y - tp[1]) > 0.5:
-				player.global_position = tp[0]; player.velocity = Vector3.ZERO; player.rotation_degrees.y = tp[1]; cam.rotation.x = 0.0; tour_t = _secs() + 0.45
+			if not tour_placed:
+				player.global_position = tp[0]; player.velocity = Vector3.ZERO; player.rotation_degrees.y = tp[1]; cam.rotation.x = 0.0
+				tour_placed = true; tour_t = _secs() + 0.45
 			else:
 				var img = get_viewport().get_texture().get_image(); var dir = OS.get_environment("SHOT_DIR")
-				img.save_png(dir + "/tour_%03d.png" % tour_i)
-				print("SHOT tour_%03d at %s yaw %d" % [tour_i, tp[0], tp[1]]); tour_i += 1; tour_t = _secs()
+				var pre = lab["LAB_TOUR"].split(",")[5] if lab["LAB_TOUR"].split(",").size() > 5 else "tour"
+				img.save_png(dir + "/%s_%03d.png" % [pre, tour_i])
+				print("SHOT %s_%03d at %s yaw %d" % [pre, tour_i, tp[0], tp[1]]); tour_i += 1; tour_t = _secs(); tour_placed = false
 				if tour_i >= tour.size(): get_tree().quit()
 		return
 	if lab.has("LAB_SHOOT") and _secs() > 3.0 and _secs() - lab_shot_t > 0.4:   # keep firing at whatever is in front
