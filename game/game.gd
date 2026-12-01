@@ -49,17 +49,19 @@ func _ready():
 		if n.name.begins_with("A_BP_KeyPart") or n.name.begins_with("A_Key_BP"): n.set_meta("spin", true)
 	touch = load("res://touch.gd").new(); touch.game = self; add_child(touch)
 	apply_quality(main.quality)
+	t0 = Time.get_ticks_msec()   # lab timings count from when the level is ready
 	_lab_setup()
 
 # ---------- world ----------
 func _environment():
 	var env = WorldEnvironment.new(); var e = Environment.new()
 	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.02, 0.05, 0.09)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.45, 0.5, 0.6); e.ambient_light_energy = 0.55
-	e.fog_enabled = true; e.fog_light_color = Color(0.05, 0.1, 0.16); e.fog_density = 0.02   # ExponentialHeightFog
+	# the original is lit by baked lightmaps, which don't carry over: a soft blue-grey fill light stands in for them
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.62, 0.66, 0.75); e.ambient_light_energy = 1.0
+	e.fog_enabled = true; e.fog_light_color = Color(0.08, 0.13, 0.2); e.fog_density = 0.008   # ExponentialHeightFog
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.environment = e; add_child(env)
-	var sun = DirectionalLight3D.new(); sun.light_energy = 0.35; sun.light_color = Color(0.6, 0.7, 0.9)
+	var sun = DirectionalLight3D.new(); sun.light_energy = 0.7; sun.light_color = Color(0.75, 0.82, 1.0)
 	sun.rotation_degrees = Vector3(-55, -30, 0); add_child(sun)
 
 func _player():
@@ -293,7 +295,9 @@ func _key_door():
 	if near and patties >= 7:
 		door_open = true
 		_play3d("Sound/DoorOpen/MetalDoorOpen", _centre(d))
-		var t = create_tween(); t.tween_property(d, "position", d.position + Vector3(0, 2.6, 0), 2.0)
+		var panel: Node3D = d.get_node_or_null("DoorMesh")
+		if panel == null: panel = d
+		var t = create_tween(); t.tween_property(panel, "position", panel.position + Vector3(0, 2.6, 0), 2.0)
 		main.show_message("You opened the secret door")
 	elif near and door_msg_ready:
 		door_msg_ready = false; door_away = 0.0

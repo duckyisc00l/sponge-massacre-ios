@@ -11,6 +11,7 @@ using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports.StaticMesh;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.Engine;
+using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.UE4.Versions;
 using CUE4Parse_Conversion;
 using CUE4Parse_Conversion.Dto;
@@ -103,13 +104,15 @@ foreach (var map in maps)
                 break;
             case StaticMeshComponentDto smc when smc.MeshPtr.TryLoad<UStaticMesh>(out var sm):
                 meshes[sm.GetPathName()] = sm;
-                placed.Add(new { name = c.Name, actor = c.Owner?.Name, visible = (c as PrimitiveComponentDto)?.IsVisible ?? true, mesh = MeshFile(sm), xf = Xf() });
+                placed.Add(new { name = c.Name, actor = c.Owner?.Name, visible = (c as PrimitiveComponentDto)?.IsVisible ?? true, mesh = MeshFile(sm), xf = Xf(),
+                    mats = Mats(smc.OverrideMaterials, sm.StaticMaterials.Select(x => x.MaterialInterface).ToArray()) });
                 break;
             case SkeletalMeshComponentDto skc when skc.MeshPtr.TryLoad<CUE4Parse.UE4.Assets.Exports.SkeletalMesh.USkeletalMesh>(out var skm):
                 skels[skm.GetPathName()] = skm;
                 string? anim = null;
                 try { anim = skc.AnimationData?.AnimToPlay?.ToString(); } catch { }
-                placed.Add(new { name = c.Name, actor = c.Owner?.Name, visible = skc.IsVisible, skel = true, anim, mesh = MeshFileOf(skm.GetPathName()), xf = Xf() });
+                placed.Add(new { name = c.Name, actor = c.Owner?.Name, visible = skc.IsVisible, skel = true, anim, mesh = MeshFileOf(skm.GetPathName()), xf = Xf(),
+                    mats = Mats(skc.OverrideMaterials, skm.Materials) });
                 break;
             case BoxComponentDto box:
                 boxes.Add(new { name = c.Name, actor = c.Owner?.Name, extent = V(Gltf.SwapYZ(box.BoxExtent * 0.01f)), xf = Xf() });
@@ -139,6 +142,7 @@ foreach (var map in maps)
     {
         var lvl = world.PersistentLevel.Load<CUE4Parse.UE4.Objects.Engine.ULevel>();
         var acts = new List<object>();
+        var withMeshes = placed.Select(x => JsonSerializer.SerializeToNode(x)!["actor"]?.ToString() ?? "").ToHashSet();
         foreach (var ptr in lvl!.Actors)
         {
             if (ptr == null || !ptr.TryLoad<UObject>(out var a)) continue;
@@ -153,6 +157,14 @@ foreach (var map in maps)
                 string v; try { v = pt.Tag?.GenericValue?.ToString() ?? ""; } catch { v = "?"; }
                 if (v.Length > 300) v = v[..300];
                 props[name] = v;
+            }
+            // Blueprint actors (pickups, doors, SpongeBob, the player): their models come from the class's
+            // construction script (SCS) and inherited-component overrides, not from the level itself
+            if ((a.Class?.GetPathName() ?? "").StartsWith("SpongeMassacre/Content") && !withMeshes.Contains(a.Name))
+            {
+                var before = placed.Count;
+                try { BlueprintParts(a, t, placed); } catch (Exception e) { summary.Add($"  bp parts {a.Name}: {e.Message}"); }
+                summary.Add($"  bp parts {a.Name} ({a.ExportType}): {placed.Count - before}");
             }
             acts.Add(new
             {
@@ -276,6 +288,80 @@ await File.WriteAllLinesAsync(Path.Combine(outDir, "summary.txt"), summary);
 Console.WriteLine(string.Join("\n", summary));
 
 // the exporter writes <out>/meshes/<package path without .uasset>.glb
+// Models of a Blueprint actor from its class (and parent classes): SimpleConstructionScript nodes, each a
+// component template with a relative transform under its parent node, plus InheritableComponentHandler records.
+void BlueprintParts(UObject actor, FTransform actorXf, List<object> placedOut)
+{
+    var cls = actor.Class?.Object?.Value as CUE4Parse.UE4.Objects.UObject.UStruct;
+    var depth = 0;
+    while (cls != null && depth++ < 6)
+    {
+        if (cls.TryGetValue(out CUE4Parse.UE4.Objects.UObject.FPackageIndex scsPtr, "SimpleConstructionScript") && scsPtr.TryLoad<UObject>(out var scs))
+            foreach (var r in scs.GetOrDefault<CUE4Parse.UE4.Objects.UObject.FPackageIndex[]>("RootNodes", []))
+                Node(r, actorXf, true);
+        if (cls.TryGetValue(out CUE4Parse.UE4.Objects.UObject.FPackageIndex ichPtr, "InheritableComponentHandler") && ichPtr.TryLoad<UObject>(out var ich))
+            foreach (var rec in ich.GetOrDefault<CUE4Parse.UE4.Assets.Objects.FStructFallback[]>("Records", []))
+                if (rec.TryGetValue(out CUE4Parse.UE4.Objects.UObject.FPackageIndex tp, "ComponentTemplate") && tp.TryLoad<UObject>(out var tpl))
+                    Comp(tpl, Rel(tpl) * actorXf, tpl.Name.Replace("_GEN_VARIABLE", ""));
+        cls = cls.SuperStruct?.ResolvedObject?.Object?.Value as CUE4Parse.UE4.Objects.UObject.UStruct;
+    }
+    void Node(CUE4Parse.UE4.Objects.UObject.FPackageIndex ptr, FTransform parent, bool root)
+    {
+        if (!ptr.TryLoad<UObject>(out var node)) return;
+        var w = parent;
+        if (node.TryGetValue(out CUE4Parse.UE4.Objects.UObject.FPackageIndex tp, "ComponentTemplate") && tp.TryLoad<UObject>(out var tpl))
+        {
+            w = root ? parent : Rel(tpl) * parent;
+            var nm = node.GetOrDefault<FName>("InternalVariableName").Text;
+            Comp(tpl, w, string.IsNullOrEmpty(nm) || nm == "None" ? tpl.Name.Replace("_GEN_VARIABLE", "") : nm);
+        }
+        foreach (var ch in node.GetOrDefault<CUE4Parse.UE4.Objects.UObject.FPackageIndex[]>("ChildNodes", [])) Node(ch, w, false);
+    }
+    void Comp(UObject tpl, FTransform w, string name)
+    {
+        var vis = tpl.GetOrDefault("bVisible", true) && !tpl.GetOrDefault("bHiddenInGame", false);
+        object xf = new { pos = V(Gltf.SwapYZ(w.Translation * 0.01f)), rot = Q(Gltf.SwapYZ(w.Rotation)), scale = V(Gltf.SwapYZ(w.Scale3D)) };
+        if (tpl.TryGetValue(out CUE4Parse.UE4.Objects.UObject.FPackageIndex smp, "StaticMesh") && smp.TryLoad<UStaticMesh>(out var sm))
+        {
+            meshes[sm.GetPathName()] = sm;
+            placedOut.Add(new { name, actor = actor.Name, visible = vis, mesh = MeshFile(sm), xf,
+                mats = Mats(tpl.GetOrDefault<CUE4Parse.UE4.Objects.UObject.FPackageIndex?[]>("OverrideMaterials", []), sm.StaticMaterials.Select(x => x.MaterialInterface).ToArray()) });
+        }
+        else if ((tpl.TryGetValue(out CUE4Parse.UE4.Objects.UObject.FPackageIndex skp, "SkeletalMesh") || tpl.TryGetValue(out skp, "SkinnedAsset"))
+                 && skp.TryLoad<CUE4Parse.UE4.Assets.Exports.SkeletalMesh.USkeletalMesh>(out var skm))
+        {
+            skels[skm.GetPathName()] = skm;
+            placedOut.Add(new { name, actor = actor.Name, visible = vis, skel = true, mesh = MeshFileOf(skm.GetPathName()), xf,
+                mats = Mats(tpl.GetOrDefault<CUE4Parse.UE4.Objects.UObject.FPackageIndex?[]>("OverrideMaterials", []), skm.Materials) });
+        }
+        else if (tpl.ExportType.Contains("Light"))
+            placedOut.Add(new { name, actor = actor.Name, visible = vis, light = tpl.ExportType, xf, mesh = "" });
+    }
+}
+static FTransform Rel(UObject tpl) => tpl is CUE4Parse.UE4.Assets.Exports.Component.USceneComponent sc ? sc.GetRelativeTransform() : FTransform.Identity;
+// each material slot: its base colour texture (path of the exported PNG under tex/) and/or base colour
+static List<object?> Mats(CUE4Parse.UE4.Objects.UObject.FPackageIndex?[]? over, CUE4Parse.UE4.Objects.UObject.FPackageIndex?[]? defaults)
+{
+    var res = new List<object?>();
+    var n = Math.Max(over?.Length ?? 0, defaults?.Length ?? 0);
+    for (var i = 0; i < n; i++)
+    {
+        var ptr = (over != null && i < over.Length && over[i] != null && !over[i]!.IsNull) ? over[i] : (defaults != null && i < defaults.Length ? defaults[i] : null);
+        if (ptr == null || !ptr.TryLoad<CUE4Parse.UE4.Assets.Exports.Material.UMaterialInterface>(out var m)) { res.Add(null); continue; }
+        var prm = new CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2();
+        try { m.GetParams(prm, CUE4Parse.UE4.Assets.Exports.Material.EMaterialDepth.AllLayersNoRef); } catch { }
+        string? tex = null;
+        if (prm.TryGetTexture2d(out var t, CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2.Diffuse[0])) tex = t.GetPathName();
+        else
+            foreach (var kv in prm.Textures)
+                if (!System.Text.RegularExpressions.Regex.IsMatch(kv.Key, CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2.RegexNormals + "|" + CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2.RegexSpecularMasks, System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+                    && kv.Value.TryLoad<CUE4Parse.UE4.Assets.Exports.Texture.UTexture>(out var t2)) { tex = t2.GetPathName(); break; }
+        float[]? col = null;
+        if (prm.TryGetLinearColor(out var c, "Color", "BaseColor", "Base Color", "Diffuse", "Base Colour", "Tint", "DiffuseColor")) col = [c.R, c.G, c.B];
+        res.Add(new { name = m.Name, tex = tex?.Split('.')[0], col });
+    }
+    return res;
+}
 static string MeshFile(UStaticMesh m) => MeshFileOf(m.GetPathName());
 static string MeshFileOf(string objectPath) => objectPath.Split('.')[0] + ".glb";
 static float[] V(FVector v) => [v.X, v.Y, v.Z];

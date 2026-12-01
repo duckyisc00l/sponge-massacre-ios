@@ -15,6 +15,17 @@ func _init():
 	var actors := {}
 	var placed := 0; var missing := {}; var shapes := 0
 	for m in data["meshes"]:
+		if m.has("light"):   # a Blueprint actor's own light (SpongeBob's glow, the patties' spotlights)
+			var la = _actor_node(root, actors, str(m.get("actor", "none")))
+			var lt: Light3D
+			if str(m["light"]).contains("Spot"):
+				var sp = SpotLight3D.new(); sp.spot_range = 6.0; sp.spot_angle = 35.0; lt = sp
+			else:
+				var om = OmniLight3D.new(); om.omni_range = 4.0; lt = om
+			lt.light_energy = 1.5; lt.name = str(m["name"]).validate_node_name()
+			var lx = _xf(m["xf"]); lt.transform = Transform3D(lx.basis.orthonormalized() * Basis(Vector3.UP, -PI / 2), lx.origin)
+			lt.visible = bool(m.get("visible", true)); la.add_child(lt); lt.owner = root
+			continue
 		var path = "res://assets/meshes/" + str(m["mesh"]).trim_prefix("/")
 		if not ResourceLoader.exists(path): missing[path] = true; continue
 		var actor = str(m.get("actor", "none"))
@@ -26,10 +37,12 @@ func _init():
 		var visible = bool(m.get("visible", true))
 		var skel = bool(m.get("skel", false))
 		var collide = not skel and not _no_collision(actor)
+		var mats = m.get("mats", [])
 		for pair in _meshes(path):
 			var mi = MeshInstance3D.new(); mi.mesh = pair[0]; mi.transform = pair[1]
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if skel else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			inst.add_child(mi); mi.owner = root
+			_materials(mi, mats)
 			if collide:
 				var body = StaticBody3D.new(); body.name = "Body"
 				var cs = CollisionShape3D.new(); cs.shape = mi.mesh.create_trimesh_shape()
@@ -51,7 +64,10 @@ func _init():
 			land.add_child(mi); mi.owner = root
 			aabb = aabb.merge(pair[1] * mi.mesh.get_aabb())
 		var t = _xf(l)
-		var s = 1.0 if aabb.size.x < 2000.0 else 0.01   # glb in quads/metres vs centimetres
+		# the glb's size against the landscape's real size (components x quads x actor scale): scale it to fit
+		var s = 1.0
+		if aabb.size.x < 50.0: s = 100.0      # exported in hundredths
+		elif aabb.size.x > 2000.0: s = 0.01   # exported in centimetres
 		land.transform = Transform3D(t.basis.orthonormalized().scaled(Vector3(s, s, s)), t.origin)
 		var sand = StandardMaterial3D.new(); sand.albedo_color = Color(0.86, 0.78, 0.55); sand.roughness = 1.0
 		for mi in land.get_children():
@@ -76,7 +92,7 @@ func _init():
 		var an = _actor_node(root, actors, str(l.get("actor", l["name"])))
 		var lt: Light3D
 		match l["kind"]:
-			"PointLight": var o = OmniLight3D.new(); o.omni_range = 7.0; lt = o; lt.light_energy = 1.2
+			"PointLight": var o = OmniLight3D.new(); o.omni_range = 8.0; lt = o; lt.light_energy = 2.0
 			"SpotLight": var sp = SpotLight3D.new(); sp.spot_range = 12.0; sp.spot_angle = 40.0; lt = sp; lt.light_energy = 2.5
 			_: continue
 		lt.light_color = Color(1.0, 0.86, 0.7)
@@ -84,9 +100,38 @@ func _init():
 		an.add_child(lt); lt.owner = root; nl += 1
 	var scene = PackedScene.new(); scene.pack(root)
 	ResourceSaver.save(scene, "res://level.tscn")
+	print("MATERIALS: ", mat_stats)
 	print("LEVEL BUILT: placed %d meshes, %d actors, %d collision shapes, %d lights, missing %d files" % [placed, actors.size(), shapes, nl, missing.size()])
 	for k in missing.keys().slice(0, 10): print("  missing ", k)
 	quit()
+
+# The level gives many parts their own material (walls, floors, props on Unreal's basic cube): use the
+# material's base colour texture (or colour) when the glTF's own material has no texture of its own.
+var matcache := {}
+var mat_stats := {"tex": 0, "col": 0, "kept": 0, "none": 0}
+func _materials(mi: MeshInstance3D, mats: Array):
+	for i in mi.mesh.get_surface_count():
+		var info = mats[i] if i < mats.size() else null
+		var own = mi.mesh.surface_get_material(i)
+		var own_tex = own is BaseMaterial3D and own.albedo_texture != null
+		if info == null:
+			mat_stats["kept" if own_tex else "none"] += 1; continue
+		var key = str(info.get("name", ""))
+		if not matcache.has(key):
+			var m: StandardMaterial3D = null
+			var t = info.get("tex")
+			if t != null and t != "":
+				var p = "res://assets/tex/" + str(t).trim_prefix("/") + ".png"
+				if ResourceLoader.exists(p):
+					m = StandardMaterial3D.new(); m.albedo_texture = load(p); m.resource_name = key
+			if m == null and info.get("col") != null:
+				var c = info["col"]; m = StandardMaterial3D.new(); m.albedo_color = Color(c[0], c[1], c[2]).linear_to_srgb(); m.resource_name = key
+			if m: m.roughness = 0.85
+			matcache[key] = m
+		var mm = matcache[key]
+		if mm and (not own_tex or mm.albedo_texture != null):
+			mi.set_surface_override_material(i, mm); mat_stats["tex" if mm.albedo_texture else "col"] += 1
+		else: mat_stats["kept" if own_tex else "none"] += 1
 
 func _actor_node(root, actors, actor):
 	if actors.has(actor): return actors[actor]
