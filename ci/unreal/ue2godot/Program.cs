@@ -51,6 +51,8 @@ var levelOut = new Dictionary<string, (List<object> placed, List<object> lights,
 
 var meshes = new Dictionary<string, UStaticMesh>(StringComparer.OrdinalIgnoreCase);
 var actorLists = new Dictionary<string, List<object>>();
+var skels = new Dictionary<string, CUE4Parse.UE4.Assets.Exports.SkeletalMesh.USkeletalMesh>(StringComparer.OrdinalIgnoreCase);
+var boxesByMap = new Dictionary<string, List<object>>();
 var landscapes = new List<CUE4Parse.UE4.Assets.Exports.Actor.ALandscapeProxy>();
 var landscapePlaced = new List<object>();
 Directory.CreateDirectory(Path.Combine(outDir, "levels"));
@@ -77,6 +79,7 @@ foreach (var map in maps)
     var key = Owner(map);
     if (!levelOut.TryGetValue(key, out var lo)) lo = levelOut[key] = (new List<object>(), new List<object>(), 0, 0);
     var placed = lo.placed;
+    if (!boxesByMap.TryGetValue(key, out var boxes)) boxes = boxesByMap[key] = new List<object>();
     var lights = lo.lights;
     levelOut[key] = (placed, lights, lo.actors + dto.Actors.Count, lo.cells + (key == map ? 0 : 1));
     void Walk(SceneComponentDto c, FTransform parent)
@@ -100,10 +103,22 @@ foreach (var map in maps)
                 break;
             case StaticMeshComponentDto smc when smc.MeshPtr.TryLoad<UStaticMesh>(out var sm):
                 meshes[sm.GetPathName()] = sm;
-                placed.Add(new { name = c.Name, mesh = MeshFile(sm), xf = Xf() });
+                placed.Add(new { name = c.Name, actor = c.Owner?.Name, visible = (c as PrimitiveComponentDto)?.IsVisible ?? true, mesh = MeshFile(sm), xf = Xf() });
+                break;
+            case SkeletalMeshComponentDto skc when skc.MeshPtr.TryLoad<CUE4Parse.UE4.Assets.Exports.SkeletalMesh.USkeletalMesh>(out var skm):
+                skels[skm.GetPathName()] = skm;
+                string? anim = null;
+                try { anim = skc.AnimationData?.AnimToPlay?.ToString(); } catch { }
+                placed.Add(new { name = c.Name, actor = c.Owner?.Name, visible = skc.IsVisible, skel = true, anim, mesh = MeshFileOf(skm.GetPathName()), xf = Xf() });
+                break;
+            case BoxComponentDto box:
+                boxes.Add(new { name = c.Name, actor = c.Owner?.Name, extent = V(Gltf.SwapYZ(box.BoxExtent * 0.01f)), xf = Xf() });
+                break;
+            case SphereComponentDto sph:
+                boxes.Add(new { name = c.Name, actor = c.Owner?.Name, radius = sph.SphereRadius * 0.01f, xf = Xf() });
                 break;
             case LightComponentBaseDto:
-                lights.Add(new { name = c.Name, kind = c.GetType().Name.Replace("ComponentDto", ""), xf = Xf() });
+                lights.Add(new { name = c.Name, actor = c.Owner?.Name, kind = c.GetType().Name.Replace("ComponentDto", ""), xf = Xf() });
                 break;
         }
         foreach (var child in c.Children) Walk(child, w);
@@ -185,6 +200,7 @@ foreach (var m in meshes.Values.Where(m => m.RenderData?.LODs is null).Take(1))
 var session = new ExportSession { MaxDegreeOfParallelism = Environment.ProcessorCount };
 foreach (var m in meshes.Values) session.Add(m);
 foreach (var l in landscapes) session.Add(l);
+foreach (var k in skels.Values) session.Add(k);
 var results = await session.RunAsync(Path.Combine(outDir, "meshes"), new ExportOptions(meshFormat: EMeshFormat.Gltf2, textureFormat: ETextureFormat.Png));
 summary.Add($"meshes exported: {results.Count(r => r.Success)} of {meshes.Count}");
 foreach (var r in results.Where(r => !r.Success).Take(15)) summary.Add($"  failed {r.ObjectPath}: {r.Error?.Message}");
@@ -199,9 +215,29 @@ foreach (var (map, lo) in levelOut)
 {
     var fixedMeshes = lo.placed.Select(o => { var d = JsonSerializer.SerializeToNode(o)!.AsObject(); var m = (string)d["mesh"]!; if (written.TryGetValue(m, out var w)) d["mesh"] = w; return d; }).ToList();
     await File.WriteAllTextAsync(Path.Combine(outDir, "levels", Path.GetFileNameWithoutExtension(map) + ".json"),
-        JsonSerializer.Serialize(new { map, actors = lo.actors, cells = lo.cells, meshes = fixedMeshes, lights = lo.lights, objects = actorLists.GetValueOrDefault(map) ?? new List<object>(), landscapes = landscapePlaced.Where(x => JsonSerializer.SerializeToNode(x)!.AsObject()["map"]!.ToString() == map).ToList() }, new JsonSerializerOptions { WriteIndented = true }));
+        JsonSerializer.Serialize(new { map, actors = lo.actors, cells = lo.cells, meshes = fixedMeshes, lights = lo.lights, objects = actorLists.GetValueOrDefault(map) ?? new List<object>(), boxes = boxesByMap.GetValueOrDefault(map) ?? new List<object>(), landscapes = landscapePlaced.Where(x => JsonSerializer.SerializeToNode(x)!.AsObject()["map"]!.ToString() == map).ToList() }, new JsonSerializerOptions { WriteIndented = true }));
     summary.Add($"level {map}: {lo.actors} actors in {lo.cells} World Partition cells + main, {lo.placed.Count} placed meshes, {lo.lights.Count} lights");
 }
+// every sound of the game (for the rebuilt game's audio)
+int sndOk = 0, sndAll = 0; var sndFormats = new Dictionary<string, int>();
+foreach (var file in provider.Files.Keys.Where(k => k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) && IsGame(k)))
+{
+    try
+    {
+        foreach (var e in provider.LoadPackage(file).GetExports())
+            if (e is CUE4Parse.UE4.Assets.Exports.Sound.USoundWave sw)
+            {
+                sndAll++;
+                CUE4Parse_Conversion.Sounds.SoundDecoder.Decode(sw, true, out var fmt, out var data);
+                if (data is null) continue;
+                fmt = fmt.ToLowerInvariant(); sndFormats[fmt] = sndFormats.GetValueOrDefault(fmt) + 1;
+                var o = Path.Combine(outDir, "sounds", file[..^7] + "." + (fmt is "adpcm" or "pcm" ? "wav" : fmt));
+                Directory.CreateDirectory(Path.GetDirectoryName(o)!); await File.WriteAllBytesAsync(o, data); sndOk++;
+            }
+    }
+    catch (Exception ex) { if (sndAll < 3) summary.Add($"  sound {file}: {ex.Message}"); }
+}
+summary.Add($"sounds exported: {sndOk} of {sndAll} ({string.Join(" ", sndFormats.Select(k => $"{k.Key}={k.Value}"))})");
 // every texture of the game as PNG (CUE4Parse decodes Android's ETC1/ETC2; UE Viewer writes those as empty .tga)
 var texSession = new ExportSession { MaxDegreeOfParallelism = Environment.ProcessorCount };
 int texCount = 0;

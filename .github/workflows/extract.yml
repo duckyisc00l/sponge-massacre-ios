@@ -41,9 +41,9 @@ jobs:
           dotnet build -c Release kk/src/KismetKompiler/KismetKompiler.csproj -o kkbin > out/kk-build.log 2>&1; echo "kk build exit $?" | tee -a out/extract.md
           K=$(ls kkbin/KismetKompiler kkbin/KismetKompiler.dll 2>/dev/null | head -1)
           run() { case "$K" in *.dll) dotnet "$K" "$@";; *) "$K" "$@";; esac; }
-          grep -l -a -r ExecuteUbergraph "$UNPACKED" --include='*.uasset' | sort > bps.txt
+          grep -l -a -r ExecuteUbergraph "$UNPACKED" --include='*.uasset' --include='*.umap' | sort > bps.txt
           mkdir -p out/bp; ok=0; : > out/kk-run.log
-          while read f; do rel=${f#$UNPACKED/}; o="out/bp/${rel%.uasset}.kms"; mkdir -p "$(dirname "$o")"
+          while read f; do rel=${f#$UNPACKED/}; o="out/bp/${rel%.*}.kms"; mkdir -p "$(dirname "$o")"
             if run decompile -i "$f" -v "$UEVER" -o "$o" >> out/kk-run.log 2>&1 && [ -s "$o" ]; then ok=$((ok+1)); iconv -f UTF-16 -t UTF-8 "$o" > "$o.txt" 2>/dev/null && mv "$o.txt" "$o"; else echo "FAILED $rel" >> out/extract.md; fi
           done < bps.txt
           echo "decompiled: $ok of $(wc -l < bps.txt)" | tee -a out/extract.md
@@ -60,6 +60,7 @@ jobs:
           cat export/summary.txt >> out/extract.md
           for l in export/levels/*.json; do python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print(sys.argv[1], {k:(len(v) if isinstance(v,list) else v) for k,v in d.items()})" "$l"; done | tee -a out/extract.md
           cp export/levels/*.json out/ 2>/dev/null || true
+          (cd export && find sounds -type f | sort) > out/sounds.txt; (cd export && find meshes -name '*.glb' | sort) > out/meshes.txt; (cd export && find tex -type f | sort) > out/tex.txt
           [ -d export/bp ] && cp -r export/bp out/bp-pseudo
       - name: Models CUE4Parse can't read -> UE Viewer
         continue-on-error: true
