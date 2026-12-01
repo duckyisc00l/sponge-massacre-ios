@@ -42,7 +42,7 @@ func _ready():
 	for o in data["objects"]: objs[o["name"]] = o
 	if level_scene == null: level_scene = load("res://level.tscn")
 	level = level_scene.instantiate(); add_child(level)
-	print("game: level instanced")
+	main.glog("game: level instanced")
 	_environment()
 	_player()
 	_ambient()
@@ -53,6 +53,7 @@ func _ready():
 	touch = load("res://touch.gd").new(); touch.game = self; add_child(touch)
 	apply_quality(main.quality)
 	t0 = Time.get_ticks_msec()   # lab timings count from when the level is ready
+	main.glog("game: ready, player at %s" % player.global_position)
 	_lab_setup()
 
 # ---------- world ----------
@@ -149,6 +150,7 @@ func _check_triggers():
 			fired[t["name"]] = true; t["fn"].call()
 
 func _enter_house():   # MetalDoorOpen, then into the house; Objective1 2 s later
+	main.glog("trigger: enter house")
 	_play2d("Sound/DoorOpen/MetalDoorOpen")
 	locked = true
 	await main.fade(true, 0.5)
@@ -207,8 +209,10 @@ func _dissapier():
 	_free("Dissapier_2")
 
 # ---------- frame ----------
+var last_pos_log := 0.0
 func _physics_process(dt):
 	if player == null: return
+	if _secs() - last_pos_log > 5.0: last_pos_log = _secs(); main.glog("pos %s move %s fps %d" % [player.global_position, touch.move if touch else Vector2.ZERO, Engine.get_frames_per_second()])
 	var mv: Vector2 = touch.move if touch else Vector2.ZERO
 	mv += Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if lab_move_until > 0 and _secs() < lab_move_until: mv = lab_move
@@ -248,12 +252,14 @@ func jump():
 
 func toggle_light():
 	flashlight.visible = not flashlight.visible
+	main.glog("flashlight %s" % flashlight.visible)
 
 func pause():
 	main.pause_menu()
 
 func shoot():
 	if locked: return
+	main.glog("shoot")
 	_play2d("Sound/Weapons/9mm_shoot")
 	shake = max(shake, 0.15); gun_kick = 1.0
 	var from = cam.global_position; var to = from - cam.global_transform.basis.z * 120.0

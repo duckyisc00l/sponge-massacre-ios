@@ -20,10 +20,19 @@ var font: Font
 var game: Node = null        # the running level (game.gd)
 var quality := "Epic"
 var lab := {}                # test hooks (lab only): LAB_* environment variables
+var logf: FileAccess
+
+# a small log file in the app's Documents (flushed every line), for crash reports and the Simulator test
+func glog(msg: String):
+	print(msg)
+	if logf == null:
+		logf = FileAccess.open("user://game-log.txt", FileAccess.WRITE)
+	if logf:
+		logf.store_line("%.1f %s" % [Time.get_ticks_msec() / 1000.0, msg]); logf.flush()
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	print("Sponge Massacre starting: ", OS.get_name(), " ", RenderingServer.get_current_rendering_method(), " ", DisplayServer.screen_get_size())
+	glog("Sponge Massacre starting: %s %s %s" % [OS.get_name(), RenderingServer.get_current_rendering_method(), DisplayServer.screen_get_size()])
 	for k in ["LAB_AUTOSTART", "LAB_INSIDE", "LAB_AT", "LAB_SHOTS", "LAB_PAGE", "LAB_GOD", "LAB_PATTIES", "LAB_KEY", "LAB_ENDING", "LAB_LOOK", "LAB_LIGHT", "LAB_MOVE", "LAB_TOP", "LAB_SHOOT"]:
 		if OS.get_environment(k) != "": lab[k] = OS.get_environment(k)
 	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():   # iOS launch arguments: -LAB_AUTOSTART=1
@@ -118,10 +127,10 @@ func show_credits():
 
 # ---------- game ----------
 func start_game():
-	print("start_game: begin")
+	glog("start_game: begin")
 	music.stop()
 	await fade(true, 0.4)
-	print("start_game: faded")
+	glog("start_game: faded")
 	if page: page.queue_free(); page = null
 	if game: game.queue_free()
 	# the level is big: load it in the background and show progress, so the app never looks frozen
@@ -131,18 +140,21 @@ func start_game():
 	var t_load = Time.get_ticks_msec()
 	ResourceLoader.load_threaded_request("res://level.tscn")
 	var progress = []
+	var last_pc = -1
 	while true:
 		var st = ResourceLoader.load_threaded_get_status("res://level.tscn", progress)
 		if st != ResourceLoader.THREAD_LOAD_IN_PROGRESS: break
-		loading.text = "Loading... %d%%" % int(progress[0] * 100 if progress.size() > 0 else 0)
+		var pc = int(progress[0] * 100 if progress.size() > 0 else 0)
+		if pc != last_pc: last_pc = pc; glog("loading %d%%" % pc)
+		loading.text = "Loading... %d%%" % pc
 		await get_tree().process_frame
 	var packed = ResourceLoader.load_threaded_get("res://level.tscn")
-	print("start_game: level loaded in %d ms (%s)" % [Time.get_ticks_msec() - t_load, packed])
+	glog("start_game: level loaded in %d ms (%s)" % [Time.get_ticks_msec() - t_load, packed])
 	loading.queue_free()
 	game = load("res://game.gd").new()
 	game.main = self; game.level_scene = packed
 	add_child(game)
-	print("start_game: game ready")
+	glog("start_game: game ready")
 	fade(false, 1.5)   # the level's FadeIn sequence
 
 func pause_menu():
