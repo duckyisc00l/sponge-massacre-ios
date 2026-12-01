@@ -118,7 +118,11 @@ jobs:
           run jumpscare LAB_AUTOSTART=1 LAB_AT="-121.45,2.0,69.5,0" LAB_LIGHT=1 LAB_SHOTS="4.2:js-seen,5:js-close,7:js-after"
           run secretdoor LAB_AUTOSTART=1 LAB_AT="-124.4,1.96,9.0,90" LAB_PATTIES=7 LAB_LIGHT=1 LAB_SHOTS="4.2:door-before,7:door-open"
           run endroom LAB_AUTOSTART=1 LAB_AT="-127.0,1.96,7.0,90" LAB_LIGHT=1 LAB_SHOTS="4.2:endroom"
-          run characters LAB_AUTOSTART=1 LAB_AT="-3.0,2.05,6.0,200" LAB_SHOTS="4.2:chars-a,5.2:chars-b"
+          run characters LAB_AUTOSTART=1 LAB_AT="-5.0,2.05,6.0,10" LAB_SHOTS="4.2:chars-a,5.2:chars-b"
+          run patrick LAB_AUTOSTART=1 LAB_AT="-123.2,2.0,75.8,0" LAB_LIGHT=1 LAB_SHOTS="4.2:patrick-a,5.0:patrick-b"
+          run plankton LAB_AUTOSTART=1 LAB_AT="-93.0,2.0,25.0,0" LAB_LIGHT=1 LAB_SHOTS="4.2:plankton-a,5.0:plankton-b"
+          run lm-inside LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_LMDEBUG=1 LAB_SHOTS="4:lm-inside" LAB_LOOK="90,-5"
+          run lm-patty LAB_AUTOSTART=1 LAB_AT="-80.1,1.9,9.4,0" LAB_LMDEBUG=1 LAB_SHOTS="4.5:lm-patty"
           run kitchen LAB_AUTOSTART=1 LAB_AT="-124.0,1.6,14.0,180" LAB_LIGHT=1 LAB_PATTIES=7 LAB_SHOTS="5:kitchen-door"
           ls out/shots | tee -a out/lab.md
       - name: Project for the Mac (only what the game uses, no import cache)

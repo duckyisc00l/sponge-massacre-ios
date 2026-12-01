@@ -482,6 +482,14 @@ func _lab_setup():
 	if lab.has("LAB_LOOK"):
 		var l = lab["LAB_LOOK"].split(","); player.rotation.y = deg_to_rad(float(l[0])); cam.rotation.x = deg_to_rad(float(l[1]))
 	if lab.has("LAB_LIGHT"): flashlight.visible = true
+	if lab.has("LAB_LMDEBUG"):   # show only the baked lighting (white surfaces, no ambient or sun)
+		for mi in level.find_children("*", "MeshInstance3D", true, false):
+			for i in mi.get_surface_override_material_count():
+				var m = mi.get_surface_override_material(i)
+				if m is ShaderMaterial and m.shader and m.shader.resource_path.ends_with("lightmapped.gdshader"):
+					m.set_shader_parameter("use_tex", false); m.set_shader_parameter("albedo_color", Color.WHITE)
+		for w in find_children("*", "WorldEnvironment", true, false): w.environment.ambient_light_energy = 0.0
+		for l in find_children("*", "DirectionalLight3D", true, false): l.visible = false
 	if lab.has("LAB_MOVE"):   # "x,y,seconds": hold the stick that way for that long
 		var m = lab["LAB_MOVE"].split(","); lab_move = Vector2(float(m[0]), float(m[1])); lab_move_until = float(m[2])
 	if lab.has("LAB_TOP"):   # "x,z,size": a top-down map of the level from high above, for checking the layout
