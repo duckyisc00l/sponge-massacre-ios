@@ -163,6 +163,7 @@ func _trig(name, half, fn):
 	if objs.has(name): triggers.append({"name": name, "pos": _v(objs[name]["pos"]), "half": half, "fn": fn})
 
 func _check_triggers():
+	if lab.has("LAB_TOUR"): return   # the photo tour must not set off the story
 	var p = player.global_position
 	for t in triggers:
 		if fired.has(t["name"]): continue
@@ -358,6 +359,7 @@ func _break_planks():   # LockedDoor_BP: the planks fall (physics) with the wood
 
 # ---------- SpongeBob AI ----------
 func _ai(a, dt):
+	if lab.has("LAB_TOUR"): return
 	if a["dead"] or not is_instance_valid(a["body"]): return
 	var b: CharacterBody3D = a["body"]
 	var to_p = player.global_position - b.global_position
@@ -558,7 +560,35 @@ func _lab_setup():
 			var kv = s.split(":"); shots.append([float(kv[0]), kv[1]])
 
 var lab_shot_t := 0.0
+var tour := []; var tour_i := 0; var tour_t := 0.0
+# LAB_TOUR="x0,z0,x1,z1,step": stand at every walkable spot on a grid over that area and photograph both ways
+func _tour_points(spec: String):
+	var a = spec.split(","); var space = get_world_3d().direct_space_state
+	var x = float(a[0])
+	while x <= float(a[2]):
+		var z = float(a[1])
+		while z <= float(a[3]):
+			var q = PhysicsRayQueryParameters3D.create(Vector3(x, 2.6, z), Vector3(x, -2.0, z)); q.collision_mask = 1
+			var hit = space.intersect_ray(q)
+			if hit and hit.position.y > -1.0 and hit.position.y < 2.0:
+				tour.append([Vector3(x, hit.position.y + 0.97, z), 0.0]); tour.append([Vector3(x, hit.position.y + 0.97, z), 180.0])
+			z += float(a[4])
+		x += float(a[4])
+	print("SHOT tour points: ", tour.size())
+
 func _lab_tick():
+	if lab.has("LAB_TOUR"):
+		if tour.is_empty() and tour_i == 0 and _secs() > 3.0: _tour_points(lab["LAB_TOUR"]); tour_t = _secs(); if tour.is_empty(): get_tree().quit()
+		if tour_i < tour.size() and _secs() - tour_t > 0.0:
+			var tp = tour[tour_i]
+			if player.global_position.distance_to(tp[0]) > 0.05 or abs(player.rotation_degrees.y - tp[1]) > 0.5:
+				player.global_position = tp[0]; player.velocity = Vector3.ZERO; player.rotation_degrees.y = tp[1]; cam.rotation.x = 0.0; tour_t = _secs() + 0.45
+			else:
+				var img = get_viewport().get_texture().get_image(); var dir = OS.get_environment("SHOT_DIR")
+				img.save_png(dir + "/tour_%03d.png" % tour_i)
+				print("SHOT tour_%03d at %s yaw %d" % [tour_i, tp[0], tp[1]]); tour_i += 1; tour_t = _secs()
+				if tour_i >= tour.size(): get_tree().quit()
+		return
 	if lab.has("LAB_SHOOT") and _secs() > 3.0 and _secs() - lab_shot_t > 0.4:   # keep firing at whatever is in front
 		lab_shot_t = _secs(); shoot()
 	if shots.is_empty(): return

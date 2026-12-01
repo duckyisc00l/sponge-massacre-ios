@@ -149,7 +149,7 @@ jobs:
       - name: Lab (Linux, screenshots)
         run: |
           mkdir -p out/shots; export SHOT_DIR=$GITHUB_WORKSPACE/out/shots
-          run() { echo "### $1" >> out/lab.md; shift; env "$@" timeout -s KILL 150 xvfb-run -a -s "-screen 0 1560x720x24" ./godot --path game --rendering-driver opengl3 --resolution 1560x720 2>&1 | grep -E "SHOT|  AI |LMDEBUG|CHAR |SCRIPT ERROR|ERROR: |at: " | grep -v "RID allocations\|resources still in use\|PagedAllocator" | head -40 >> out/lab.md || true; }
+          run() { echo "### $1" >> out/lab.md; shift; env "$@" timeout -s KILL 240 xvfb-run -a -s "-screen 0 1560x720x24" ./godot --path game --rendering-driver opengl3 --resolution 1560x720 2>&1 | grep -E "SHOT|  AI |LMDEBUG|CHAR |SCRIPT ERROR|ERROR: |at: " | grep -v "RID allocations\|resources still in use\|PagedAllocator" | head -40 >> out/lab.md || true; }
           run menu LAB_SHOTS="4:menu"
           run story LAB_PAGE=story LAB_SHOTS="3:story"
           run controls LAB_PAGE=controls LAB_SHOTS="3:controls"
@@ -157,6 +157,8 @@ jobs:
           run ending1 LAB_ENDING=1 LAB_SHOTS="3:ending1"
           run ending2 LAB_ENDING=2 LAB_SHOTS="3:ending2"
           run start LAB_AUTOSTART=1 LAB_SHOTS="7:start,8:start-walk" LAB_MOVE="0,-1,9"
+          run tour-house LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_GOD=1 LAB_TOUR="-134,-6,-66,132,7"
+          run tour-outside LAB_AUTOSTART=1 LAB_GOD=1 LAB_TOUR="-40,-45,30,40,10"
           run jump LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_JUMP=4 LAB_SHOTS="4.3:jump"
           run top-outside LAB_AUTOSTART=1 LAB_TOP="-5,0,40" LAB_SHOTS="4:top-outside"
           run top-house LAB_AUTOSTART=1 LAB_TOP="-90,50,190" LAB_SHOTS="4:top-house"
