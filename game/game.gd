@@ -303,6 +303,7 @@ func _process(dt):
 	gun_kick = max(0.0, gun_kick - dt * 6.0)
 	gun.position = Vector3(0, 0, gun_kick * 0.06); gun.rotation.x = gun_kick * 0.25
 	if touch: touch.can_use = _usable() != ""
+	_cull_lights(dt)
 	_lab_tick()
 
 # ---------- input actions (touch buttons call these) ----------
@@ -357,7 +358,8 @@ func _usable() -> String:
 func _pickups():
 	for n in level.get_children():
 		if not n.name.begins_with("A_BP_KeyPart") or n.is_queued_for_deletion(): continue
-		if _centre(n).distance_to(player.global_position) < 1.3:
+		var c = _centre(n); var pp = player.global_position
+		if Vector2(c.x - pp.x, c.z - pp.z).length() < 1.25 and abs(c.y - pp.y) < 1.6:
 			patties += 1; n.queue_free()
 			main.show_message("You picked up a krabby patty", 2.5)
 
@@ -455,11 +457,33 @@ func _line_of_sight(from, to, exclude) -> bool:
 
 # ---------- settings ----------
 func apply_quality(q):
+	# phones run hot at 120 Hz with dozens of lights: cap the frame rate and draw at a lower resolution, then scale up
 	var vp = get_viewport()
 	match q:
-		"Low": vp.scaling_3d_scale = 0.7; vp.msaa_3d = Viewport.MSAA_DISABLED; flashlight.shadow_enabled = false; cam.far = 60.0
-		"Medium": vp.scaling_3d_scale = 0.85; vp.msaa_3d = Viewport.MSAA_2X; flashlight.shadow_enabled = true; cam.far = 120.0
-		_: vp.scaling_3d_scale = 1.0; vp.msaa_3d = Viewport.MSAA_4X; flashlight.shadow_enabled = true; cam.far = 300.0
+		"Low": vp.scaling_3d_scale = 0.55; vp.msaa_3d = Viewport.MSAA_DISABLED; flashlight.shadow_enabled = false; cam.far = 60.0; Engine.max_fps = 30; max_lights = 4
+		"Medium": vp.scaling_3d_scale = 0.7; vp.msaa_3d = Viewport.MSAA_DISABLED; flashlight.shadow_enabled = true; cam.far = 120.0; Engine.max_fps = 60; max_lights = 6
+		_: vp.scaling_3d_scale = 0.85; vp.msaa_3d = Viewport.MSAA_2X; flashlight.shadow_enabled = true; cam.far = 300.0; Engine.max_fps = 60; max_lights = 8
+
+# Only the lamps nearest the player are switched on (each extra light is another drawing pass on a phone)
+var max_lights := 8
+var light_t := 0.0
+var level_lights := []
+func _cull_lights(dt):
+	light_t -= dt
+	if light_t > 0.0: return
+	light_t = 0.4
+	if level_lights.is_empty():
+		for l in level.find_children("*", "Light3D", true, false): level_lights.append(l)
+	var p = player.global_position; var cand = []
+	for l in level_lights:
+		if not is_instance_valid(l): continue
+		if l.has_meta("off"): l.visible = false; continue   # switched off by the story
+		var r = l.omni_range if l is OmniLight3D else (l.spot_range if l is SpotLight3D else 1e9)
+		var d = l.global_position.distance_to(p)
+		if d < r + 4.0: cand.append([d, l])
+		else: l.visible = false
+	cand.sort_custom(func(x, y): return x[0] < y[0])
+	for i in cand.size(): cand[i][1].visible = i < max_lights
 
 # ---------- helpers ----------
 static func _v(a): return Vector3(a[0], a[1], a[2])
@@ -491,6 +515,7 @@ func _hide(actor, no_collide := false):
 	if n == null: return
 	for c in n.get_children():
 		if c is Node3D: c.visible = false
+		if c is Light3D: c.set_meta("off", true)
 	if no_collide:
 		for b in n.find_children("*", "StaticBody3D", true, false): b.collision_layer = 0
 
@@ -499,6 +524,7 @@ func _show(actor):
 	if n == null: return
 	for c in n.get_children():
 		if c is Node3D: c.visible = true
+		if c is Light3D: c.remove_meta("off")
 
 func _show_collide(actor):
 	_show(actor)

@@ -18,7 +18,7 @@ var click: AudioStreamPlayer
 var title_font: Font
 var font: Font
 var game: Node = null        # the running level (game.gd)
-var quality := "Epic"
+var quality := "Medium"
 var lab := {}                # test hooks (lab only): LAB_* environment variables
 var logf: FileAccess
 
@@ -43,7 +43,7 @@ func _ready():
 	music = AudioStreamPlayer.new(); add_child(music)
 	click = AudioStreamPlayer.new(); click.stream = _snd("Sound/ManeMenu/ButtonClick"); add_child(click)
 	var cfg = ConfigFile.new()
-	if cfg.load("user://settings.cfg") == OK: quality = cfg.get_value("video", "quality", "Epic")
+	if cfg.load("user://settings.cfg") == OK: quality = cfg.get_value("video", "quality", "Medium")
 	msg = Label.new(); msg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.offset_left = -520; msg.offset_right = 520; msg.offset_top = -230; msg.offset_bottom = -150
