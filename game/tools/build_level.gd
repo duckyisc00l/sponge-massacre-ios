@@ -43,6 +43,7 @@ func _init():
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if skel else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			inst.add_child(mi); mi.owner = root
 			_materials(mi, mats)
+			if not skel: _lightmap(mi, m.get("lm"))
 			if collide:
 				var body = StaticBody3D.new(); body.name = "Body"
 				var cs = CollisionShape3D.new(); cs.shape = mi.mesh.create_trimesh_shape()
@@ -79,12 +80,13 @@ func _init():
 	var bsp_root = Node3D.new(); bsp_root.name = "A_BSP"; root.add_child(bsp_root); bsp_root.owner = root
 	var tris := 0
 	for g in data.get("bsp", []):
-		var p: Array = g["p"]; var uv: Array = g["uv"]; var nn: Array = g["n"]
+		var p: Array = g["p"]; var uv: Array = g["uv"]; var nn: Array = g["n"]; var luv: Array = g.get("luv", [])
 		if p.size() < 9: continue
 		var st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for i in range(p.size() / 3):
 			st.set_normal(Vector3(nn[i * 3], nn[i * 3 + 1], nn[i * 3 + 2]))
 			st.set_uv(Vector2(uv[i * 2], uv[i * 2 + 1]))
+			if luv.size() > i * 2 + 1: st.set_uv2(Vector2(luv[i * 2], luv[i * 2 + 1]))
 			st.add_vertex(Vector3(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]))
 		st.generate_tangents()
 		var mi = MeshInstance3D.new(); mi.mesh = st.commit(); bsp_root.add_child(mi); mi.owner = root
@@ -94,6 +96,7 @@ func _init():
 		if mi.get_surface_override_material(0) == null:
 			var grey = StandardMaterial3D.new(); grey.albedo_color = Color(0.7, 0.68, 0.62); grey.cull_mode = BaseMaterial3D.CULL_DISABLED
 			mi.set_surface_override_material(0, grey)
+		_lightmap(mi, g.get("lm"))
 		var body = StaticBody3D.new(); var cs = CollisionShape3D.new(); var shape = mi.mesh.create_trimesh_shape()
 		shape.backface_collision = true; cs.shape = shape
 		body.add_child(cs); mi.add_child(body); body.owner = root; cs.owner = root
@@ -112,6 +115,7 @@ func _init():
 			if o["name"] == "BlockingVolume8_6": body.collision_layer = 0   # the level script turns this one on later
 	# lights (their brightness isn't exported: use moderate defaults)
 	var nl := 0
+	if lm_stats["lit"] > 100: data["lights"] = []   # static lights are baked into the lightmaps
 	for l in data.get("lights", []):
 		var an = _actor_node(root, actors, str(l.get("actor", l["name"])))
 		var lt: Light3D
@@ -125,6 +129,8 @@ func _init():
 	var scene = PackedScene.new(); scene.pack(root)
 	ResourceSaver.save(scene, "res://level.tscn")
 	print("MATERIALS: ", mat_stats)
+	print("LIGHTMAPS: ", lm_stats)
+	root.set_meta("lightmapped", lm_stats["lit"])
 	print("LEVEL BUILT: placed %d meshes, %d actors, %d collision shapes, %d lights, missing %d files" % [placed, actors.size(), shapes, nl, missing.size()])
 	for k in missing.keys().slice(0, 10): print("  missing ", k)
 	quit()
@@ -160,6 +166,39 @@ func _materials(mi: MeshInstance3D, mats: Array):
 		else:
 			mat_stats["kept" if own_tex else "none"] += 1
 			if own is BaseMaterial3D: mi.set_surface_override_material(i, _two_sided(own))
+
+# ---- baked lighting (Unreal lightmaps) ----
+var lm_shader: Shader = null
+var lm_mats := {}
+var lm_stats := {"lit": 0, "no_uv2": 0, "no_tex": 0}
+func _lightmap(mi: MeshInstance3D, lm) -> bool:
+	if lm == null: return false
+	var p = "res://assets/tex/" + str(lm["tex"]).trim_prefix("/") + ".png"
+	if not ResourceLoader.exists(p): lm_stats["no_tex"] += 1; return false
+	for i in mi.mesh.get_surface_count():
+		if not (mi.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_TEX_UV2): lm_stats["no_uv2"] += 1; return false
+	if lm_shader == null: lm_shader = load("res://shaders/lightmapped.gdshader")
+	for i in mi.mesh.get_surface_count():
+		var src = mi.get_surface_override_material(i)
+		if src == null: src = mi.mesh.surface_get_material(i)
+		var tex: Texture2D = null; var col = Color.WHITE
+		if src is BaseMaterial3D: tex = src.albedo_texture; col = src.albedo_color
+		var key = "%s|%s|%s" % [tex.resource_path if tex else "", col, p]
+		if not lm_mats.has(key):
+			var m = ShaderMaterial.new(); m.shader = lm_shader
+			m.set_shader_parameter("albedo_color", col); m.set_shader_parameter("use_tex", tex != null)
+			if tex: m.set_shader_parameter("albedo_tex", tex)
+			m.set_shader_parameter("lightmap_tex", load(p))
+			lm_mats[key] = m
+		mi.set_surface_override_material(i, lm_mats[key])
+	var sc = lm["scale"]; var bi = lm["bias"]; var sv = lm["sv"]; var av = lm["av"]
+	mi.set_instance_shader_parameter("lm_sb", Vector4(sc[0], sc[1], bi[0], bi[1]))
+	mi.set_instance_shader_parameter("lm_s0", Vector4(sv[0][0], sv[0][1], sv[0][2], sv[0][3]))
+	mi.set_instance_shader_parameter("lm_a0", Vector4(av[0][0], av[0][1], av[0][2], av[0][3]))
+	mi.set_instance_shader_parameter("lm_s1", Vector4(sv[1][0], sv[1][1], sv[1][2], sv[1][3]))
+	mi.set_instance_shader_parameter("lm_a1", Vector4(av[1][0], av[1][1], av[1][2], av[1][3]))
+	lm_stats["lit"] += 1
+	return true
 
 var two := {}
 func _two_sided(m: BaseMaterial3D) -> BaseMaterial3D:

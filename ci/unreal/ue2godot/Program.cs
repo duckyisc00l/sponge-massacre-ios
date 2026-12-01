@@ -53,6 +53,15 @@ var levelOut = new Dictionary<string, (List<object> placed, List<object> lights,
 var meshes = new Dictionary<string, UStaticMesh>(StringComparer.OrdinalIgnoreCase);
 var actorLists = new Dictionary<string, List<object>>();
 var bspByMap = new Dictionary<string, List<object>>();
+var lmByComp = new Dictionary<string, object>();   // "map|actor|component" -> lightmap info
+object? LmInfo(CUE4Parse.UE4.Assets.Exports.BuildData.FLightMap? lm)
+{
+    if (lm is not CUE4Parse.UE4.Assets.Exports.BuildData.FLightMap2D l2 || l2.Textures == null || l2.Textures.Length == 0) return null;
+    if (!l2.Textures[0].TryLoad<CUE4Parse.UE4.Assets.Exports.Texture.UTexture>(out var t)) return null;
+    float[] V4(FVector4 v) => [v.X, v.Y, v.Z, v.W];
+    return new { tex = t.GetPathName().Split('.')[0], scale = new[] { l2.CoordinateScale?.X ?? 1, l2.CoordinateScale?.Y ?? 1 }, bias = new[] { l2.CoordinateBias?.X ?? 0, l2.CoordinateBias?.Y ?? 0 },
+        sv = l2.ScaleVectors?.Select(V4).ToArray(), av = l2.AddVectors?.Select(V4).ToArray() };
+}
 var bspMats = new Dictionary<int, object?>();
 int MatKey(FPackageIndex? mp)
 {
@@ -150,6 +159,20 @@ foreach (var map in maps)
     {
         var lvl = world.PersistentLevel.Load<CUE4Parse.UE4.Objects.Engine.ULevel>();
         var acts = new List<object>();
+        // baked lighting: the level's MapBuildDataRegistry (in <map>_BuiltData) has a lightmap per component
+        CUE4Parse.UE4.Assets.Exports.BuildData.UMapBuildDataRegistry? registry = null;
+        try
+        {
+            if (lvl!.TryGetValue(out FPackageIndex mbd, "MapBuildData")) mbd.TryLoad(out registry);
+            if (registry == null)
+            {
+                var pkgName = map[..^5] + "_BuiltData";
+                foreach (var e in provider.LoadPackage(pkgName + ".uasset").GetExports())
+                    if (e is CUE4Parse.UE4.Assets.Exports.BuildData.UMapBuildDataRegistry r) { registry = r; break; }
+            }
+        }
+        catch (Exception e) { summary.Add($"  lightmaps {Path.GetFileName(key)}: no registry ({e.Message})"); }
+        summary.Add($"  lightmaps {Path.GetFileName(key)}: registry {(registry != null ? $"{registry.MeshBuildData?.Count ?? 0} meshes" : "none")}");
         var withMeshes = placed.Select(x => JsonSerializer.SerializeToNode(x)!["actor"]?.ToString() ?? "").ToHashSet();
         foreach (var ptr in lvl!.Actors)
         {
@@ -157,6 +180,16 @@ foreach (var map in maps)
             var t = FTransform.Identity;
             if (a.GetOrDefault<CUE4Parse.UE4.Objects.UObject.FPackageIndex?>("RootComponent") is { } rc && rc.TryLoad<CUE4Parse.UE4.Assets.Exports.Component.USceneComponent>(out var sc))
                 try { t = sc.GetAbsoluteTransform(); } catch { t = sc.GetRelativeTransform(); }
+            if (registry?.MeshBuildData != null)
+            {
+                var cps = new List<FPackageIndex?> { a.GetOrDefault<FPackageIndex?>("StaticMeshComponent"), a.GetOrDefault<FPackageIndex?>("RootComponent") };
+                cps.AddRange(a.GetOrDefault<FPackageIndex?[]>("InstanceComponents", []));
+                cps.AddRange(a.GetOrDefault<FPackageIndex?[]>("BlueprintCreatedComponents", []));
+                foreach (var cp in cps)
+                    if (cp != null && cp.TryLoad<CUE4Parse.UE4.Assets.Exports.Component.StaticMesh.UStaticMeshComponent>(out var smo) && smo.LODData is { Length: > 0 }
+                        && registry.MeshBuildData.TryGetValue(smo.LODData[0].MapBuildDataId, out var bd) && LmInfo(bd.LightMap) is { } li)
+                        lmByComp[$"{key}|{a.Name}|{smo.Name}"] = li;
+            }
             var props = new Dictionary<string, string>();
             foreach (var pt in a.Properties.Take(60))
             {
@@ -192,47 +225,69 @@ foreach (var map in maps)
             }
         }
         actorLists[key] = acts;
-        // BSP brush geometry (walls, floors and ceilings built in the level editor): rebuild it as triangles,
-        // one list per material, in the same axes and units as the meshes
+        // BSP brush geometry (walls, floors and ceilings built in the level editor): rebuild it as triangles, grouped
+        // like Unreal draws it (model component elements: one material and one baked lightmap each)
         try
         {
             if (lvl.Model?.TryLoad<CUE4Parse.UE4.Objects.Engine.UModel>(out var model) == true && model.Nodes != null)
             {
-                var groups = new Dictionary<int, (List<float> p, List<float> uv, List<float> n)>();
                 var vb = model.VertexBuffer?.Vertices;
-                int polys = 0;
-                foreach (var node in model.Nodes)
+                var outGroups = new List<object>(); int polys = 0; var done = new HashSet<int>();
+                void AddNode(int ni, List<float> gp, List<float> guv, List<float> gn, List<float> gl)
                 {
-                    if (node.NumVertices < 3 || node.iSurf < 0 || node.iSurf >= model.Surfs.Length) continue;
+                    var node = model.Nodes[ni];
+                    if (node.NumVertices < 3 || node.iSurf < 0 || node.iSurf >= model.Surfs.Length) return;
                     var surf = model.Surfs[node.iSurf];
-                    if (!groups.TryGetValue(node.iSurf < 0 ? -1 : MatKey(surf.Material), out var g)) groups[MatKey(surf.Material)] = g = (new List<float>(), new List<float>(), new List<float>());
-                    var pts = new List<FVector>(); var uvs = new List<(float, float)>();
                     var nrm = surf.vNormal >= 0 && surf.vNormal < model.Vectors.Length ? model.Vectors[surf.vNormal] : FVector.UpVector;
+                    var pts = new List<FVector>(); var uvs = new List<(float, float)>(); var lus = new List<(float, float)>();
                     for (var i = 0; i < node.NumVertices; i++)
                     {
-                        var pv = model.Points[model.Verts[node.iVertPool + i].pVertex];
-                        pts.Add(pv);
-                        if (vb != null && node.iVertexIndex + i < vb.Length) { var tc = vb[node.iVertexIndex + i].TexCoord; uvs.Add((tc.X, tc.Y)); }
+                        var pv = model.Points[model.Verts[node.iVertPool + i].pVertex]; pts.Add(pv);
+                        if (vb != null && node.iVertexIndex + i < vb.Length)
+                        { var mv = vb[node.iVertexIndex + i]; uvs.Add((mv.TexCoord.X, mv.TexCoord.Y)); lus.Add((mv.ShadowTexCoord.X, mv.ShadowTexCoord.Y)); }
                         else
                         {
                             var b = model.Points[surf.pBase];
-                            uvs.Add((((pv - b) | model.Vectors[surf.vTextureU]) / 128f, ((pv - b) | model.Vectors[surf.vTextureV]) / 128f));
+                            uvs.Add((((pv - b) | model.Vectors[surf.vTextureU]) / 128f, ((pv - b) | model.Vectors[surf.vTextureV]) / 128f)); lus.Add((0, 0));
                         }
                     }
                     for (var i = 1; i + 1 < pts.Count; i++)   // triangle fan
                         foreach (var k in new[] { 0, i, i + 1 })
                         {
-                            var q = Gltf.SwapYZ(pts[k] * 0.01f); g.p.AddRange([q.X, q.Y, q.Z]);
-                            g.uv.AddRange([uvs[k].Item1, uvs[k].Item2]);
-                            var nn = Gltf.SwapYZ(nrm); g.n.AddRange([nn.X, nn.Y, nn.Z]);
+                            var q = Gltf.SwapYZ(pts[k] * 0.01f); gp.AddRange([q.X, q.Y, q.Z]);
+                            gul(guv, uvs[k]); gul(gl, lus[k]);
+                            var nn = Gltf.SwapYZ(nrm); gn.AddRange([nn.X, nn.Y, nn.Z]);
                         }
-                    polys++;
+                    polys++; done.Add(ni);
                 }
-                var outGroups = new List<object>();
-                foreach (var (mk, g) in groups)
-                    outGroups.Add(new { mat = bspMats.GetValueOrDefault(mk), p = g.p, uv = g.uv, n = g.n });
+                static void gul(List<float> l, (float, float) v) { l.Add(v.Item1); l.Add(v.Item2); }
+                int withLm = 0;
+                foreach (var mcp in lvl.ModelComponents ?? [])
+                {
+                    if (mcp == null || !mcp.TryLoad<CUE4Parse.UE4.Assets.Exports.Component.UModelComponent>(out var mc)) continue;
+                    foreach (var el in mc.Elements)
+                    {
+                        List<float> gp = new(), guv = new(), gn = new(), gl = new();
+                        foreach (var ni in el.Nodes) if (ni < model.Nodes.Length) AddNode(ni, gp, guv, gn, gl);
+                        object? lm = null;
+                        if (el.MapBuildDataId is { } id && registry?.MeshBuildData?.TryGetValue(id, out var bd) == true) lm = LmInfo(bd.LightMap);
+                        if (lm != null) withLm++;
+                        if (gp.Count > 0) outGroups.Add(new { mat = bspMats.ContainsKey(MatKey(el.Material)) ? bspMats[MatKey(el.Material)] : null, p = gp, uv = guv, n = gn, luv = gl, lm });
+                    }
+                }
+                // nodes no element drew (older levels): one group per material, no lightmap
+                var rest = new Dictionary<int, (List<float> p, List<float> uv, List<float> n, List<float> l)>();
+                for (var ni = 0; ni < model.Nodes.Length; ni++)
+                {
+                    if (done.Contains(ni)) continue;
+                    var nd = model.Nodes[ni]; if (nd.NumVertices < 3 || nd.iSurf < 0 || nd.iSurf >= model.Surfs.Length) continue;
+                    var mk = MatKey(model.Surfs[nd.iSurf].Material);
+                    if (!rest.TryGetValue(mk, out var g)) rest[mk] = g = (new(), new(), new(), new());
+                    AddNode(ni, g.p, g.uv, g.n, g.l);
+                }
+                foreach (var (mk, g) in rest) outGroups.Add(new { mat = bspMats.GetValueOrDefault(mk), p = g.p, uv = g.uv, n = g.n, luv = g.l, lm = (object?)null });
                 bspByMap[key] = outGroups;
-                summary.Add($"  BSP {Path.GetFileName(key)}: {polys} polygons, {groups.Count} materials, vertex buffer {(vb != null ? vb.Length : 0)}");
+                summary.Add($"  BSP {Path.GetFileName(key)}: {polys} polygons in {outGroups.Count} groups, {withLm} with lightmaps, vertex buffer {(vb != null ? vb.Length : 0)}");
             }
         }
         catch (Exception e) { summary.Add($"  BSP {Path.GetFileName(key)} failed: {e.Message}"); }
@@ -277,7 +332,9 @@ foreach (var r in results.Where(r => r.Success))
         written[MeshFileOf(r.ObjectPath)] = "/" + Path.GetRelativePath(meshDir, f).Replace('\\', '/');
 foreach (var (map, lo) in levelOut)
 {
-    var fixedMeshes = lo.placed.Select(o => { var d = JsonSerializer.SerializeToNode(o)!.AsObject(); var m = (string)d["mesh"]!; if (written.TryGetValue(m, out var w)) d["mesh"] = w; return d; }).ToList();
+    var fixedMeshes = lo.placed.Select(o => { var d = JsonSerializer.SerializeToNode(o)!.AsObject(); var m = (string)d["mesh"]!; if (written.TryGetValue(m, out var w)) d["mesh"] = w;
+        if (lmByComp.TryGetValue($"{map}|{d["actor"]}|{d["name"]}", out var li)) d["lm"] = JsonSerializer.SerializeToNode(li); return d; }).ToList();
+    summary.Add($"  lightmaps used in {Path.GetFileName(map)}: {fixedMeshes.Count(x => x["lm"] != null)} of {fixedMeshes.Count} meshes");
     await File.WriteAllTextAsync(Path.Combine(outDir, "levels", Path.GetFileNameWithoutExtension(map) + ".json"),
         JsonSerializer.Serialize(new { map, actors = lo.actors, cells = lo.cells, meshes = fixedMeshes, lights = lo.lights, objects = actorLists.GetValueOrDefault(map) ?? new List<object>(), boxes = boxesByMap.GetValueOrDefault(map) ?? new List<object>(), bsp = bspByMap.GetValueOrDefault(map) ?? new List<object>(), landscapes = landscapePlaced.Where(x => JsonSerializer.SerializeToNode(x)!.AsObject()["map"]!.ToString() == map).ToList() }, new JsonSerializerOptions { WriteIndented = true }));
     summary.Add($"level {map}: {lo.actors} actors in {lo.cells} World Partition cells + main, {lo.placed.Count} placed meshes, {lo.lights.Count} lights");

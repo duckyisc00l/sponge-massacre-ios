@@ -42,7 +42,7 @@ jobs:
         run: |
           git clone -q --depth 1 https://github.com/FabianFG/CUE4Parse c4p
           dotnet run -c Release --project ci/unreal/ue2godot -- "$PAKS" "$EGAME" export SpongeMassacre/Content 2>&1 | grep -vE "^\s*$" | tail -60 > out/ue2godot.log
-          grep -E "sounds exported|meshes exported|textures exported|landscape|BSP" out/ue2godot.log | tee out/assets.md
+          grep -E "sounds exported|meshes exported|textures exported|landscape|BSP|lightmaps" out/ue2godot.log | tee out/assets.md
           A=game/assets; mkdir -p $A/fonts
           mv export/meshes $A/meshes; mv export/tex $A/tex; mv export/sounds $A/sounds
           cp export/levels/FirstPersonExampleMap.json game/level.json; cp game/level.json out/level.json
@@ -80,7 +80,19 @@ jobs:
         run: |
           ./godot --headless --path game --import > out/import.log 2>&1 || true
           grep -E "ERROR|SCRIPT ERROR|Parse Error" out/import.log | sort | uniq -c | sort -rn | head -20 | tee out/lab.md
-          ./godot --headless --path game --script res://tools/build_level.gd -- res://level.json 2>&1 | grep -E "LEVEL BUILT|LANDSCAPE|MATERIALS|BSP|missing|ERROR" | head -20 | tee -a out/lab.md
+          # lightmaps hold encoded data, not colours: import them lossless, without mipmaps or sRGB/3D compression
+          python3 - <<'PY2' | tee -a out/lab.md
+          import glob, re
+          n = 0
+          for f in glob.glob('game/assets/tex/**/*_BuiltData/*.png.import', recursive=True):
+              t = open(f).read()
+              for k, v in [('compress/mode', '0'), ('mipmaps/generate', 'false'), ('detect_3d/compress_to', '0'), ('compress/high_quality', 'false')]:
+                  t = re.sub(rf'^{re.escape(k)}=.*$', f'{k}={v}', t, flags=re.M) if re.search(rf'^{re.escape(k)}=', t, re.M) else t.replace('[params]', f'[params]\n{k}={v}', 1)
+              open(f, 'w').write(t); n += 1
+          print('lightmap textures set to lossless:', n)
+          PY2
+          ./godot --headless --path game --import > out/import-lm.log 2>&1 || true
+          ./godot --headless --path game --script res://tools/build_level.gd -- res://level.json 2>&1 | grep -E "LEVEL BUILT|LANDSCAPE|MATERIALS|LIGHTMAPS|BSP|missing|ERROR|SCRIPT" | head -20 | tee -a out/lab.md
           ./godot --headless --path game --import > out/import2.log 2>&1 || true
           ls -la game/level.tscn | tee -a out/lab.md
       - name: Lab (Linux, screenshots)
