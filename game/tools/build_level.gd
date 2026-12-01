@@ -145,7 +145,7 @@ func _init():
 	# Unreal's auto exposure lifts its dark baked lighting; do the same once for the whole level
 	lm_samples.sort()
 	var lmmed = lm_samples[lm_samples.size() / 2] if lm_samples.size() > 0 else 0.0
-	var gain = clampf(0.22 / lmmed, 1.0, 40.0) if lmmed > 0.0 else 1.0
+	var gain = clampf(0.22 / lmmed, 1.0, 2.0) if lmmed > 0.0 else 1.0
 	for k in lm_mats: lm_mats[k].set_shader_parameter("lm_gain", gain)
 	lm_stats["median"] = lmmed; lm_stats["gain"] = gain; lm_stats["samples"] = lm_samples.size()
 	var scene = PackedScene.new(); scene.pack(root)
@@ -178,6 +178,8 @@ func _materials(mi: MeshInstance3D, mats: Array):
 				var p = "res://assets/tex/" + str(t).trim_prefix("/") + ".png"
 				if ResourceLoader.exists(p):
 					m = StandardMaterial3D.new(); m.albedo_texture = load(p); m.resource_name = key
+			if m == null and key == "WorldGridMaterial":
+				m = StandardMaterial3D.new(); m.albedo_texture = _world_grid(); m.resource_name = key
 			if m == null and info.get("col") != null:
 				var c = info["col"]; m = StandardMaterial3D.new(); m.albedo_color = Color(c[0], c[1], c[2]).linear_to_srgb(); m.resource_name = key
 			if m: m.roughness = 0.85; m.cull_mode = BaseMaterial3D.CULL_DISABLED   # Unreal draws these two-sided
@@ -188,6 +190,20 @@ func _materials(mi: MeshInstance3D, mats: Array):
 		else:
 			mat_stats["kept" if own_tex else "none"] += 1
 			if own is BaseMaterial3D: mi.set_surface_override_material(i, _two_sided(own))
+
+# Unreal's default grey grid (the floors in this game use it)
+var _grid_tex: Texture2D
+func _world_grid() -> Texture2D:
+	if _grid_tex: return _grid_tex
+	var n = 256; var img = Image.create(n, n, true, Image.FORMAT_RGB8)
+	for y in n:
+		for x in n:
+			var v = 0.40
+			if x % 32 == 0 or y % 32 == 0: v = 0.33
+			if x < 2 or y < 2 or x >= n - 2 or y >= n - 2: v = 0.26
+			img.set_pixel(x, y, Color(v, v, v))
+	img.generate_mipmaps()
+	_grid_tex = ImageTexture.create_from_image(img); return _grid_tex
 
 # ---- Unreal lights -> Godot lights ----
 var light_stats := {"static_skipped": 0, "omni": 0, "spot": 0, "sun": 0, "median_cd": 0.0, "mobility": {}}
@@ -204,12 +220,12 @@ func _make_light(l, med_cd: float) -> Light3D:
 	match l["kind"]:
 		"PointLight":
 			var o = OmniLight3D.new(); o.omni_range = clampf(float(l.get("radius", 10.0)), 0.5, 60.0); lt = o
-			lt.light_energy = clampf(_candela(l) / max(med_cd, 0.001) * 1.0, 0.05, 8.0); light_stats["omni"] += 1
+			lt.light_energy = clampf(_candela(l) / max(med_cd, 0.001) * 0.6, 0.05, 6.0); light_stats["omni"] += 1
 		"SpotLight":
 			var sp = SpotLight3D.new(); sp.spot_range = clampf(float(l.get("radius", 10.0)), 0.5, 60.0)
 			sp.spot_angle = clampf(float(l.get("outer", 44.0)), 1.0, 89.0)
 			var inner = float(l.get("inner", 0.0)); sp.spot_angle_attenuation = 0.5 if inner > 0.0 else 1.0
-			lt = sp; lt.light_energy = clampf(_candela(l) / max(med_cd, 0.001) * 1.0, 0.05, 8.0); light_stats["spot"] += 1
+			lt = sp; lt.light_energy = clampf(_candela(l) / max(med_cd, 0.001) * 0.6, 0.05, 6.0); light_stats["spot"] += 1
 		"DirectionalLight":
 			var d = DirectionalLight3D.new(); lt = d; lt.light_energy = clampf(float(l.get("intensity", 3.14)) / PI, 0.0, 2.0); light_stats["sun"] += 1
 		_: return null

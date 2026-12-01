@@ -542,6 +542,17 @@ static List<object?> Mats(CUE4Parse.UE4.Objects.UObject.FPackageIndex?[]? over, 
                 if (!System.Text.RegularExpressions.Regex.IsMatch(kv.Key, CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2.RegexNormals + "|" + CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2.RegexSpecularMasks, System.Text.RegularExpressions.RegexOptions.IgnoreCase)
                     && kv.Value.TryLoad<CUE4Parse.UE4.Assets.Exports.Texture.UTexture>(out var t2) && Good(t2)
                     && !System.Text.RegularExpressions.Regex.IsMatch(t2.Name, CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2.RegexNormals, System.Text.RegularExpressions.RegexOptions.IgnoreCase)) { tex = t2.GetPathName(); break; }
+        if (tex == null)
+        {
+            // cooked materials often keep their textures only in the referenced-texture list
+            var refs = new List<CUE4Parse.UE4.Objects.UObject.FPackageIndex>();
+            foreach (var key in new[] { "ReferencedTextures", "CachedReferencedTextures" })
+                if (m.TryGetValue(out CUE4Parse.UE4.Objects.UObject.FPackageIndex[] arr, key)) refs.AddRange(arr);
+            try { if (m.TryGetValue(out CUE4Parse.UE4.Assets.Objects.FStructFallback ced, "CachedExpressionData") && ced.TryGetValue(out CUE4Parse.UE4.Objects.UObject.FPackageIndex[] arr2, "ReferencedTextures")) refs.AddRange(arr2); } catch { }
+            foreach (var r in refs)
+                if (r.TryLoad<CUE4Parse.UE4.Assets.Exports.Texture.UTexture>(out var t3) && Good(t3)
+                    && !System.Text.RegularExpressions.Regex.IsMatch(t3.Name, CUE4Parse.UE4.Assets.Exports.Material.CMaterialParams2.RegexNormals + "|_n$|_nrm|normal|rough|_ao|_disp|height|spec|metal", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) { tex = t3.GetPathName(); break; }
+        }
         float[]? col = null;
         if (prm.TryGetLinearColor(out var c, "Color", "BaseColor", "Base Color", "Diffuse", "Base Colour", "Tint", "DiffuseColor")) col = [c.R, c.G, c.B];
         res.Add(new { name = m.Name, tex = tex?.Split('.')[0], col });

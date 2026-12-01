@@ -63,11 +63,11 @@ func _environment():
 	# the original is lit by baked lightmaps, which don't carry over: a soft blue-grey fill light stands in for them
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.62, 0.66, 0.75); e.ambient_light_energy = 1.0
 	e.fog_enabled = true; e.fog_light_color = Color(0.08, 0.13, 0.2); e.fog_density = 0.008   # ExponentialHeightFog
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES   # Unreal 4 uses an ACES filmic curve
+	e.tonemap_exposure = 0.9
 	if int(level.get_meta("lightmapped", 0)) > 100:
-		# the walls and props carry Unreal's own baked lighting; the fill light only lifts the characters
 		# the walls and props carry Unreal's own baked lighting plus the level's live lights; a faint fill only lifts the characters
-		e.ambient_light_energy = 0.2; e.ambient_light_color = Color(0.55, 0.58, 0.66)
+		e.ambient_light_energy = 0.12; e.ambient_light_color = Color(0.55, 0.58, 0.66)
 	env.environment = e; add_child(env)
 	if int(level.get_meta("lightmapped", 0)) <= 100:
 		var sun = DirectionalLight3D.new(); sun.light_energy = 0.7; sun.light_color = Color(0.75, 0.82, 1.0)
