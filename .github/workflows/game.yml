@@ -99,7 +99,7 @@ jobs:
       - name: Lab (Linux, screenshots)
         run: |
           mkdir -p out/shots; export SHOT_DIR=$GITHUB_WORKSPACE/out/shots
-          run() { echo "### $1" >> out/lab.md; shift; env "$@" timeout -s KILL 150 xvfb-run -a -s "-screen 0 1560x720x24" ./godot --path game --rendering-driver opengl3 --resolution 1560x720 2>&1 | grep -E "SHOT|  AI |SCRIPT ERROR|ERROR: |at: " | grep -v "RID allocations\|resources still in use\|PagedAllocator" | head -20 >> out/lab.md || true; }
+          run() { echo "### $1" >> out/lab.md; shift; env "$@" timeout -s KILL 150 xvfb-run -a -s "-screen 0 1560x720x24" ./godot --path game --rendering-driver opengl3 --resolution 1560x720 2>&1 | grep -E "SHOT|  AI |LMDEBUG|CHAR |SCRIPT ERROR|ERROR: |at: " | grep -v "RID allocations\|resources still in use\|PagedAllocator" | head -40 >> out/lab.md || true; }
           run menu LAB_SHOTS="4:menu"
           run story LAB_PAGE=story LAB_SHOTS="3:story"
           run controls LAB_PAGE=controls LAB_SHOTS="3:controls"
@@ -118,7 +118,7 @@ jobs:
           run jumpscare LAB_AUTOSTART=1 LAB_AT="-121.45,2.0,69.5,0" LAB_LIGHT=1 LAB_SHOTS="4.2:js-seen,5:js-close,7:js-after"
           run secretdoor LAB_AUTOSTART=1 LAB_AT="-124.4,1.96,9.0,90" LAB_PATTIES=7 LAB_LIGHT=1 LAB_SHOTS="4.2:door-before,7:door-open"
           run endroom LAB_AUTOSTART=1 LAB_AT="-127.0,1.96,7.0,90" LAB_LIGHT=1 LAB_SHOTS="4.2:endroom"
-          run characters LAB_AUTOSTART=1 LAB_AT="-2.5,2.05,4.5,30" LAB_SHOTS="4.2:chars-a,5.2:chars-b"
+          run characters LAB_CHARS=1 LAB_AUTOSTART=1 LAB_AT="-2.5,2.05,4.5,30" LAB_SHOTS="4.2:chars-a,5.2:chars-b"
           run patrick LAB_AUTOSTART=1 LAB_AT="-123.2,2.0,75.8,0" LAB_LIGHT=1 LAB_SHOTS="4.2:patrick-a,5.0:patrick-b"
           run plankton LAB_AUTOSTART=1 LAB_AT="-93.0,2.0,25.0,0" LAB_LIGHT=1 LAB_SHOTS="4.2:plankton-a,5.0:plankton-b"
           run lm-inside LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_LMDEBUG=1 LAB_SHOTS="4:lm-inside" LAB_LOOK="90,-5"

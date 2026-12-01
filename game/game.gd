@@ -482,6 +482,16 @@ func _lab_setup():
 	if lab.has("LAB_LOOK"):
 		var l = lab["LAB_LOOK"].split(","); player.rotation.y = deg_to_rad(float(l[0])); cam.rotation.x = deg_to_rad(float(l[1]))
 	if lab.has("LAB_LIGHT"): flashlight.visible = true
+	if lab.has("LAB_CHARS"):
+		for n in level.get_children():
+			if not n.has_meta("skel"): continue
+			var ap = n.find_child("Anim", true, false); var sk = n.find_child("*", true, false)
+			var sks = n.find_children("*", "Skeleton3D", true, false); var mis = n.find_children("*", "MeshInstance3D", true, false)
+			var txt = "CHAR %s vis=%s pos=%s scale=%s meshes=%d" % [n.name, n.is_visible_in_tree(), n.global_position, n.global_transform.basis.get_scale(), mis.size()]
+			if mis.size() > 0: txt += " aabb=%s skin=%s" % [mis[0].global_transform * mis[0].get_aabb(), mis[0].skin != null]
+			if sks.size() > 0: txt += " hips=%s" % [sks[0].global_transform * sks[0].get_bone_global_pose(0).origin]
+			if ap: txt += " playing=%s" % [ap.is_playing()]
+			print(txt)
 	if lab.has("LAB_LMDEBUG"):   # show only the baked lighting (white surfaces, no ambient or sun)
 		var kinds = {}
 		for mi in level.find_children("*", "MeshInstance3D", true, false):
@@ -494,6 +504,21 @@ func _lab_setup():
 					m.set_shader_parameter("use_tex", false); m.set_shader_parameter("albedo_color", Color.WHITE)
 			if mi.material_override: kinds["material_override"] = kinds.get("material_override", 0) + 1
 		print("LMDEBUG materials: ", kinds)
+		var seen = 0
+		for mi in level.find_children("*", "MeshInstance3D", true, false):
+			var m = mi.get_surface_override_material(0) if mi.get_surface_override_material_count() > 0 else null
+			if not (m is ShaderMaterial) or seen >= 4: continue
+			if mi.global_position.distance_to(player.global_position) > 15.0: continue
+			seen += 1
+			var t: Texture2D = m.get_shader_parameter("lightmap_tex"); var img = t.get_image() if t else null
+			var sb: Vector4 = m.get_shader_parameter("lm_sb")
+			var txt = "LMDEBUG %s sb=%s s0=%s a0=%s s1=%s a1=%s" % [mi.get_parent().name, sb, m.get_shader_parameter("lm_s0"), m.get_shader_parameter("lm_a0"), m.get_shader_parameter("lm_s1"), m.get_shader_parameter("lm_a1")]
+			if img:
+				if img.is_compressed(): img.decompress()
+				var cx = clampi(int((0.5 * sb.x + sb.z) * img.get_width()), 0, img.get_width() - 1)
+				var cy = clampi(int((0.5 * sb.y + sb.w) * 0.5 * img.get_height()), 0, img.get_height() / 2 - 1)
+				txt += " img=%dx%d %s top=%s bottom=%s" % [img.get_width(), img.get_height(), img.get_format(), img.get_pixel(cx, cy), img.get_pixel(cx, cy + img.get_height() / 2)]
+			print(txt)
 		for w in find_children("*", "WorldEnvironment", true, false): w.environment.ambient_light_energy = 0.0
 		for l in find_children("*", "DirectionalLight3D", true, false): l.visible = false
 	if lab.has("LAB_MOVE"):   # "x,y,seconds": hold the stick that way for that long
