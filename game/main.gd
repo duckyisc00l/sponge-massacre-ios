@@ -157,6 +157,7 @@ func show_message(text: String, secs := 3.0):
 	t.tween_property(msg, "modulate:a", 1.0, 0.25); t.tween_interval(secs); t.tween_property(msg, "modulate:a", 0.0, 0.6)
 
 func fade(to_black: bool, secs: float):
+	if lab.has("LAB_SHOTS"): secs = 0.01   # tests: no fades in the screenshots
 	var t = create_tween(); t.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	t.tween_property(fade_rect, "modulate:a", 1.0 if to_black else 0.0, secs)
 	await t.finished
