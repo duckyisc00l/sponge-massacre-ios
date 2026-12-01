@@ -115,7 +115,9 @@ func _materials(mi: MeshInstance3D, mats: Array):
 		var own = mi.mesh.surface_get_material(i)
 		var own_tex = own is BaseMaterial3D and own.albedo_texture != null
 		if info == null:
-			mat_stats["kept" if own_tex else "none"] += 1; continue
+			mat_stats["kept" if own_tex else "none"] += 1
+			if own is BaseMaterial3D: mi.set_surface_override_material(i, _two_sided(own))
+			continue
 		var key = str(info.get("name", ""))
 		if not matcache.has(key):
 			var m: StandardMaterial3D = null
@@ -126,12 +128,20 @@ func _materials(mi: MeshInstance3D, mats: Array):
 					m = StandardMaterial3D.new(); m.albedo_texture = load(p); m.resource_name = key
 			if m == null and info.get("col") != null:
 				var c = info["col"]; m = StandardMaterial3D.new(); m.albedo_color = Color(c[0], c[1], c[2]).linear_to_srgb(); m.resource_name = key
-			if m: m.roughness = 0.85
+			if m: m.roughness = 0.85; m.cull_mode = BaseMaterial3D.CULL_DISABLED   # Unreal draws these two-sided
 			matcache[key] = m
 		var mm = matcache[key]
 		if mm and (not own_tex or mm.albedo_texture != null):
 			mi.set_surface_override_material(i, mm); mat_stats["tex" if mm.albedo_texture else "col"] += 1
-		else: mat_stats["kept" if own_tex else "none"] += 1
+		else:
+			mat_stats["kept" if own_tex else "none"] += 1
+			if own is BaseMaterial3D: mi.set_surface_override_material(i, _two_sided(own))
+
+var two := {}
+func _two_sided(m: BaseMaterial3D) -> BaseMaterial3D:
+	if not two.has(m):
+		var d = m.duplicate(); d.cull_mode = BaseMaterial3D.CULL_DISABLED; two[m] = d
+	return two[m]
 
 func _actor_node(root, actors, actor):
 	if actors.has(actor): return actors[actor]

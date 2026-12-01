@@ -472,6 +472,13 @@ func _lab_setup():
 	if lab.has("LAB_LIGHT"): flashlight.visible = true
 	if lab.has("LAB_MOVE"):   # "x,y,seconds": hold the stick that way for that long
 		var m = lab["LAB_MOVE"].split(","); lab_move = Vector2(float(m[0]), float(m[1])); lab_move_until = float(m[2])
+	if lab.has("LAB_TOP"):   # "x,z,size": a top-down map of the level from high above, for checking the layout
+		var tp = lab["LAB_TOP"].split(","); var top = Camera3D.new(); top.projection = Camera3D.PROJECTION_ORTHOGONAL
+		top.size = float(tp[2]); top.far = 500.0; add_child(top); top.global_position = Vector3(float(tp[0]), 120, float(tp[1]))
+		top.rotation_degrees = Vector3(-90, 0, 0); top.current = true; touch.visible = false
+		for a in ais:
+			for c in a["body"].get_children():
+				if c is Node3D: c.visible = true
 	if lab.has("LAB_SHOTS"):   # "seconds:name,seconds:name" -> SHOT_DIR/name.png, then quit
 		for s in lab["LAB_SHOTS"].split(","):
 			var kv = s.split(":"); shots.append([float(kv[0]), kv[1]])
@@ -485,4 +492,6 @@ func _lab_tick():
 		if dir == "": dir = "user://"
 		img.save_png(dir + "/" + s[1] + ".png")
 		print("SHOT %s t=%.1f pos=%s patties=%d key=%s" % [s[1], _secs(), player.global_position, patties, has_key])
+		for a in ais:
+			if is_instance_valid(a["body"]): print("  AI %s at %s sees=%s killer=%s dist=%.1f" % [a["body"].name, a["body"].global_position, a["sees"], a["killer"], a["body"].global_position.distance_to(player.global_position)])
 		if shots.is_empty(): get_tree().quit()

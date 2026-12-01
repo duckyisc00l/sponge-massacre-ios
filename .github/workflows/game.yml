@@ -68,13 +68,13 @@ jobs:
         run: |
           ./godot --headless --path game --import > out/import.log 2>&1 || true
           grep -E "ERROR|SCRIPT ERROR|Parse Error" out/import.log | sort | uniq -c | sort -rn | head -20 | tee out/lab.md
-          ./godot --headless --path game --script res://tools/build_level.gd -- res://level.json 2>&1 | grep -E "LEVEL BUILT|LANDSCAPE|missing|ERROR" | head -20 | tee -a out/lab.md
+          ./godot --headless --path game --script res://tools/build_level.gd -- res://level.json 2>&1 | grep -E "LEVEL BUILT|LANDSCAPE|MATERIALS|missing|ERROR" | head -20 | tee -a out/lab.md
           ./godot --headless --path game --import > out/import2.log 2>&1 || true
           ls -la game/level.tscn | tee -a out/lab.md
       - name: Lab (Linux, screenshots)
         run: |
           mkdir -p out/shots; export SHOT_DIR=$GITHUB_WORKSPACE/out/shots
-          run() { echo "### $1" >> out/lab.md; shift; env "$@" timeout -s KILL 150 xvfb-run -a -s "-screen 0 1560x720x24" ./godot --path game --rendering-driver opengl3 --resolution 1560x720 2>&1 | grep -E "SHOT|SCRIPT ERROR|ERROR: |at: " | grep -v "RID allocations\|resources still in use\|PagedAllocator" | head -20 >> out/lab.md || true; }
+          run() { echo "### $1" >> out/lab.md; shift; env "$@" timeout -s KILL 150 xvfb-run -a -s "-screen 0 1560x720x24" ./godot --path game --rendering-driver opengl3 --resolution 1560x720 2>&1 | grep -E "SHOT|  AI |SCRIPT ERROR|ERROR: |at: " | grep -v "RID allocations\|resources still in use\|PagedAllocator" | head -20 >> out/lab.md || true; }
           run menu LAB_SHOTS="4:menu"
           run story LAB_PAGE=story LAB_SHOTS="3:story"
           run controls LAB_PAGE=controls LAB_SHOTS="3:controls"
@@ -82,9 +82,11 @@ jobs:
           run ending1 LAB_ENDING=1 LAB_SHOTS="3:ending1"
           run ending2 LAB_ENDING=2 LAB_SHOTS="3:ending2"
           run start LAB_AUTOSTART=1 LAB_SHOTS="5:start,6:start-walk" LAB_MOVE="0,-1,9"
-          run door LAB_AUTOSTART=1 LAB_AT="-1.3,2.1,-0.64,0" LAB_SHOTS="6:door-inside"
+          run top-outside LAB_AUTOSTART=1 LAB_TOP="-5,0,40" LAB_SHOTS="3:top-outside"
+          run top-house LAB_AUTOSTART=1 LAB_TOP="-90,50,190" LAB_SHOTS="3:top-house"
+          run top-kitchen LAB_AUTOSTART=1 LAB_TOP="-118,20,45" LAB_SHOTS="3:top-kitchen"
           run inside LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_LIGHT=1 LAB_SHOTS="4:inside,4.5:inside-b" LAB_LOOK="90,-5"
-          run patty LAB_AUTOSTART=1 LAB_AT="-80.1,1.5,10.2,0" LAB_SHOTS="3:patty-before,5:patty-after" LAB_MOVE="0,-1,1.0" LAB_LIGHT=1
+          run patty LAB_AUTOSTART=1 LAB_AT="-80.1,1.9,9.4,0" LAB_SHOTS="1:patty-before,3:patty-after" LAB_LIGHT=1
           run spongebob LAB_AUTOSTART=1 LAB_AT="-110.2,2.0,104.0,0" LAB_LOOK="0,0" LAB_LIGHT=1 LAB_SHOTS="2.5:sb-seen,4.5:sb-close,9:sb-caught"
           run kitchen LAB_AUTOSTART=1 LAB_AT="-124.0,1.6,14.0,180" LAB_LIGHT=1 LAB_PATTIES=7 LAB_SHOTS="3:kitchen-door"
           ls out/shots | tee -a out/lab.md
