@@ -108,11 +108,24 @@ func _player():
 		for c in gun.get_children(): gun.remove_child(c); holder.add_child(c)
 		gun.add_child(holder)
 		var sz = box.size
-		if sz.x > sz.z: holder.rotation.y = PI / 2   # barrel along the view
-		var scale_fix = clampf(0.24 / max(max(sz.x, sz.z), 0.001), 0.2, 5.0)   # a pistol about 24 cm long
-		holder.scale = Vector3.ONE * scale_fix
+		# orient by the parts themselves: the magazine is below the body (grip down), the hammer is at the back
+		var parts = {}
+		for mi in holder.find_children("*", "MeshInstance3D", true, false):
+			var nm = mi.get_parent().name if not str(mi.name).begins_with("Beretta") else mi.name
+			for k in ["Body", "Magazine", "Hammer"]:
+				if str(nm).contains(k) or str(mi.name).contains(k):
+					parts[k] = (gun.global_transform.affine_inverse() * mi.global_transform) * mi.get_aabb().get_center()
+		var scale_fix = clampf(0.22 / max(max(sz.x, max(sz.y, sz.z)), 0.001), 0.2, 5.0)   # a pistol about 22 cm long
+		if parts.has("Body") and parts.has("Magazine") and parts.has("Hammer"):
+			var down = (parts["Magazine"] - parts["Body"]).normalized()
+			var fwd = parts["Body"] - parts["Hammer"]; fwd = (fwd - down * fwd.dot(down)).normalized()
+			var up_s = -down; var back_s = -fwd; var right_s = up_s.cross(back_s).normalized()
+			holder.basis = Basis(right_s, up_s, back_s).inverse().scaled(Vector3.ONE * scale_fix)
+		else:
+			if sz.x > sz.z: holder.rotation.y = PI / 2
+			holder.scale = Vector3.ONE * scale_fix
 		var centre = holder.transform * box.get_center()
-		holder.position = Vector3(0.2, -0.2, -0.42) - centre
+		holder.position = Vector3(0.17, -0.17, -0.38) - centre
 		print("SHOT gun: size %s, scale %.2f" % [sz, scale_fix])
 	if gun.get_child_count() == 0:   # fallback position if the pistol parts are missing
 		var b = MeshInstance3D.new(); var bm = BoxMesh.new(); bm.size = Vector3(0.05, 0.1, 0.22); b.mesh = bm
@@ -568,7 +581,7 @@ func _tour_points(spec: String):
 	while x <= float(a[2]):
 		var z = float(a[1])
 		while z <= float(a[3]):
-			var q = PhysicsRayQueryParameters3D.create(Vector3(x, 2.6, z), Vector3(x, -2.0, z)); q.collision_mask = 1
+			var q = PhysicsRayQueryParameters3D.create(Vector3(x, 2.1, z), Vector3(x, -2.0, z)); q.collision_mask = 1
 			var hit = space.intersect_ray(q)
 			if hit and hit.position.y > -1.0 and hit.position.y < 2.0:
 				tour.append([Vector3(x, hit.position.y + 0.97, z), 0.0]); tour.append([Vector3(x, hit.position.y + 0.97, z), 180.0])

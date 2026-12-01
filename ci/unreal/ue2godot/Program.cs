@@ -363,6 +363,24 @@ foreach (var (map, lo) in levelOut)
         JsonSerializer.Serialize(new { map, actors = lo.actors, cells = lo.cells, meshes = fixedMeshes, lights = lo.lights, objects = actorLists.GetValueOrDefault(map) ?? new List<object>(), boxes = boxesByMap.GetValueOrDefault(map) ?? new List<object>(), bsp = bspByMap.GetValueOrDefault(map) ?? new List<object>(), landscapes = landscapePlaced.Where(x => JsonSerializer.SerializeToNode(x)!.AsObject()["map"]!.ToString() == map).ToList() }, new JsonSerializerOptions { WriteIndented = true }));
     summary.Add($"level {map}: {lo.actors} actors in {lo.cells} World Partition cells + main, {lo.placed.Count} placed meshes, {lo.lights.Count} lights");
 }
+// the level's look: sky light, fog, post-process volume, decals, sky sphere, landscape material (raw properties, for the rebuild)
+foreach (var (map, _) in levelOut)
+{
+    var envTypes = new[] { "SkyLightComponent", "ExponentialHeightFogComponent", "PostProcessVolume", "DecalComponent", "DecalActor", "BP_Sky_Sphere_C", "MaterialInstanceDynamic", "Landscape", "DirectionalLightComponent", "WorldSettings", "SphereReflectionCaptureComponent" };
+    var env = new List<string>();
+    try
+    {
+        foreach (var e in provider.LoadPackage(map).GetExports())
+            if (envTypes.Contains(e.ExportType))
+            {
+                var js = Newtonsoft.Json.JsonConvert.SerializeObject(e, Newtonsoft.Json.Formatting.None);
+                env.Add(js.Length > 40000 ? js[..40000] : js);
+            }
+    }
+    catch (Exception ex) { summary.Add($"  env {map}: {ex.Message}"); }
+    await File.WriteAllTextAsync(Path.Combine(outDir, "levels", Path.GetFileNameWithoutExtension(map) + ".env.json"), "[" + string.Join(",\n", env) + "]");
+    summary.Add($"  look of {Path.GetFileName(map)}: {env.Count} sky/fog/post/decal objects");
+}
 Directory.CreateDirectory(outDir); await File.WriteAllTextAsync(Path.Combine(outDir, "matdump.txt"), string.Join("\n\n=====\n", Dbg.MatDump.Select(kv => kv.Key + "\n" + (kv.Value.Length > 6000 ? kv.Value[..6000] : kv.Value))));
 // every animation of the game, as per-bone keyframes converted like the glTF exporter converts bones
 // (SwapYZ, centimetres -> metres), so they play on the imported skeletons
@@ -556,6 +574,16 @@ static List<object?> Mats(CUE4Parse.UE4.Objects.UObject.FPackageIndex?[]? over, 
         }
         float[]? col = null;
         if (prm.TryGetLinearColor(out var c, "Color", "BaseColor", "Base Color", "Diffuse", "Base Colour", "Tint", "DiffuseColor")) col = [c.R, c.G, c.B];
+        if (col == null && prm.Colors.Count > 0) { var c0 = prm.Colors.First().Value; col = [c0.R, c0.G, c0.B]; }
+        if (col == null)
+            try
+            {
+                // constant colours the material exposes as (often unnamed) vector parameters
+                if (m.TryGetValue(out CUE4Parse.UE4.Assets.Objects.FStructFallback ced, "CachedExpressionData")
+                    && ced.TryGetValue(out CUE4Parse.UE4.Assets.Objects.FStructFallback pars, "Parameters")
+                    && pars.TryGetValue(out FLinearColor[] vv, "VectorValues") && vv.Length > 0) col = [vv[0].R, vv[0].G, vv[0].B];
+            }
+            catch { }
         if (tex == null && col == null && Dbg.MatDump.Count < 40 && !Dbg.MatDump.ContainsKey(m.Name))
             try { Dbg.MatDump[m.Name] = Newtonsoft.Json.JsonConvert.SerializeObject(m, Newtonsoft.Json.Formatting.Indented); } catch (Exception ex) { Dbg.MatDump[m.Name] = ex.Message; }
         res.Add(new { name = m.Name, tex = tex?.Split('.')[0], col });

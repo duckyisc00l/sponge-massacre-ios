@@ -46,7 +46,7 @@ jobs:
           A=game/assets; mkdir -p $A/fonts
           mv export/meshes $A/meshes; mv export/tex $A/tex; mv export/sounds $A/sounds; mv export/anims $A/anims 2>/dev/null || mkdir -p $A/anims
           (cd $A && find anims -name '*.json' | sort) > out/anims.txt
-          cp export/levels/FirstPersonExampleMap.json game/level.json; cp game/level.json out/level.json; cp export/matdump.txt out/matdump.txt 2>/dev/null || true
+          cp export/levels/FirstPersonExampleMap.json game/level.json; cp game/level.json out/level.json; cp export/matdump.txt out/matdump.txt 2>/dev/null || true; cp export/levels/FirstPersonExampleMap.env.json game/env.json 2>/dev/null && cp game/env.json out/env.json || echo "[]" > game/env.json
           python3 - <<'PY2' | tee -a out/assets.md
           import json, collections
           d = json.load(open('game/level.json')); c = collections.Counter()
@@ -159,7 +159,7 @@ jobs:
           run start LAB_AUTOSTART=1 LAB_SHOTS="7:start,8:start-walk" LAB_MOVE="0,-1,9"
           run tour-house LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_GOD=1 LAB_TOUR="-134,-6,-66,132,8,house"
           run tour-outside LAB_AUTOSTART=1 LAB_GOD=1 LAB_TOUR="-40,-45,30,40,10,out"
-          run jump LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_JUMP=4 LAB_SHOTS="4.3:jump"
+          run jump LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_JUMP=4 LAB_SHOTS="4.2:jump,5.2:jump-after"
           run top-outside LAB_AUTOSTART=1 LAB_TOP="-5,0,40" LAB_SHOTS="4:top-outside"
           run top-house LAB_AUTOSTART=1 LAB_TOP="-90,50,190" LAB_SHOTS="4:top-house"
           run top-kitchen LAB_AUTOSTART=1 LAB_TOP="-118,20,45" LAB_SHOTS="4:top-kitchen"
