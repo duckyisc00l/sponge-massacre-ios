@@ -245,7 +245,7 @@ foreach (var map in maps)
             if (a is CUE4Parse.UE4.Assets.Exports.Actor.ALandscapeProxy lp)
             {
                 landscapes.Add(lp);
-                landscapePlaced.Add(new { map = key, path = lp.GetPathName(), pos = V(Gltf.SwapYZ(t.Translation * 0.01f)), rot = Q(Gltf.SwapYZ(t.Rotation)), scale = V(Gltf.SwapYZ(t.Scale3D)) });
+                landscapePlaced.Add(new { map = key, path = lp.GetPathName(), pos = V(Gltf.SwapYZ(t.Translation * 0.01f)), rot = Q(Gltf.SwapYZ(t.Rotation)), scale = V(Gltf.SwapYZ(t.Scale3D)), mats = Mats(new[] { lp.GetOrDefault<FPackageIndex>("LandscapeMaterial") }, null) });
             }
         }
         actorLists[key] = acts;
@@ -379,6 +379,26 @@ foreach (var (map, _) in levelOut)
     }
     catch (Exception ex) { summary.Add($"  env {map}: {ex.Message}"); }
     await File.WriteAllTextAsync(Path.Combine(outDir, "levels", Path.GetFileNameWithoutExtension(map) + ".env.json"), "[" + string.Join(",\n", env) + "]");
+    // decals (blood, writing on the walls): placement plus the material's texture
+    var decals = new List<object>();
+    try
+    {
+        foreach (var e in provider.LoadPackage(map).GetExports())
+        {
+            if (e.ExportType != "DecalComponent") continue;
+            var loc = e.GetOrDefault("RelativeLocation", FVector.ZeroVector);
+            var rot = e.GetOrDefault("RelativeRotation", new FRotator(0, 0, 0));
+            var scl = e.GetOrDefault("RelativeScale3D", FVector.OneVector);
+            var size = e.GetOrDefault("DecalSize", new FVector(128, 256, 256));
+            var vis = e.GetOrDefault("bVisible", true);
+            var dm = e.GetOrDefault<FPackageIndex>("DecalMaterial");
+            decals.Add(new { actor = e.Outer?.Name.Text, pos = V(Gltf.SwapYZ(loc * 0.01f)), rot = Q(Gltf.SwapYZ(rot.Quaternion())), scale = V(Gltf.SwapYZ(scl)),
+                size = V(Gltf.SwapYZ(size * 0.01f)), visible = vis, mat = Mats(new[] { dm }, null).FirstOrDefault() });
+        }
+    }
+    catch (Exception ex) { summary.Add($"  decals {map}: {ex.Message}"); }
+    await File.WriteAllTextAsync(Path.Combine(outDir, "levels", Path.GetFileNameWithoutExtension(map) + ".decals.json"), JsonSerializer.Serialize(decals));
+    summary.Add($"  decals in {Path.GetFileName(map)}: {decals.Count}");
     summary.Add($"  look of {Path.GetFileName(map)}: {env.Count} sky/fog/post/decal objects");
 }
 Directory.CreateDirectory(outDir); await File.WriteAllTextAsync(Path.Combine(outDir, "matdump.txt"), string.Join("\n\n=====\n", Dbg.MatDump.Select(kv => kv.Key + "\n" + (kv.Value.Length > 6000 ? kv.Value[..6000] : kv.Value))));

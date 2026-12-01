@@ -86,6 +86,17 @@ func _init():
 		elif aabb.size.x > 2000.0: s = 0.01   # exported in centimetres
 		land.transform = Transform3D(t.basis.orthonormalized().scaled(Vector3(s, s, s)), t.origin)
 		var sand = StandardMaterial3D.new(); sand.albedo_color = Color(0.86, 0.78, 0.55); sand.roughness = 1.0
+		var lmats = l.get("mats", [])
+		if lmats.size() > 0 and lmats[0] != null:
+			var lt = lmats[0].get("tex")
+			var tp = "res://assets/tex/" + str(lt).trim_prefix("/") + ".png" if lt != null else ""
+			if tp != "" and ResourceLoader.exists(tp):
+				# the landscape material tiles its texture over the world (about every 4 m here)
+				sand.albedo_color = Color.WHITE; sand.albedo_texture = load(tp)
+				sand.uv1_triplanar = true; sand.uv1_world_triplanar = true; sand.uv1_scale = Vector3.ONE * 0.25
+				print("LANDSCAPE: material ", lmats[0].get("name"), " texture ", tp)
+			elif lmats[0].get("col") != null:
+				var lc = lmats[0]["col"]; sand.albedo_color = Color(lc[0], lc[1], lc[2]).linear_to_srgb()
 		for mi in land.get_children():
 			for i in mi.mesh.get_surface_count(): mi.set_surface_override_material(i, sand)
 			var body = StaticBody3D.new(); var cs = CollisionShape3D.new(); cs.shape = mi.mesh.create_trimesh_shape()
@@ -152,9 +163,10 @@ func _init():
 	# Unreal's auto exposure lifts its dark baked lighting; do the same once for the whole level
 	lm_samples.sort()
 	var lmmed = lm_samples[lm_samples.size() / 2] if lm_samples.size() > 0 else 0.0
-	var gain = clampf(0.22 / lmmed, 1.0, 2.0) if lmmed > 0.0 else 1.0
+	var gain = 1.0   # the post-process volume fixes Unreal's exposure at 1: show the baked light as it is
 	for k in lm_mats: lm_mats[k].set_shader_parameter("lm_gain", gain)
 	lm_stats["median"] = lmmed; lm_stats["gain"] = gain; lm_stats["samples"] = lm_samples.size()
+	_decals(root, actors)
 	var scene = PackedScene.new(); scene.pack(root)
 	ResourceSaver.save(scene, "res://level.tscn")
 	print("MATERIALS: ", mat_stats)
@@ -197,6 +209,44 @@ func _materials(mi: MeshInstance3D, mats: Array):
 		else:
 			mat_stats["kept" if own_tex else "none"] += 1
 			if own is BaseMaterial3D: mi.set_surface_override_material(i, _two_sided(own))
+
+# Decals (blood, the writing): the Compatibility renderer has no decals, so each becomes a thin textured card laid on the
+# surface it projects onto, drawn a touch towards the camera so it never flickers into the wall or floor
+func _decals(root: Node3D, actors: Dictionary):
+	if not FileAccess.file_exists("res://decals.json"): return
+	var list = JSON.parse_string(FileAccess.get_file_as_string("res://decals.json"))
+	var sh = Shader.new(); sh.code = """
+shader_type spatial;
+render_mode cull_disabled, depth_draw_never;
+uniform sampler2D tex : source_color, filter_linear_mipmap;
+uniform vec4 col : source_color = vec4(1.0);
+uniform bool use_tex = true;
+void vertex() { POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) + vec4(0.0, 0.0, 0.03, 0.0)); }
+void fragment() {
+	vec4 c = use_tex ? texture(tex, UV) * col : col;
+	ALBEDO = c.rgb; ALPHA = c.a; ROUGHNESS = 0.6;
+}
+"""
+	var n := 0
+	for d in list:
+		var info = d.get("mat"); var t = info.get("tex") if info else null
+		var m = ShaderMaterial.new(); m.shader = sh
+		var tp = "res://assets/tex/" + str(t).trim_prefix("/") + ".png" if t != null else ""
+		if tp != "" and ResourceLoader.exists(tp): m.set_shader_parameter("tex", load(tp))
+		else:
+			m.set_shader_parameter("use_tex", false)
+			if info and info.get("col") != null: m.set_shader_parameter("col", Color(info["col"][0], info["col"][1], info["col"][2]).linear_to_srgb())
+		var xf = _xf({"pos": d["pos"], "rot": d["rot"], "scale": [1, 1, 1]})
+		var sc = d["scale"]; var sz = d["size"]
+		# the decal projects along its own X axis (Unreal); after the axis swap that is the node's X; the card spans Y and Z
+		var q = MeshInstance3D.new(); var qm = QuadMesh.new()
+		qm.size = Vector2(abs(sz[2] * sc[2]) * 2.0, abs(sz[1] * sc[1]) * 2.0); q.mesh = qm
+		q.material_override = m; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var an = _actor_node(root, actors, str(d.get("actor", "Decal")))
+		an.add_child(q); q.owner = root
+		q.transform = Transform3D(xf.basis.orthonormalized() * Basis(Vector3.UP, PI / 2), xf.origin)   # actor nodes sit at the origin
+		q.visible = bool(d.get("visible", true)); n += 1
+	print("DECALS: ", n)
 
 # Unreal's default grey grid (the floors in this game use it)
 var _grid_tex: Texture2D

@@ -57,14 +57,40 @@ func _ready():
 	_lab_setup()
 
 # ---------- world ----------
+# PostProcessVolume (unbound): film grain 0.5 and the default vignette 0.4, drawn as a screen overlay
+func _post_overlay():
+	var layer = CanvasLayer.new(); layer.layer = 5; add_child(layer)
+	var r = ColorRect.new(); r.set_anchors_preset(Control.PRESET_FULL_RECT); r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh = Shader.new(); sh.code = """
+shader_type canvas_item;
+uniform float grain = 0.5;
+uniform float vignette = 0.4;
+float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void fragment() {
+	vec2 uv = SCREEN_UV - 0.5;
+	float dark = clamp(dot(uv, uv) * vignette * 2.2, 0.0, 1.0) * 0.85;   // vignette: black towards the corners
+	float g = grain * 0.08;                                             // grain: a faint flicker of grey noise
+	float n = h(floor(FRAGCOORD.xy / 2.0) + fract(TIME * 7.13) * 100.0);
+	float a = dark + g;
+	COLOR = vec4(mix(vec3(0.0), vec3(n), g / max(a, 0.001)), a);
+}
+"""
+	var m = ShaderMaterial.new(); m.shader = sh; r.material = m; layer.add_child(r)
+
 func _environment():
 	var env = WorldEnvironment.new(); var e = Environment.new()
-	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.02, 0.05, 0.09)
+	# BP_Sky_Sphere: night (sun height -0.59): dark zenith 33323F, reddish horizon A9665E
+	var sky = Sky.new(); var sm = ProceduralSkyMaterial.new()
+	sm.sky_top_color = Color.html("33323F"); sm.sky_horizon_color = Color.html("A9665E"); sm.sky_energy_multiplier = 0.35
+	sm.ground_bottom_color = Color(0, 0, 0); sm.ground_horizon_color = Color.html("A9665E"); sm.sun_angle_max = 0.0
+	sky.sky_material = sm; e.sky = sky; e.background_mode = Environment.BG_SKY
 	# the original is lit by baked lightmaps, which don't carry over: a soft blue-grey fill light stands in for them
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.62, 0.66, 0.75); e.ambient_light_energy = 1.0
-	e.fog_enabled = true; e.fog_light_color = Color(0.08, 0.13, 0.2); e.fog_density = 0.008   # ExponentialHeightFog
+	# ExponentialHeightFog: density 0.05, black inscattering (Unreal: exp2(-0.05/1000 per cm) = Godot exp(-0.0035 per m))
+	e.fog_enabled = true; e.fog_light_color = Color(0, 0, 0); e.fog_density = 0.0035; e.fog_sky_affect = 0.6
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES   # Unreal 4 uses an ACES filmic curve
-	e.tonemap_exposure = 0.9
+	e.tonemap_exposure = 1.0   # the post-process volume fixes the exposure (auto exposure min = max = 1)
+	_post_overlay()
 	if int(level.get_meta("lightmapped", 0)) > 100:
 		# the walls and props carry Unreal's own baked lighting plus the level's live lights; a faint fill only lifts the characters
 		e.ambient_light_energy = 0.12; e.ambient_light_color = Color(0.55, 0.58, 0.66)
@@ -118,8 +144,8 @@ func _player():
 		var scale_fix = clampf(0.22 / max(max(sz.x, max(sz.y, sz.z)), 0.001), 0.2, 5.0)   # a pistol about 22 cm long
 		if parts.has("Body") and parts.has("Magazine") and parts.has("Hammer"):
 			var down = (parts["Magazine"] - parts["Body"]).normalized()
-			var fwd = parts["Body"] - parts["Hammer"]; fwd = (fwd - down * fwd.dot(down)).normalized()
-			var up_s = -down; var back_s = -fwd; var right_s = up_s.cross(back_s).normalized()
+			var gfwd = parts["Body"] - parts["Hammer"]; gfwd = (gfwd - down * gfwd.dot(down)).normalized()
+			var up_s = -down; var back_s = -gfwd; var right_s = up_s.cross(back_s).normalized()
 			holder.basis = Basis(right_s, up_s, back_s).inverse().scaled(Vector3.ONE * scale_fix)
 		else:
 			if sz.x > sz.z: holder.rotation.y = PI / 2
@@ -197,11 +223,11 @@ func _enter_house():   # MetalDoorOpen, then into the house; Objective1 2 s late
 
 func _patrick():
 	_play2d("Sound/Walk1/SpongeBobWalk1")
-	_hide("Injured_Idle_14"); _hide("PointLight25")
+	_hide("Injured_Idle_14"); _hide("PointLight25"); _show("BloodDecal")   # Patrick's gone: only blood is left
 
 func _invisible_wall():
 	_show_collide("CubeInvisible")
-	_free("BP_KeyPart5")
+	_free("BP_KeyPart5"); _show("Dontlookbehind")
 	_play2d("Sound/PianoScare/Piano_jumpscare")
 	await get_tree().create_timer(5.0).timeout
 	_hide("CubeInvisible", true)
@@ -214,6 +240,7 @@ func _lights_off():
 
 func _plankton_room():   # spawns the planked-up door (LockedDoor_BP) by the secret door
 	_spawn_planks(_ue(-12133.714, 1699.3237, 235.96315))
+	_show("Dont_Decal1_5")
 
 func _end_cutscene():   # EndCutScene (12 s): you watch SpongeBob in his secret room
 	locked = true; flashlight.light_energy = 0.0

@@ -46,7 +46,7 @@ jobs:
           A=game/assets; mkdir -p $A/fonts
           mv export/meshes $A/meshes; mv export/tex $A/tex; mv export/sounds $A/sounds; mv export/anims $A/anims 2>/dev/null || mkdir -p $A/anims
           (cd $A && find anims -name '*.json' | sort) > out/anims.txt
-          cp export/levels/FirstPersonExampleMap.json game/level.json; cp game/level.json out/level.json; cp export/matdump.txt out/matdump.txt 2>/dev/null || true; cp export/levels/FirstPersonExampleMap.env.json game/env.json 2>/dev/null && cp game/env.json out/env.json || echo "[]" > game/env.json
+          cp export/levels/FirstPersonExampleMap.json game/level.json; cp game/level.json out/level.json; cp export/matdump.txt out/matdump.txt 2>/dev/null || true; cp export/levels/FirstPersonExampleMap.env.json game/env.json 2>/dev/null && cp game/env.json out/env.json || echo "[]" > game/env.json; cp export/levels/FirstPersonExampleMap.decals.json game/decals.json 2>/dev/null && cp game/decals.json out/ || echo "[]" > game/decals.json
           python3 - <<'PY2' | tee -a out/assets.md
           import json, collections
           d = json.load(open('game/level.json')); c = collections.Counter()
@@ -80,6 +80,9 @@ jobs:
       - name: Import, build the level
         run: |
           ./godot --headless --path game --import > out/import.log 2>&1 || true
+          # stop here on any script mistake: otherwise every test run hangs to its time limit
+          bad=0; for sc in game.gd main.gd touch.gd; do ./godot --headless --path game --check-only --script res://$sc > /tmp/chk.txt 2>&1; if grep -q "Parse Error\|SCRIPT ERROR" /tmp/chk.txt; then echo "== $sc"; grep -A2 "Parse Error\|SCRIPT ERROR" /tmp/chk.txt | head -8; bad=1; fi; done
+          [ $bad = 0 ] || { echo "::error::script errors"; exit 1; }
           grep -E "ERROR|SCRIPT ERROR|Parse Error" out/import.log | sort | uniq -c | sort -rn | head -20 | tee out/lab.md
           # lightmaps hold encoded data, not colours: import them lossless, without mipmaps or sRGB/3D compression
           python3 - <<'PY2' | tee -a out/lab.md
@@ -93,7 +96,7 @@ jobs:
           print('lightmap textures set to lossless:', n)
           PY2
           ./godot --headless --path game --import > out/import-lm.log 2>&1 || true
-          ./godot --headless --path game --script res://tools/build_level.gd -- res://level.json 2>&1 | grep -E "LEVEL BUILT|LANDSCAPE|MATERIALS|LIGHTMAPS|LIGHTS|ANIMATIONS|ANIM |rest check|BSP|missing|ERROR|SCRIPT" | head -20 | tee -a out/lab.md
+          ./godot --headless --path game --script res://tools/build_level.gd -- res://level.json 2>&1 | grep -E "LEVEL BUILT|LANDSCAPE|MATERIALS|LIGHTMAPS|LIGHTS|DECALS|ANIMATIONS|ANIM |rest check|BSP|missing|ERROR|SCRIPT" | head -20 | tee -a out/lab.md
           ./godot --headless --path game --import > out/import2.log 2>&1 || true
           ls -la game/level.tscn | tee -a out/lab.md
       - name: Project for the Mac (only what the game uses, no import cache)
