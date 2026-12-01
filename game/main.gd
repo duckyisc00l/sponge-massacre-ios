@@ -19,6 +19,7 @@ var title_font: Font
 var font: Font
 var game: Node = null        # the running level (game.gd)
 var quality := "Medium"
+var fps_cap := 0   # 0 = as fast as the screen allows (an iPhone addition: 30 / 60 / Max)
 var lab := {}                # test hooks (lab only): LAB_* environment variables
 var logf: FileAccess
 
@@ -43,7 +44,9 @@ func _ready():
 	music = AudioStreamPlayer.new(); add_child(music)
 	click = AudioStreamPlayer.new(); click.stream = _snd("Sound/ManeMenu/ButtonClick"); add_child(click)
 	var cfg = ConfigFile.new()
-	if cfg.load("user://settings.cfg") == OK: quality = cfg.get_value("video", "quality", "Medium")
+	if cfg.load("user://settings.cfg") == OK:
+		quality = cfg.get_value("video", "quality", "Medium"); fps_cap = int(cfg.get_value("video", "fps", 0))
+	Engine.max_fps = fps_cap
 	msg = Label.new(); msg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.offset_left = -520; msg.offset_right = 520; msg.offset_top = -230; msg.offset_bottom = -150
@@ -111,11 +114,21 @@ func show_settings():
 	var box = _column(p, 230)
 	for q in ["Low", "Medium", "Epic"]:
 		var b = _button(box, q + ("  ✓" if q == quality else ""), func(): _set_quality(q))
+	var names = {30: "30", 60: "60", 0: "Max"}
+	_button(box, "Frame rate: " + names.get(fps_cap, "Max"), _next_fps)
 	var row = _row(p); _button(row, "Back", show_menu)
+
+func _next_fps():
+	fps_cap = {30: 60, 60: 0, 0: 30}.get(fps_cap, 0)
+	Engine.max_fps = fps_cap
+	_save_settings(); show_settings()
+
+func _save_settings():
+	var cfg = ConfigFile.new(); cfg.set_value("video", "quality", quality); cfg.set_value("video", "fps", fps_cap); cfg.save("user://settings.cfg")
 
 func _set_quality(q):
 	quality = q
-	var cfg = ConfigFile.new(); cfg.set_value("video", "quality", q); cfg.save("user://settings.cfg")
+	_save_settings()
 	if game: game.apply_quality(q)
 	show_settings(); show_message("Graphics settings successfully applied", 2.0)
 
