@@ -87,7 +87,7 @@ func _environment():
 	# the original is lit by baked lightmaps, which don't carry over: a soft blue-grey fill light stands in for them
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.62, 0.66, 0.75); e.ambient_light_energy = 1.0
 	# ExponentialHeightFog: density 0.05, black inscattering (Unreal: exp2(-0.05/1000 per cm) = Godot exp(-0.0035 per m))
-	e.fog_enabled = true; e.fog_light_color = Color(0, 0, 0); e.fog_density = 0.0035; e.fog_sky_affect = 0.6
+	e.fog_enabled = true; e.fog_light_color = Color(0, 0, 0); e.fog_density = 0.0035; e.fog_sky_affect = 0.9
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES   # Unreal 4 uses an ACES filmic curve
 	e.tonemap_exposure = 1.0   # the post-process volume fixes the exposure (auto exposure min = max = 1)
 	_post_overlay()
@@ -614,6 +614,14 @@ func _tour_points(spec: String):
 				tour.append([Vector3(x, hit.position.y + 0.97, z), 0.0]); tour.append([Vector3(x, hit.position.y + 0.97, z), 180.0])
 			z += float(a[4])
 		x += float(a[4])
+	if tour.size() < 6:
+		# no floor found by rays: stand under every lamp in the area instead (every room has one), at the player's height
+		tour.clear()
+		var y = player.global_position.y
+		for l in data["lights"]:
+			var lp = _v(l["xf"]["pos"])
+			if lp.x >= float(a[0]) and lp.x <= float(a[2]) and lp.z >= float(a[1]) and lp.z <= float(a[3]):
+				tour.append([Vector3(lp.x, y, lp.z), 0.0]); tour.append([Vector3(lp.x, y, lp.z), 90.0]); tour.append([Vector3(lp.x, y, lp.z), 180.0]); tour.append([Vector3(lp.x, y, lp.z), 270.0])
 	print("SHOT tour points: ", tour.size())
 
 func _lab_tick():
@@ -644,6 +652,10 @@ func _lab_tick():
 		img.save_png(dir + "/" + s[1] + ".png")
 		print("SHOT %s t=%.1f pos=%s patties=%d key=%s door_open=%s locked=%s" % [s[1], _secs(), player.global_position, patties, has_key, door_open, locked])
 		for a in ais:
-			if is_instance_valid(a["body"]): print("  AI %s at %s sees=%s killer=%s dist=%.1f health=%d dead=%s" % [a["body"].name, a["body"].global_position, a["sees"], a["killer"], a["body"].global_position.distance_to(player.global_position), a["health"], a["dead"]])
+			if is_instance_valid(a["body"]):
+				var mis = a["body"].find_children("*", "MeshInstance3D", true, false)
+				var vis = "%d meshes" % mis.size()
+				if mis.size() > 0: vis += " visible=%s aabb=%s" % [mis[0].is_visible_in_tree(), mis[0].global_transform * mis[0].get_aabb()]
+				print("  AI %s at %s sees=%s killer=%s dist=%.1f health=%d dead=%s %s" % [a["body"].name, a["body"].global_position, a["sees"], a["killer"], a["body"].global_position.distance_to(player.global_position), a["health"], a["dead"], vis])
 			else: print("  AI gone (dead=%s)" % a["dead"])
 		if shots.is_empty(): get_tree().quit()

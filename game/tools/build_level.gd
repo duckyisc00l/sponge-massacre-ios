@@ -345,6 +345,8 @@ func make_animation(d: Dictionary, sk: Skeleton3D, base: Node) -> Animation:
 		var rp = Vector3(tr["rp"][0], tr["rp"][1], tr["rp"][2]) if tr.has("rp") else Vector3.ZERO
 		var rq = Quaternion(tr["rq"][0], tr["rq"][1], tr["rq"][2], tr["rq"][3]).normalized() if tr.has("rq") else Quaternion.IDENTITY
 		var gq = rest.basis.get_rotation_quaternion()
+		var pb = sk.get_bone_parent(bi)
+		var in_place = pb < 0 or (sk.get_bone_parent(pb) < 0 and not d["tracks"].has(sk.get_bone_name(pb)))
 		if first and anim_stats["characters"] < 3:
 			print("  rest check ", bone, " godot ", rest.origin, " ", gq, " | unreal ", rp * k, " ", rq); first = false
 		var tp = a.add_track(Animation.TYPE_POSITION_3D); a.track_set_path(tp, path)
@@ -353,7 +355,9 @@ func make_animation(d: Dictionary, sk: Skeleton3D, base: Node) -> Animation:
 		for f in range(min(n, R.size() / 4)):
 			var t = f / fps
 			var pos = Vector3(P[f * 3], P[f * 3 + 1], P[f * 3 + 2])
-			a.position_track_insert_key(tp, t, rest.origin + (pos - rp) * k)
+			var off = (pos - rp) * k
+			if in_place: off = Vector3(0, off.y, 0)   # in-place: the blueprint moves the actor, not the animation
+			a.position_track_insert_key(tp, t, rest.origin + off)
 			var q = Quaternion(R[f * 4], R[f * 4 + 1], R[f * 4 + 2], R[f * 4 + 3]).normalized()
 			a.rotation_track_insert_key(trr, t, (gq * rq.inverse() * q).normalized())
 		anim_stats["tracks"] += 1
