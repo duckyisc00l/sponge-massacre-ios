@@ -146,7 +146,7 @@ func _player():
 			var down = (parts["Magazine"] - parts["Body"]).normalized()
 			var gfwd = parts["Body"] - parts["Hammer"]; gfwd = (gfwd - down * gfwd.dot(down)).normalized()
 			var up_s = -down; var back_s = -gfwd; var right_s = up_s.cross(back_s).normalized()
-			holder.basis = Basis(right_s, up_s, back_s).inverse().scaled(Vector3.ONE * scale_fix)
+			holder.basis = (Basis(Vector3.RIGHT, PI) * Basis(right_s, up_s, back_s).inverse()).scaled(Vector3.ONE * scale_fix)   # the part names put it upside down and backwards: turn it over
 		else:
 			if sz.x > sz.z: holder.rotation.y = PI / 2
 			holder.scale = Vector3.ONE * scale_fix
@@ -178,6 +178,7 @@ func _ais():
 		var body = CharacterBody3D.new(); body.name = "AI_" + o["name"]; body.collision_layer = 2; body.collision_mask = 1
 		var cs = CollisionShape3D.new(); var cap = CapsuleShape3D.new(); cap.radius = 0.4; cap.height = 1.8; cs.shape = cap; body.add_child(cs)
 		add_child(body); body.global_position = _v(o["pos"])
+		body.rotation.y = Basis(_q(o["rot"])).get_euler().y   # the actor's own facing, so the mesh keeps its place relative to it
 		for c in src.get_children():
 			var g = c.global_transform; src.remove_child(c); body.add_child(c); c.global_transform = g
 			c.visible = false   # PawnSensing shows the mesh and light when he sees you
@@ -425,7 +426,7 @@ func _ai(a, dt):
 	if a["sees"] and not locked:
 		var flat = Vector3(to_p.x, 0, to_p.z)
 		if flat.length() > 0.1:
-			b.rotation.y = atan2(flat.x, flat.z) + PI / 2   # face the player (checked in the lab screenshots)
+			b.rotation.y = atan2(-flat.z, flat.x)   # Unreal actors face their +X: turn that towards the player
 			var v = flat.normalized() * AI_SPEED
 			b.velocity.x = v.x; b.velocity.z = v.z
 	else:
