@@ -42,7 +42,16 @@ jobs:
           grep -E "sounds exported|meshes exported|textures exported|landscape" out/ue2godot.log | tee out/assets.md
           A=game/assets; mkdir -p $A/fonts
           mv export/meshes $A/meshes; mv export/tex $A/tex; mv export/sounds $A/sounds
-          cp export/levels/FirstPersonExampleMap.json game/level.json
+          cp export/levels/FirstPersonExampleMap.json game/level.json; cp game/level.json out/level.json
+          python3 - <<'PY2' | tee -a out/assets.md
+          import json, collections
+          d = json.load(open('game/level.json')); c = collections.Counter()
+          for m in d['meshes']:
+              ms = m.get('mats') or []
+              c['no mats list' if not ms else 'has list'] += 1
+              for x in ms: c['slot null' if x is None else ('slot tex' if x.get('tex') else ('slot col' if x.get('col') else 'slot empty'))] += 1
+          print('MATS', dict(c)); print([m.get('mats') for m in d['meshes'][:3]])
+          PY2
           # UE .ufont assets hold the font file itself
           for f in $(find unpacked -path '*Content/Fonts*' -name '*.ufont'); do cp "$f" "$A/fonts/$(basename "${f%.ufont}").ttf"; done
           ls $A/fonts | tee -a out/assets.md
@@ -82,13 +91,13 @@ jobs:
           run ending1 LAB_ENDING=1 LAB_SHOTS="3:ending1"
           run ending2 LAB_ENDING=2 LAB_SHOTS="3:ending2"
           run start LAB_AUTOSTART=1 LAB_SHOTS="5:start,6:start-walk" LAB_MOVE="0,-1,9"
-          run top-outside LAB_AUTOSTART=1 LAB_TOP="-5,0,40" LAB_SHOTS="3:top-outside"
-          run top-house LAB_AUTOSTART=1 LAB_TOP="-90,50,190" LAB_SHOTS="3:top-house"
-          run top-kitchen LAB_AUTOSTART=1 LAB_TOP="-118,20,45" LAB_SHOTS="3:top-kitchen"
+          run top-outside LAB_AUTOSTART=1 LAB_TOP="-5,0,40" LAB_SHOTS="4:top-outside"
+          run top-house LAB_AUTOSTART=1 LAB_TOP="-90,50,190" LAB_SHOTS="4:top-house"
+          run top-kitchen LAB_AUTOSTART=1 LAB_TOP="-118,20,45" LAB_SHOTS="4:top-kitchen"
           run inside LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_LIGHT=1 LAB_SHOTS="4:inside,4.5:inside-b" LAB_LOOK="90,-5"
-          run patty LAB_AUTOSTART=1 LAB_AT="-80.1,1.9,9.4,0" LAB_SHOTS="1:patty-before,3:patty-after" LAB_LIGHT=1
-          run spongebob LAB_AUTOSTART=1 LAB_AT="-110.2,2.0,104.0,0" LAB_LOOK="0,0" LAB_LIGHT=1 LAB_SHOTS="2.5:sb-seen,4.5:sb-close,9:sb-caught"
-          run kitchen LAB_AUTOSTART=1 LAB_AT="-124.0,1.6,14.0,180" LAB_LIGHT=1 LAB_PATTIES=7 LAB_SHOTS="3:kitchen-door"
+          run patty LAB_AUTOSTART=1 LAB_AT="-80.1,1.9,9.4,0" LAB_SHOTS="4.5:patty-before,5:patty-after" LAB_LIGHT=1
+          run spongebob LAB_AUTOSTART=1 LAB_AT="-110.2,2.0,104.0,0" LAB_LOOK="0,0" LAB_LIGHT=1 LAB_SHOTS="4.5:sb-seen,6:sb-close,12:sb-caught"
+          run kitchen LAB_AUTOSTART=1 LAB_AT="-124.0,1.6,14.0,180" LAB_LIGHT=1 LAB_PATTIES=7 LAB_SHOTS="5:kitchen-door"
           ls out/shots | tee -a out/lab.md
       - name: Project for the Mac (no import cache)
         run: |

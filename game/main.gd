@@ -23,7 +23,7 @@ var lab := {}                # test hooks (lab only): LAB_* environment variable
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for k in ["LAB_AUTOSTART", "LAB_INSIDE", "LAB_AT", "LAB_SHOTS", "LAB_PAGE", "LAB_GOD", "LAB_PATTIES", "LAB_KEY", "LAB_ENDING", "LAB_LOOK", "LAB_LIGHT", "LAB_MOVE"]:
+	for k in ["LAB_AUTOSTART", "LAB_INSIDE", "LAB_AT", "LAB_SHOTS", "LAB_PAGE", "LAB_GOD", "LAB_PATTIES", "LAB_KEY", "LAB_ENDING", "LAB_LOOK", "LAB_LIGHT", "LAB_MOVE", "LAB_TOP"]:
 		if OS.get_environment(k) != "": lab[k] = OS.get_environment(k)
 	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():   # iOS launch arguments: -LAB_AUTOSTART=1
 		var kv = a.trim_prefix("-").split("=", true, 1)
