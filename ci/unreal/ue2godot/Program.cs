@@ -59,7 +59,10 @@ object? LmInfo(CUE4Parse.UE4.Assets.Exports.BuildData.FLightMap? lm)
     if (lm is not CUE4Parse.UE4.Assets.Exports.BuildData.FLightMap2D l2 || l2.Textures == null || l2.Textures.Length == 0) return null;
     if (!l2.Textures[0].TryLoad<CUE4Parse.UE4.Assets.Exports.Texture.UTexture>(out var t)) return null;
     float[] V4(FVector4 v) => [v.X, v.Y, v.Z, v.W];
-    return new { tex = t.GetPathName().Split('.')[0], scale = new[] { l2.CoordinateScale?.X ?? 1, l2.CoordinateScale?.Y ?? 1 }, bias = new[] { l2.CoordinateBias?.X ?? 0, l2.CoordinateBias?.Y ?? 0 },
+    // lightmaps are several textures inside one <map>_BuiltData package: exported as <package>/<texture name>.png
+    var pkg = t.GetPathName().Split('.')[0];
+    var texPath = pkg.EndsWith("/" + t.Name) ? pkg : pkg + "/" + t.Name;
+    return new { tex = texPath, scale = new[] { l2.CoordinateScale?.X ?? 1, l2.CoordinateScale?.Y ?? 1 }, bias = new[] { l2.CoordinateBias?.X ?? 0, l2.CoordinateBias?.Y ?? 0 },
         sv = l2.ScaleVectors?.Select(V4).ToArray(), av = l2.AddVectors?.Select(V4).ToArray() };
 }
 var bspMats = new Dictionary<int, object?>();
