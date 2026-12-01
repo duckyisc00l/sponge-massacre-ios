@@ -98,6 +98,22 @@ func _player():
 			var g = c.global_transform; src.remove_child(c); gun.add_child(c)
 			c.transform = cam_xf.affine_inverse() * g; c.visible = true
 		src.queue_free()
+	if gun.get_child_count() > 0:
+		# in Unreal the pistol hangs off the arms' grip socket, which isn't exported: put it where a first-person pistol sits
+		var box := AABB(); var first := true
+		for mi in gun.find_children("*", "MeshInstance3D", true, false):
+			var bb = (gun.global_transform.affine_inverse() * mi.global_transform) * mi.get_aabb()
+			box = bb if first else box.merge(bb); first = false
+		var holder = Node3D.new(); holder.name = "Hold"
+		for c in gun.get_children(): gun.remove_child(c); holder.add_child(c)
+		gun.add_child(holder)
+		var sz = box.size
+		if sz.x > sz.z: holder.rotation.y = PI / 2   # barrel along the view
+		var scale_fix = clampf(0.24 / max(max(sz.x, sz.z), 0.001), 0.2, 5.0)   # a pistol about 24 cm long
+		holder.scale = Vector3.ONE * scale_fix
+		var centre = holder.transform * box.get_center()
+		holder.position = Vector3(0.2, -0.2, -0.42) - centre
+		print("SHOT gun: size %s, scale %.2f" % [sz, scale_fix])
 	if gun.get_child_count() == 0:   # fallback position if the pistol parts are missing
 		var b = MeshInstance3D.new(); var bm = BoxMesh.new(); bm.size = Vector3(0.05, 0.1, 0.22); b.mesh = bm
 		b.position = Vector3(0.22, -0.2, -0.45); gun.add_child(b)
