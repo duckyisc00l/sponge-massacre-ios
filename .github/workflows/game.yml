@@ -93,7 +93,7 @@ jobs:
           print('lightmap textures set to lossless:', n)
           PY2
           ./godot --headless --path game --import > out/import-lm.log 2>&1 || true
-          ./godot --headless --path game --script res://tools/build_level.gd -- res://level.json 2>&1 | grep -E "LEVEL BUILT|LANDSCAPE|MATERIALS|LIGHTMAPS|ANIMATIONS|ANIM |rest check|BSP|missing|ERROR|SCRIPT" | head -20 | tee -a out/lab.md
+          ./godot --headless --path game --script res://tools/build_level.gd -- res://level.json 2>&1 | grep -E "LEVEL BUILT|LANDSCAPE|MATERIALS|LIGHTMAPS|LIGHTS|ANIMATIONS|ANIM |rest check|BSP|missing|ERROR|SCRIPT" | head -20 | tee -a out/lab.md
           ./godot --headless --path game --import > out/import2.log 2>&1 || true
           ls -la game/level.tscn | tee -a out/lab.md
       - name: Lab (Linux, screenshots)

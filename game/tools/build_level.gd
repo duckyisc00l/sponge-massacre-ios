@@ -122,26 +122,37 @@ func _init():
 			var q = o["rot"]; body.transform = Transform3D(Basis(Quaternion(q[0], q[1], q[2], q[3]).normalized()), _v(o["pos"]))
 			an.add_child(body); body.owner = root; cs.owner = root
 			if o["name"] == "BlockingVolume8_6": body.collision_layer = 0   # the level script turns this one on later
-	# lights (their brightness isn't exported: use moderate defaults)
-	var nl := 0
-	if lm_stats["lit"] > 100: data["lights"] = []   # static lights are baked into the lightmaps
+	# lights: Static ones are already in the lightmaps; Stationary/Movable ones light the scene live in Unreal too
+	var nl := 0; var lit_live := []
+	var baked = lm_stats["lit"] > 100
 	for l in data.get("lights", []):
+		var mob = str(l.get("mobility", "?"))
+		if baked and mob.contains("Static"): light_stats["static_skipped"] += 1; continue
+		lit_live.append(l)
+	var cds = []
+	for l in lit_live:
+		if l["kind"] != "DirectionalLight": cds.append(_candela(l))
+	cds.sort(); var med = cds[cds.size() / 2] if cds.size() > 0 else 1.0
+	light_stats["median_cd"] = med
+	for l in lit_live:
 		var an = _actor_node(root, actors, str(l.get("actor", l["name"])))
-		var lt: Light3D
-		match l["kind"]:
-			"PointLight": var o = OmniLight3D.new(); o.omni_range = 8.0; lt = o; lt.light_energy = 2.0
-			"SpotLight": var sp = SpotLight3D.new(); sp.spot_range = 12.0; sp.spot_angle = 40.0; lt = sp; lt.light_energy = 2.5
-			_: continue
-		lt.light_color = Color(1.0, 0.86, 0.7)
-		var t = _xf(l["xf"]); lt.transform = Transform3D(t.basis.orthonormalized() * Basis(Vector3.UP, -PI / 2), t.origin)
+		var lt = _make_light(l, med)
+		if lt == null: continue
 		an.add_child(lt); lt.owner = root; nl += 1
+	print("LIGHTS: ", light_stats)
+	root.set_meta("lightmapped", lm_stats["lit"])
+	lm_stats["materials"] = lm_mats.size()
+	# Unreal's auto exposure lifts its dark baked lighting; do the same once for the whole level
+	lm_samples.sort()
+	var lmmed = lm_samples[lm_samples.size() / 2] if lm_samples.size() > 0 else 0.0
+	var gain = clampf(0.22 / lmmed, 1.0, 40.0) if lmmed > 0.0 else 1.0
+	for k in lm_mats: lm_mats[k].set_shader_parameter("lm_gain", gain)
+	lm_stats["median"] = lmmed; lm_stats["gain"] = gain; lm_stats["samples"] = lm_samples.size()
 	var scene = PackedScene.new(); scene.pack(root)
 	ResourceSaver.save(scene, "res://level.tscn")
 	print("MATERIALS: ", mat_stats)
-	lm_stats["materials"] = lm_mats.size()
 	print("LIGHTMAPS: ", lm_stats)
 	print("ANIMATIONS: ", anim_stats)
-	root.set_meta("lightmapped", lm_stats["lit"])
 	print("LEVEL BUILT: placed %d meshes, %d actors, %d collision shapes, %d lights, missing %d files" % [placed, actors.size(), shapes, nl, missing.size()])
 	for k in missing.keys().slice(0, 10): print("  missing ", k)
 	quit()
@@ -177,6 +188,37 @@ func _materials(mi: MeshInstance3D, mats: Array):
 		else:
 			mat_stats["kept" if own_tex else "none"] += 1
 			if own is BaseMaterial3D: mi.set_surface_override_material(i, _two_sided(own))
+
+# ---- Unreal lights -> Godot lights ----
+var light_stats := {"static_skipped": 0, "omni": 0, "spot": 0, "sun": 0, "median_cd": 0.0, "mobility": {}}
+static func _candela(l) -> float:
+	var i = float(l.get("intensity", 5000.0)); var u = str(l.get("units", "Unitless"))
+	if u.contains("Candela"): return i
+	if u.contains("Lumen"): return i / (4.0 * PI)
+	return i / 625.0   # Unreal's unitless point/spot intensity
+
+func _make_light(l, med_cd: float) -> Light3D:
+	var mob = str(l.get("mobility", "?")); light_stats["mobility"][mob] = light_stats["mobility"].get(mob, 0) + 1
+	var lt: Light3D
+	var c = l.get("color", [1, 1, 1])
+	match l["kind"]:
+		"PointLight":
+			var o = OmniLight3D.new(); o.omni_range = clampf(float(l.get("radius", 10.0)), 0.5, 60.0); lt = o
+			lt.light_energy = clampf(_candela(l) / max(med_cd, 0.001) * 1.5, 0.05, 10.0); light_stats["omni"] += 1
+		"SpotLight":
+			var sp = SpotLight3D.new(); sp.spot_range = clampf(float(l.get("radius", 10.0)), 0.5, 60.0)
+			sp.spot_angle = clampf(float(l.get("outer", 44.0)), 1.0, 89.0)
+			var inner = float(l.get("inner", 0.0)); sp.spot_angle_attenuation = 0.5 if inner > 0.0 else 1.0
+			lt = sp; lt.light_energy = clampf(_candela(l) / max(med_cd, 0.001) * 1.5, 0.05, 10.0); light_stats["spot"] += 1
+		"DirectionalLight":
+			var d = DirectionalLight3D.new(); lt = d; lt.light_energy = clampf(float(l.get("intensity", 3.14)) / PI, 0.0, 2.0); light_stats["sun"] += 1
+		_: return null
+	lt.light_color = Color(float(c[0]), float(c[1]), float(c[2]))
+	lt.shadow_enabled = false
+	lt.name = str(l["name"]).validate_node_name()
+	var t = _xf(l["xf"])
+	lt.transform = Transform3D(t.basis.orthonormalized() * Basis(Vector3.UP, -PI / 2), t.origin)
+	return lt
 
 # ---- character animations (exported per bone by ue2godot) ----
 var anim_stats := {"characters": 0, "tracks": 0, "missing_bones": 0}
@@ -247,6 +289,27 @@ func make_animation(d: Dictionary, sk: Skeleton3D, base: Node) -> Animation:
 # ---- baked lighting (Unreal lightmaps) ----
 var lm_shader: Shader = null
 var lm_mats := {}
+var lm_samples := []
+var lm_images := {}
+# Unreal's baked brightness at the middle of a mesh's lightmap area (UE4 HQ decode, facing up), for the exposure
+func _lm_sample(tex: Texture2D, sc, bi, sv, av) -> float:
+	if not lm_images.has(tex):
+		var im = tex.get_image()
+		if im and im.is_compressed(): im.decompress()
+		lm_images[tex] = im
+	var img: Image = lm_images[tex]
+	if img == null: return 0.0
+	var tot := 0.0
+	for j in 9:
+		var u = (0.2 + 0.3 * (j % 3)) * float(sc[0]) + float(bi[0]); var w = (0.2 + 0.3 * (j / 3)) * float(sc[1]) + float(bi[1])
+		var x = clampi(int(u * img.get_width()), 0, img.get_width() - 1); var y = clampi(int(w * 0.5 * img.get_height()), 0, img.get_height() / 2 - 1)
+		var l0 = img.get_pixel(x, y); var l1 = img.get_pixel(x, y + img.get_height() / 2)
+		var logl = (l0.a + l1.a / 255.0 - 0.5 / 255.0) * float(sv[0][3]) + float(av[0][3])
+		var lum = pow(2.0, logl) - 0.01858136
+		var uvw = Vector3(l0.r * l0.r * float(sv[0][0]) + float(av[0][0]), l0.g * l0.g * float(sv[0][1]) + float(av[0][1]), l0.b * l0.b * float(sv[0][2]) + float(av[0][2]))
+		var shw = max(0.0, l1.a * float(sv[1][3]) + float(av[1][3]) + (l1.g * float(sv[1][1]) + float(av[1][1])))
+		tot += max(0.0, lum) * (uvw.x * 0.3 + uvw.y * 0.59 + uvw.z * 0.11) * shw
+	return tot / 9.0
 var lm_stats := {"lit": 0, "no_uv2": 0, "no_tex": 0}
 func _lightmap(mi: MeshInstance3D, lm) -> bool:
 	if lm == null: return false
@@ -273,6 +336,8 @@ func _lightmap(mi: MeshInstance3D, lm) -> bool:
 			m.set_shader_parameter("lm_s1", Vector4(sv[1][0], sv[1][1], sv[1][2], sv[1][3]))
 			m.set_shader_parameter("lm_a1", Vector4(av[1][0], av[1][1], av[1][2], av[1][3]))
 			lm_mats[key] = m
+			var v = _lm_sample(load(p), sc, bi, sv, av)
+			if v > 0.0: lm_samples.append(v)
 		mi.set_surface_override_material(i, lm_mats[key])
 	lm_stats["lit"] += 1
 	return true

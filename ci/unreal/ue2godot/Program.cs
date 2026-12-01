@@ -103,6 +103,18 @@ foreach (var map in maps)
     if (!boxesByMap.TryGetValue(key, out var boxes)) boxes = boxesByMap[key] = new List<object>();
     var lights = lo.lights;
     levelOut[key] = (placed, lights, lo.actors + dto.Actors.Count, lo.cells + (key == map ? 0 : 1));
+    // light mobility (Static lights are fully baked into the lightmaps; Stationary/Movable ones light the scene live)
+    var lightMob = new Dictionary<string, string>();
+    try
+    {
+        foreach (var e in provider.LoadPackage(map).GetExports())
+            if (e.ExportType.Contains("LightComponent"))
+            {
+                var mob = e.Properties.FirstOrDefault(pp => pp.Name.Text == "Mobility")?.Tag?.GenericValue?.ToString() ?? "default";
+                lightMob[(e.Outer?.Name.Text ?? "") + "|" + e.Name] = mob;
+            }
+    }
+    catch (Exception ex) { summary.Add($"  light mobility: {ex.Message}"); }
     void Walk(SceneComponentDto c, FTransform parent)
     {
         var w = c.Transform * parent;   // UE: child relative * parent world
@@ -140,8 +152,17 @@ foreach (var map in maps)
             case SphereComponentDto sph:
                 boxes.Add(new { name = c.Name, actor = c.Owner?.Name, radius = sph.SphereRadius * 0.01f, xf = Xf() });
                 break;
-            case LightComponentBaseDto:
-                lights.Add(new { name = c.Name, actor = c.Owner?.Name, kind = c.GetType().Name.Replace("ComponentDto", ""), xf = Xf() });
+            case LightComponentBaseDto lc:
+                {
+                    var ld = new Dictionary<string, object?> { ["name"] = c.Name, ["actor"] = c.Owner?.Name, ["kind"] = c.GetType().Name.Replace("ComponentDto", ""), ["xf"] = Xf(),
+                        ["intensity"] = lc.Intensity, ["color"] = new[] { lc.Color.R, lc.Color.G, lc.Color.B }, ["shadows"] = lc.CastShadows,
+                        ["mobility"] = lightMob.GetValueOrDefault((c.Owner?.Name ?? "") + "|" + c.Name, "?") };
+                    if (lc is LightComponentDto l2) { ld["nits"] = l2.IntensityNits; ld["temp"] = l2.UseTemperature ? l2.Temperature : 0f; }
+                    if (lc is LocalLightComponentDto l3) { ld["radius"] = l3.AttenuationRadius * 0.01f; ld["units"] = l3.IntensityUnits.ToString(); }
+                    if (lc is PointLightComponentDto l4) ld["inv_sq"] = l4.UseInverseSquaredFalloff;
+                    if (lc is SpotLightComponentDto l5) { ld["inner"] = l5.InnerConeAngle; ld["outer"] = l5.OuterConeAngle; }
+                    lights.Add(ld);
+                }
                 break;
         }
         foreach (var child in c.Children) Walk(child, w);

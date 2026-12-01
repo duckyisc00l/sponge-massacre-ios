@@ -66,10 +66,12 @@ func _environment():
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	if int(level.get_meta("lightmapped", 0)) > 100:
 		# the walls and props carry Unreal's own baked lighting; the fill light only lifts the characters
-		e.ambient_light_energy = 0.35; e.ambient_light_color = Color(0.55, 0.58, 0.66)
+		# the walls and props carry Unreal's own baked lighting plus the level's live lights; a faint fill only lifts the characters
+		e.ambient_light_energy = 0.12; e.ambient_light_color = Color(0.55, 0.58, 0.66)
 	env.environment = e; add_child(env)
-	var sun = DirectionalLight3D.new(); sun.light_energy = 0.7 if int(level.get_meta("lightmapped", 0)) <= 100 else 0.15; sun.light_color = Color(0.75, 0.82, 1.0)
-	sun.rotation_degrees = Vector3(-55, -30, 0); add_child(sun)
+	if int(level.get_meta("lightmapped", 0)) <= 100:
+		var sun = DirectionalLight3D.new(); sun.light_energy = 0.7; sun.light_color = Color(0.75, 0.82, 1.0)
+		sun.rotation_degrees = Vector3(-55, -30, 0); add_child(sun)
 
 func _player():
 	var o = objs.get("FirstPersonCharacter_C_1", {"pos": [-5.37, 2.05, 1.82], "rot": [0, 0, 0, 1]})
@@ -483,7 +485,7 @@ func _lab_setup():
 		var l = lab["LAB_LOOK"].split(","); player.rotation.y = deg_to_rad(float(l[0])); cam.rotation.x = deg_to_rad(float(l[1]))
 	if lab.has("LAB_LIGHT"): flashlight.visible = true
 	if lab.has("LAB_CHARS"):
-		for n in level.get_children():
+		for n in level.find_children("*", "Node3D", true, false):
 			if not n.has_meta("skel"): continue
 			var ap = n.find_child("Anim", true, false); var sk = n.find_child("*", true, false)
 			var sks = n.find_children("*", "Skeleton3D", true, false); var mis = n.find_children("*", "MeshInstance3D", true, false)
