@@ -23,7 +23,7 @@ var lab := {}                # test hooks (lab only): LAB_* environment variable
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for k in ["LAB_AUTOSTART", "LAB_INSIDE", "LAB_AT", "LAB_SHOTS", "LAB_PAGE", "LAB_GOD", "LAB_PATTIES", "LAB_KEY", "LAB_ENDING", "LAB_LOOK", "LAB_LIGHT", "LAB_MOVE", "LAB_TOP"]:
+	for k in ["LAB_AUTOSTART", "LAB_INSIDE", "LAB_AT", "LAB_SHOTS", "LAB_PAGE", "LAB_GOD", "LAB_PATTIES", "LAB_KEY", "LAB_ENDING", "LAB_LOOK", "LAB_LIGHT", "LAB_MOVE", "LAB_TOP", "LAB_SHOOT"]:
 		if OS.get_environment(k) != "": lab[k] = OS.get_environment(k)
 	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():   # iOS launch arguments: -LAB_AUTOSTART=1
 		var kv = a.trim_prefix("-").split("=", true, 1)
@@ -56,6 +56,7 @@ func _page() -> Control:
 	if page: page.queue_free()
 	page = Control.new(); page.set_anchors_preset(Control.PRESET_FULL_RECT); ui.add_child(page)
 	ui.move_child(page, 0)
+	var black = ColorRect.new(); black.color = Color.BLACK; black.set_anchors_preset(Control.PRESET_FULL_RECT); page.add_child(black)
 	var bg = TextureRect.new(); bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	if ResourceLoader.exists(MENU_BG): bg.texture = load(MENU_BG)
@@ -174,8 +175,12 @@ func _menu_shots():
 
 # ---------- helpers ----------
 func _font(part: String) -> Font:
+	# in the exported app only the ".import" entries are listed, so match those too
 	for f in DirAccess.get_files_at("res://assets/fonts"):
-		if f.contains(part) and (f.ends_with(".ttf") or f.ends_with(".otf")): return load("res://assets/fonts/" + f)
+		var n = f.trim_suffix(".import")
+		if n.contains(part) and (n.ends_with(".ttf") or n.ends_with(".otf")) and ResourceLoader.exists("res://assets/fonts/" + n):
+			return load("res://assets/fonts/" + n)
+	push_error("font not found: " + part)
 	return ThemeDB.fallback_font
 
 func _style(l: Label, size: int, f: Font = null, col := Color.WHITE):

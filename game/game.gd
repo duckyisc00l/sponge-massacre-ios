@@ -483,7 +483,10 @@ func _lab_setup():
 		for s in lab["LAB_SHOTS"].split(","):
 			var kv = s.split(":"); shots.append([float(kv[0]), kv[1]])
 
+var lab_shot_t := 0.0
 func _lab_tick():
+	if lab.has("LAB_SHOOT") and _secs() > 3.0 and _secs() - lab_shot_t > 0.4:   # keep firing at whatever is in front
+		lab_shot_t = _secs(); shoot()
 	if shots.is_empty(): return
 	if _secs() >= shots[0][0]:
 		var s = shots.pop_front()
@@ -491,7 +494,8 @@ func _lab_tick():
 		var dir = OS.get_environment("SHOT_DIR")
 		if dir == "": dir = "user://"
 		img.save_png(dir + "/" + s[1] + ".png")
-		print("SHOT %s t=%.1f pos=%s patties=%d key=%s" % [s[1], _secs(), player.global_position, patties, has_key])
+		print("SHOT %s t=%.1f pos=%s patties=%d key=%s door_open=%s locked=%s" % [s[1], _secs(), player.global_position, patties, has_key, door_open, locked])
 		for a in ais:
-			if is_instance_valid(a["body"]): print("  AI %s at %s sees=%s killer=%s dist=%.1f" % [a["body"].name, a["body"].global_position, a["sees"], a["killer"], a["body"].global_position.distance_to(player.global_position)])
+			if is_instance_valid(a["body"]): print("  AI %s at %s sees=%s killer=%s dist=%.1f health=%d dead=%s" % [a["body"].name, a["body"].global_position, a["sees"], a["killer"], a["body"].global_position.distance_to(player.global_position), a["health"], a["dead"]])
+			else: print("  AI gone (dead=%s)" % a["dead"])
 		if shots.is_empty(): get_tree().quit()
