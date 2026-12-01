@@ -461,8 +461,8 @@ func apply_quality(q):
 	var vp = get_viewport()
 	match q:
 		"Low": vp.scaling_3d_scale = 0.55; vp.msaa_3d = Viewport.MSAA_DISABLED; flashlight.shadow_enabled = false; cam.far = 60.0; Engine.max_fps = 30; max_lights = 4
-		"Medium": vp.scaling_3d_scale = 0.7; vp.msaa_3d = Viewport.MSAA_DISABLED; flashlight.shadow_enabled = true; cam.far = 120.0; Engine.max_fps = 60; max_lights = 6
-		_: vp.scaling_3d_scale = 0.85; vp.msaa_3d = Viewport.MSAA_2X; flashlight.shadow_enabled = true; cam.far = 300.0; Engine.max_fps = 60; max_lights = 8
+		"Medium": vp.scaling_3d_scale = 0.7; vp.msaa_3d = Viewport.MSAA_DISABLED; flashlight.shadow_enabled = true; cam.far = 120.0; Engine.max_fps = 0; max_lights = 6
+		_: vp.scaling_3d_scale = 0.85; vp.msaa_3d = Viewport.MSAA_2X; flashlight.shadow_enabled = true; cam.far = 300.0; Engine.max_fps = 0; max_lights = 8
 
 # Only the lamps nearest the player are switched on (each extra light is another drawing pass on a phone)
 var max_lights := 8
