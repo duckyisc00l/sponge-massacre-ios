@@ -136,9 +136,13 @@ jobs:
   lab:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { shard: [1, 2, 3, 4, 5, 6] }   # six machines share the runs
     env:
       GH_TOKEN: ${{ github.token }}
+      SHARD: ${{ matrix.shard }}
     steps:
       - uses: actions/download-artifact@v4
         with: { name: lab }
@@ -149,7 +153,8 @@ jobs:
       - name: Lab (Linux, screenshots)
         run: |
           mkdir -p out/shots; export SHOT_DIR=$GITHUB_WORKSPACE/out/shots
-          run() { echo "### $1" >> out/lab.md; shift; env "$@" xvfb-run -a -s "-screen 0 1560x720x24" timeout -s KILL 240 ./godot --path game --rendering-driver opengl3 --resolution 1560x720 2>&1 | grep -E "SHOT|  AI |LMDEBUG|CHAR |SCRIPT ERROR|ERROR: |at: " | grep -v "RID allocations\|resources still in use\|PagedAllocator" | head -40 >> out/lab.md || true; }
+          i=0; mkdir -p out/shard; : > out/shard/lab-$SHARD.md
+          run() { i=$((i+1)); [ $(( (i - 1) % 6 + 1 )) = "$SHARD" ] || return 0; echo "### $1" >> out/shard/lab-$SHARD.md; shift; env "$@" xvfb-run -a -s "-screen 0 1560x720x24" timeout -s KILL 240 ./godot --path game --rendering-driver opengl3 --resolution 1560x720 2>&1 | grep -E "SHOT|  AI |LMDEBUG|CHAR |SCRIPT ERROR|ERROR: |at: " | grep -v "RID allocations\|resources still in use\|PagedAllocator" | head -40 >> out/shard/lab-$SHARD.md || true; }
           run menu LAB_SHOTS="4:menu"
           run story LAB_PAGE=story LAB_SHOTS="3:story"
           run controls LAB_PAGE=controls LAB_SHOTS="3:controls"
@@ -157,7 +162,10 @@ jobs:
           run ending1 LAB_ENDING=1 LAB_SHOTS="3:ending1"
           run ending2 LAB_ENDING=2 LAB_SHOTS="3:ending2"
           run start LAB_AUTOSTART=1 LAB_SHOTS="7:start,8:start-walk" LAB_MOVE="0,-1,9"
-          run tour-house LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_GOD=1 LAB_TOUR="-134,-6,-66,132,8,house"
+          run tour-house1 LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_GOD=1 LAB_TOUR="-134,-6,-66,30,8,houseA"
+          run tour-house2 LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_GOD=1 LAB_TOUR="-134,34,-66,70,8,houseB"
+          run tour-house3 LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_GOD=1 LAB_TOUR="-134,74,-66,102,8,houseC"
+          run tour-house4 LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_GOD=1 LAB_TOUR="-134,106,-66,132,8,houseD"
           run tour-outside LAB_AUTOSTART=1 LAB_GOD=1 LAB_TOUR="-40,-45,30,40,10,out"
           run jump LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_JUMP=4 LAB_SHOTS="4.2:jump,5.2:jump-after"
           run top-outside LAB_AUTOSTART=1 LAB_TOP="-5,0,40" LAB_SHOTS="4:top-outside"
@@ -177,10 +185,31 @@ jobs:
           run lm-inside LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_LMDEBUG=1 LAB_SHOTS="4:lm-inside" LAB_LOOK="90,-5"
           run lm-patty LAB_AUTOSTART=1 LAB_AT="-80.1,1.9,9.4,0" LAB_LMDEBUG=1 LAB_SHOTS="4.5:lm-patty"
           run kitchen LAB_AUTOSTART=1 LAB_AT="-124.0,1.6,14.0,180" LAB_LIGHT=1 LAB_PATTIES=7 LAB_SHOTS="5:kitchen-door"
-          ls out/shots | tee -a out/lab.md
-      - name: Publish lab report to r-lab
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: "lab-out-${{ matrix.shard }}"
+          retention-days: 2
+          compression-level: 0
+          path: |
+            out/shard/
+            out/shots/
+  lab-report:
+    needs: lab
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: lab }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "lab-out-*", path: parts }
+      - name: Publish lab report to r-lab
         run: |
+          zstd -dc lab.tar.zst | tar -xf - game-lab/.lab-out; mv game-lab/.lab-out out; mkdir -p out/shots
+          for d in parts/*; do cp -r $d/shots/. out/shots/ 2>/dev/null || true; cat $d/shard/*.md >> out/lab.md 2>/dev/null || true; done
+          ls out/shots >> out/lab.md
           mkdir -p /tmp/r; cp -r out/. /tmp/r/; for f in /tmp/r/*.log; do tail -200 "$f" > "$f.t" && mv "$f.t" "$f"; done
           cd /tmp/r && git init -q -b r-lab && git config user.name lab-bot && git config user.email lab-bot@users.noreply.github.com
           git add -A && git commit -qm "lab ${{ github.run_number }}" && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" r-lab
