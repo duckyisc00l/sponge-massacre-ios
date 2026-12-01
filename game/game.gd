@@ -225,7 +225,8 @@ func _physics_process(dt):
 	var dir = (player.transform.basis * Vector3(mv.x, 0, mv.y))
 	dir = dir.normalized() * min(mv.length(), 1.0)
 	player.velocity.x = dir.x * WALK_SPEED; player.velocity.z = dir.z * WALK_SPEED
-	player.velocity.y = 0.0 if player.is_on_floor() else player.velocity.y - 9.8 * dt
+	if not player.is_on_floor(): player.velocity.y -= 9.8 * dt
+	elif player.velocity.y < 0.0: player.velocity.y = 0.0   # keep a jump that was just started
 	player.move_and_slide()
 	if player.global_position.y < -40: _teleport(_v(objs["FirstPersonCharacter_C_1"]["pos"]))   # fell out of the world
 	_check_triggers()
@@ -484,6 +485,10 @@ func _lab_setup():
 	if lab.has("LAB_LOOK"):
 		var l = lab["LAB_LOOK"].split(","); player.rotation.y = deg_to_rad(float(l[0])); cam.rotation.x = deg_to_rad(float(l[1]))
 	if lab.has("LAB_LIGHT"): flashlight.visible = true
+	if lab.has("LAB_JUMP"):   # press JUMP like the touch button does, and log the height
+		get_tree().create_timer(float(lab["LAB_JUMP"])).timeout.connect(func():
+			var y0 = player.global_position.y; jump()
+			get_tree().create_timer(0.35).timeout.connect(func(): print("SHOT jump test: rose %.2f m" % (player.global_position.y - y0))))
 	if lab.has("LAB_CHARS"):
 		for n in level.find_children("*", "Node3D", true, false):
 			if not n.has_meta("skel"): continue

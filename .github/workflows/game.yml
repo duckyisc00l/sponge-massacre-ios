@@ -157,6 +157,7 @@ jobs:
           run ending1 LAB_ENDING=1 LAB_SHOTS="3:ending1"
           run ending2 LAB_ENDING=2 LAB_SHOTS="3:ending2"
           run start LAB_AUTOSTART=1 LAB_SHOTS="7:start,8:start-walk" LAB_MOVE="0,-1,9"
+          run jump LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_JUMP=4 LAB_SHOTS="4.3:jump"
           run top-outside LAB_AUTOSTART=1 LAB_TOP="-5,0,40" LAB_SHOTS="4:top-outside"
           run top-house LAB_AUTOSTART=1 LAB_TOP="-90,50,190" LAB_SHOTS="4:top-house"
           run top-kitchen LAB_AUTOSTART=1 LAB_TOP="-118,20,45" LAB_SHOTS="4:top-kitchen"
