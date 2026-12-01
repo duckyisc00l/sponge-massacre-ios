@@ -483,11 +483,17 @@ func _lab_setup():
 		var l = lab["LAB_LOOK"].split(","); player.rotation.y = deg_to_rad(float(l[0])); cam.rotation.x = deg_to_rad(float(l[1]))
 	if lab.has("LAB_LIGHT"): flashlight.visible = true
 	if lab.has("LAB_LMDEBUG"):   # show only the baked lighting (white surfaces, no ambient or sun)
+		var kinds = {}
 		for mi in level.find_children("*", "MeshInstance3D", true, false):
 			for i in mi.get_surface_override_material_count():
 				var m = mi.get_surface_override_material(i)
-				if m is ShaderMaterial and m.shader and m.shader.resource_path.ends_with("lightmapped.gdshader"):
+				var k = m.get_class() if m else "null"
+				if m is ShaderMaterial: k += ":" + (m.shader.resource_path if m.shader else "noshader")
+				kinds[k] = kinds.get(k, 0) + 1
+				if m is ShaderMaterial:
 					m.set_shader_parameter("use_tex", false); m.set_shader_parameter("albedo_color", Color.WHITE)
+			if mi.material_override: kinds["material_override"] = kinds.get("material_override", 0) + 1
+		print("LMDEBUG materials: ", kinds)
 		for w in find_children("*", "WorldEnvironment", true, false): w.environment.ambient_light_energy = 0.0
 		for l in find_children("*", "DirectionalLight3D", true, false): l.visible = false
 	if lab.has("LAB_MOVE"):   # "x,y,seconds": hold the stick that way for that long
