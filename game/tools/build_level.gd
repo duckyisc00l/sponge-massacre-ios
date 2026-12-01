@@ -43,7 +43,7 @@ func _init():
 			# a character playing its animation: the whole rigged model plus an AnimationPlayer looping it
 			var ch = _animated(path, anim_json, root)
 			if ch:
-				inst.add_child(ch); _own(ch, root)
+				inst.add_child(ch); ch.owner = root; _own(ch, root)
 				for mi in ch.find_children("*", "MeshInstance3D", true, false): _materials(mi, mats)
 				inst.visible = bool(m.get("visible", true)); inst.set_meta("skel", true); placed += 1
 				continue
@@ -204,12 +204,12 @@ func _make_light(l, med_cd: float) -> Light3D:
 	match l["kind"]:
 		"PointLight":
 			var o = OmniLight3D.new(); o.omni_range = clampf(float(l.get("radius", 10.0)), 0.5, 60.0); lt = o
-			lt.light_energy = clampf(_candela(l) / max(med_cd, 0.001) * 1.5, 0.05, 10.0); light_stats["omni"] += 1
+			lt.light_energy = clampf(_candela(l) / max(med_cd, 0.001) * 1.0, 0.05, 8.0); light_stats["omni"] += 1
 		"SpotLight":
 			var sp = SpotLight3D.new(); sp.spot_range = clampf(float(l.get("radius", 10.0)), 0.5, 60.0)
 			sp.spot_angle = clampf(float(l.get("outer", 44.0)), 1.0, 89.0)
 			var inner = float(l.get("inner", 0.0)); sp.spot_angle_attenuation = 0.5 if inner > 0.0 else 1.0
-			lt = sp; lt.light_energy = clampf(_candela(l) / max(med_cd, 0.001) * 1.5, 0.05, 10.0); light_stats["spot"] += 1
+			lt = sp; lt.light_energy = clampf(_candela(l) / max(med_cd, 0.001) * 1.0, 0.05, 8.0); light_stats["spot"] += 1
 		"DirectionalLight":
 			var d = DirectionalLight3D.new(); lt = d; lt.light_energy = clampf(float(l.get("intensity", 3.14)) / PI, 0.0, 2.0); light_stats["sun"] += 1
 		_: return null

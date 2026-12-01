@@ -67,7 +67,7 @@ func _environment():
 	if int(level.get_meta("lightmapped", 0)) > 100:
 		# the walls and props carry Unreal's own baked lighting; the fill light only lifts the characters
 		# the walls and props carry Unreal's own baked lighting plus the level's live lights; a faint fill only lifts the characters
-		e.ambient_light_energy = 0.12; e.ambient_light_color = Color(0.55, 0.58, 0.66)
+		e.ambient_light_energy = 0.2; e.ambient_light_color = Color(0.55, 0.58, 0.66)
 	env.environment = e; add_child(env)
 	if int(level.get_meta("lightmapped", 0)) <= 100:
 		var sun = DirectionalLight3D.new(); sun.light_energy = 0.7; sun.light_color = Color(0.75, 0.82, 1.0)
