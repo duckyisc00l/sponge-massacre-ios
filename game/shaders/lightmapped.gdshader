@@ -9,11 +9,11 @@ uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform bool use_tex = false;
 uniform sampler2D lightmap_tex : filter_linear, repeat_disable;
 uniform float lm_gain = 1.0;
-instance uniform vec4 lm_sb = vec4(1.0, 1.0, 0.0, 0.0);   // coordinate scale (xy) and bias (zw)
-instance uniform vec4 lm_s0 = vec4(1.0);
-instance uniform vec4 lm_a0 = vec4(0.0);
-instance uniform vec4 lm_s1 = vec4(1.0);
-instance uniform vec4 lm_a1 = vec4(0.0);
+uniform vec4 lm_sb = vec4(1.0, 1.0, 0.0, 0.0);   // coordinate scale (xy) and bias (zw)
+uniform vec4 lm_s0 = vec4(1.0);
+uniform vec4 lm_a0 = vec4(0.0);
+uniform vec4 lm_s1 = vec4(1.0);
+uniform vec4 lm_a1 = vec4(0.0);
 
 void fragment() {
 	vec3 base = albedo_color.rgb;

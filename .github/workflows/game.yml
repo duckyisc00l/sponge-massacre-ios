@@ -42,9 +42,10 @@ jobs:
         run: |
           git clone -q --depth 1 https://github.com/FabianFG/CUE4Parse c4p
           dotnet run -c Release --project ci/unreal/ue2godot -- "$PAKS" "$EGAME" export SpongeMassacre/Content 2>&1 | grep -vE "^\s*$" | tail -60 > out/ue2godot.log
-          grep -E "sounds exported|meshes exported|textures exported|landscape|BSP|lightmaps" out/ue2godot.log | tee out/assets.md
+          grep -E "sounds exported|meshes exported|textures exported|animations exported|anim |landscape|BSP|lightmaps" out/ue2godot.log | tee out/assets.md
           A=game/assets; mkdir -p $A/fonts
-          mv export/meshes $A/meshes; mv export/tex $A/tex; mv export/sounds $A/sounds
+          mv export/meshes $A/meshes; mv export/tex $A/tex; mv export/sounds $A/sounds; mv export/anims $A/anims 2>/dev/null || mkdir -p $A/anims
+          (cd $A && find anims -name '*.json' | sort) > out/anims.txt
           cp export/levels/FirstPersonExampleMap.json game/level.json; cp game/level.json out/level.json
           python3 - <<'PY2' | tee -a out/assets.md
           import json, collections
@@ -92,7 +93,7 @@ jobs:
           print('lightmap textures set to lossless:', n)
           PY2
           ./godot --headless --path game --import > out/import-lm.log 2>&1 || true
-          ./godot --headless --path game --script res://tools/build_level.gd -- res://level.json 2>&1 | grep -E "LEVEL BUILT|LANDSCAPE|MATERIALS|LIGHTMAPS|BSP|missing|ERROR|SCRIPT" | head -20 | tee -a out/lab.md
+          ./godot --headless --path game --script res://tools/build_level.gd -- res://level.json 2>&1 | grep -E "LEVEL BUILT|LANDSCAPE|MATERIALS|LIGHTMAPS|ANIMATIONS|BSP|missing|ERROR|SCRIPT" | head -20 | tee -a out/lab.md
           ./godot --headless --path game --import > out/import2.log 2>&1 || true
           ls -la game/level.tscn | tee -a out/lab.md
       - name: Lab (Linux, screenshots)
@@ -117,6 +118,7 @@ jobs:
           run jumpscare LAB_AUTOSTART=1 LAB_AT="-121.45,2.0,69.5,0" LAB_LIGHT=1 LAB_SHOTS="4.2:js-seen,5:js-close,7:js-after"
           run secretdoor LAB_AUTOSTART=1 LAB_AT="-124.4,1.96,9.0,90" LAB_PATTIES=7 LAB_LIGHT=1 LAB_SHOTS="4.2:door-before,7:door-open"
           run endroom LAB_AUTOSTART=1 LAB_AT="-127.0,1.96,7.0,90" LAB_LIGHT=1 LAB_SHOTS="4.2:endroom"
+          run characters LAB_AUTOSTART=1 LAB_AT="-3.0,2.05,6.0,200" LAB_SHOTS="4.2:chars-a,5.2:chars-b"
           run kitchen LAB_AUTOSTART=1 LAB_AT="-124.0,1.6,14.0,180" LAB_LIGHT=1 LAB_PATTIES=7 LAB_SHOTS="5:kitchen-door"
           ls out/shots | tee -a out/lab.md
       - name: Project for the Mac (only what the game uses, no import cache)

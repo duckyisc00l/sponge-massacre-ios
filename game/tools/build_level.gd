@@ -38,6 +38,15 @@ func _init():
 		var skel = bool(m.get("skel", false))
 		var collide = not skel and not _no_collision(actor)
 		var mats = m.get("mats", [])
+		var anim_json = _anim_path(m.get("anim"))
+		if skel and anim_json != "":
+			# a character playing its animation: the whole rigged model plus an AnimationPlayer looping it
+			var ch = _animated(path, anim_json, root)
+			if ch:
+				inst.add_child(ch); _own(ch, root)
+				for mi in ch.find_children("*", "MeshInstance3D", true, false): _materials(mi, mats)
+				inst.visible = bool(m.get("visible", true)); inst.set_meta("skel", true); placed += 1
+				continue
 		for pair in _meshes(path):
 			var mi = MeshInstance3D.new(); mi.mesh = pair[0]; mi.transform = pair[1]
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if skel else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -129,7 +138,9 @@ func _init():
 	var scene = PackedScene.new(); scene.pack(root)
 	ResourceSaver.save(scene, "res://level.tscn")
 	print("MATERIALS: ", mat_stats)
+	lm_stats["materials"] = lm_mats.size()
 	print("LIGHTMAPS: ", lm_stats)
+	print("ANIMATIONS: ", anim_stats)
 	root.set_meta("lightmapped", lm_stats["lit"])
 	print("LEVEL BUILT: placed %d meshes, %d actors, %d collision shapes, %d lights, missing %d files" % [placed, actors.size(), shapes, nl, missing.size()])
 	for k in missing.keys().slice(0, 10): print("  missing ", k)
@@ -167,6 +178,54 @@ func _materials(mi: MeshInstance3D, mats: Array):
 			mat_stats["kept" if own_tex else "none"] += 1
 			if own is BaseMaterial3D: mi.set_surface_override_material(i, _two_sided(own))
 
+# ---- character animations (exported per bone by ue2godot) ----
+var anim_stats := {"characters": 0, "tracks": 0, "missing_bones": 0}
+static func _anim_path(a) -> String:
+	if a == null or str(a) == "" or str(a) == "None": return ""
+	var t = str(a)
+	if t.contains("'"): t = t.split("'")[1]
+	t = t.split(".")[0]
+	var p = "res://assets/anims/" + t + ".json"
+	return p if FileAccess.file_exists(p) else ""
+
+func _own(n: Node, root: Node):
+	for c in n.get_children():
+		c.owner = root; _own(c, root)
+
+func _animated(glb: String, anim_json: String, root: Node) -> Node3D:
+	var inst: Node3D = (load(glb) as PackedScene).instantiate()
+	inst.scene_file_path = ""
+	var sks = inst.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty(): inst.free(); return null
+	var sk: Skeleton3D = sks[0]
+	var a = make_animation(JSON.parse_string(FileAccess.get_file_as_string(anim_json)), sk, inst)
+	var ap = AnimationPlayer.new(); ap.name = "Anim"
+	var lib = AnimationLibrary.new(); lib.add_animation("play", a); ap.add_animation_library("", lib)
+	ap.autoplay = "play"; inst.add_child(ap)
+	anim_stats["characters"] += 1
+	return inst
+
+# Build a looping Animation from the exported bone keyframes for a skeleton inside `base`
+func make_animation(d: Dictionary, sk: Skeleton3D, base: Node) -> Animation:
+	var a = Animation.new(); var fps = max(1.0, float(d["fps"])); var n = int(d["frames"])
+	a.length = max(0.1, (n - 1) / fps) if n > 1 else 0.1
+	a.loop_mode = Animation.LOOP_LINEAR
+	var skp = str(base.get_path_to(sk))
+	for bone in d["tracks"]:
+		var bi = sk.find_bone(bone)
+		if bi < 0: bi = sk.find_bone(str(bone).validate_node_name())
+		if bi < 0: anim_stats["missing_bones"] += 1; continue
+		var tr = d["tracks"][bone]; var path = NodePath(skp + ":" + sk.get_bone_name(bi))
+		var tp = a.add_track(Animation.TYPE_POSITION_3D); a.track_set_path(tp, path)
+		var trr = a.add_track(Animation.TYPE_ROTATION_3D); a.track_set_path(trr, path)
+		var P = tr["p"]; var R = tr["r"]
+		for f in range(min(n, R.size() / 4)):
+			var t = f / fps
+			a.position_track_insert_key(tp, t, Vector3(P[f * 3], P[f * 3 + 1], P[f * 3 + 2]))
+			a.rotation_track_insert_key(trr, t, Quaternion(R[f * 4], R[f * 4 + 1], R[f * 4 + 2], R[f * 4 + 3]).normalized())
+		anim_stats["tracks"] += 1
+	return a
+
 # ---- baked lighting (Unreal lightmaps) ----
 var lm_shader: Shader = null
 var lm_mats := {}
@@ -183,20 +242,20 @@ func _lightmap(mi: MeshInstance3D, lm) -> bool:
 		if src == null: src = mi.mesh.surface_get_material(i)
 		var tex: Texture2D = null; var col = Color.WHITE
 		if src is BaseMaterial3D: tex = src.albedo_texture; col = src.albedo_color
-		var key = "%s|%s|%s" % [tex.resource_path if tex else "", col, p]
+		var sc = lm["scale"]; var bi = lm["bias"]; var sv = lm["sv"]; var av = lm["av"]
+		var key = "%s|%s|%s|%s|%s|%s|%s" % [tex.resource_path if tex else "", col, p, sc, bi, sv, av]
 		if not lm_mats.has(key):
 			var m = ShaderMaterial.new(); m.shader = lm_shader
 			m.set_shader_parameter("albedo_color", col); m.set_shader_parameter("use_tex", tex != null)
 			if tex: m.set_shader_parameter("albedo_tex", tex)
 			m.set_shader_parameter("lightmap_tex", load(p))
+			m.set_shader_parameter("lm_sb", Vector4(sc[0], sc[1], bi[0], bi[1]))
+			m.set_shader_parameter("lm_s0", Vector4(sv[0][0], sv[0][1], sv[0][2], sv[0][3]))
+			m.set_shader_parameter("lm_a0", Vector4(av[0][0], av[0][1], av[0][2], av[0][3]))
+			m.set_shader_parameter("lm_s1", Vector4(sv[1][0], sv[1][1], sv[1][2], sv[1][3]))
+			m.set_shader_parameter("lm_a1", Vector4(av[1][0], av[1][1], av[1][2], av[1][3]))
 			lm_mats[key] = m
 		mi.set_surface_override_material(i, lm_mats[key])
-	var sc = lm["scale"]; var bi = lm["bias"]; var sv = lm["sv"]; var av = lm["av"]
-	mi.set_instance_shader_parameter("lm_sb", Vector4(sc[0], sc[1], bi[0], bi[1]))
-	mi.set_instance_shader_parameter("lm_s0", Vector4(sv[0][0], sv[0][1], sv[0][2], sv[0][3]))
-	mi.set_instance_shader_parameter("lm_a0", Vector4(av[0][0], av[0][1], av[0][2], av[0][3]))
-	mi.set_instance_shader_parameter("lm_s1", Vector4(sv[1][0], sv[1][1], sv[1][2], sv[1][3]))
-	mi.set_instance_shader_parameter("lm_a1", Vector4(av[1][0], av[1][1], av[1][2], av[1][3]))
 	lm_stats["lit"] += 1
 	return true
 

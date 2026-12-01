@@ -342,6 +342,47 @@ foreach (var (map, lo) in levelOut)
         JsonSerializer.Serialize(new { map, actors = lo.actors, cells = lo.cells, meshes = fixedMeshes, lights = lo.lights, objects = actorLists.GetValueOrDefault(map) ?? new List<object>(), boxes = boxesByMap.GetValueOrDefault(map) ?? new List<object>(), bsp = bspByMap.GetValueOrDefault(map) ?? new List<object>(), landscapes = landscapePlaced.Where(x => JsonSerializer.SerializeToNode(x)!.AsObject()["map"]!.ToString() == map).ToList() }, new JsonSerializerOptions { WriteIndented = true }));
     summary.Add($"level {map}: {lo.actors} actors in {lo.cells} World Partition cells + main, {lo.placed.Count} placed meshes, {lo.lights.Count} lights");
 }
+// every animation of the game, as per-bone keyframes converted like the glTF exporter converts bones
+// (SwapYZ, centimetres -> metres), so they play on the imported skeletons
+int animOk = 0, animAll = 0;
+foreach (var file in provider.Files.Keys.Where(k => k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) && IsGame(k)))
+{
+    try
+    {
+        foreach (var e in provider.LoadPackage(file).GetExports())
+        {
+            if (e is not CUE4Parse.UE4.Assets.Exports.Animation.UAnimSequence seq) continue;
+            animAll++;
+            if (seq.Skeleton == null || !seq.Skeleton.TryLoad<CUE4Parse.UE4.Assets.Exports.Animation.USkeleton>(out var sk)) continue;
+            var set = CUE4Parse_Conversion.Animations.AnimConverter.ConvertAnims(sk, seq);
+            if (set.Sequences.Count == 0) continue;
+            var cs = set.Sequences[0];
+            var refs = sk.ReferenceSkeleton;
+            int frames = Math.Max(1, cs.NumFrames), step = Math.Max(1, (int)Math.Ceiling(frames / 90.0));
+            var tracks = new Dictionary<string, object>();
+            for (var b = 0; b < refs.FinalRefBoneInfo.Length && b < cs.Tracks.Count; b++)
+            {
+                var tr = cs.Tracks[b];
+                if (tr == null || !tr.HasKeys()) continue;
+                var P = new List<float>(); var R = new List<float>(); var S = new List<float>();
+                for (var f = 0; f < frames; f += step)
+                {
+                    var q = refs.FinalRefBonePose[b].Rotation; var pos = refs.FinalRefBonePose[b].Translation; var sc = refs.FinalRefBonePose[b].Scale3D;
+                    tr.GetBoneTransform(f, frames, ref q, ref pos, ref sc);
+                    var p2 = Gltf.SwapYZ(pos * 0.01f); var q2 = Gltf.SwapYZ(q); var s2 = Gltf.SwapYZ(sc);
+                    P.AddRange([p2.X, p2.Y, p2.Z]); R.AddRange([q2.X, q2.Y, q2.Z, q2.W]); S.AddRange([s2.X, s2.Y, s2.Z]);
+                }
+                tracks[refs.FinalRefBoneInfo[b].Name.Text] = new { p = P, r = R, s = S };
+            }
+            var o = Path.Combine(outDir, "anims", file[..^7] + ".json");
+            Directory.CreateDirectory(Path.GetDirectoryName(o)!);
+            await File.WriteAllTextAsync(o, JsonSerializer.Serialize(new { name = seq.Name, fps = cs.FramesPerSecond / step, frames = (frames + step - 1) / step, tracks }));
+            animOk++;
+        }
+    }
+    catch (Exception ex) { if (animAll - animOk < 4) summary.Add($"  anim {file}: {ex.Message}"); }
+}
+summary.Add($"animations exported: {animOk} of {animAll}");
 // every sound of the game (for the rebuilt game's audio)
 int sndOk = 0, sndAll = 0; var sndFormats = new Dictionary<string, int>();
 foreach (var file in provider.Files.Keys.Where(k => k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) && IsGame(k)))
