@@ -38,7 +38,13 @@ func _init():
 		var skel = bool(m.get("skel", false))
 		var collide = not skel and not _no_collision(actor)
 		var mats = m.get("mats", [])
-		var anim_json = _anim_path(m.get("anim"))
+		var anim_name = m.get("anim")
+		# the SpongeBob blueprints set their mesh's animation in the class defaults (the exporter only sees placed values)
+		var act = str(m.get("actor", ""))
+		if anim_name == null or str(anim_name) == "None":
+			if act.begins_with("SpongeBoB_AI"): anim_name = "SpongeMassacre/Content/Models/SpongeBOB/Animations/Run.Run"
+			elif act.begins_with("Dissapier"): anim_name = "SpongeMassacre/Content/Models/SpongeBOB/Animations/Idle_.Idle_"
+		var anim_json = _anim_path(anim_name)
 		if skel and anim_json != "":
 			# a character playing its animation: the whole rigged model plus an AnimationPlayer looping it
 			var ch = _animated(path, anim_json, root)
