@@ -75,6 +75,30 @@ func _init():
 			var body = StaticBody3D.new(); var cs = CollisionShape3D.new(); cs.shape = mi.mesh.create_trimesh_shape()
 			body.add_child(cs); mi.add_child(body); body.owner = root; cs.owner = root
 		print("LANDSCAPE: %s aabb %s scale %s -> world %s" % [found, aabb, s, land.transform * aabb])
+	# BSP brush geometry: the house's walls, floors and ceilings
+	var bsp_root = Node3D.new(); bsp_root.name = "A_BSP"; root.add_child(bsp_root); bsp_root.owner = root
+	var tris := 0
+	for g in data.get("bsp", []):
+		var p: Array = g["p"]; var uv: Array = g["uv"]; var nn: Array = g["n"]
+		if p.size() < 9: continue
+		var st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in range(p.size() / 3):
+			st.set_normal(Vector3(nn[i * 3], nn[i * 3 + 1], nn[i * 3 + 2]))
+			st.set_uv(Vector2(uv[i * 2], uv[i * 2 + 1]))
+			st.add_vertex(Vector3(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]))
+		st.generate_tangents()
+		var mi = MeshInstance3D.new(); mi.mesh = st.commit(); bsp_root.add_child(mi); mi.owner = root
+		var info = g.get("mat")
+		var mats = [info] if info != null else []
+		_materials(mi, mats)
+		if mi.get_surface_override_material(0) == null:
+			var grey = StandardMaterial3D.new(); grey.albedo_color = Color(0.7, 0.68, 0.62); grey.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mi.set_surface_override_material(0, grey)
+		var body = StaticBody3D.new(); var cs = CollisionShape3D.new(); var shape = mi.mesh.create_trimesh_shape()
+		shape.backface_collision = true; cs.shape = shape
+		body.add_child(cs); mi.add_child(body); body.owner = root; cs.owner = root
+		tris += p.size() / 9
+	print("BSP: %d triangles in %d materials" % [tris, bsp_root.get_child_count()])
 	# invisible walls (BlockingVolume brushes are 2 m cubes scaled by the actor)
 	for o in data.get("objects", []):
 		if o["cls"] == "BlockingVolume":

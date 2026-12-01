@@ -39,7 +39,7 @@ jobs:
         run: |
           git clone -q --depth 1 https://github.com/FabianFG/CUE4Parse c4p
           dotnet run -c Release --project ci/unreal/ue2godot -- "$PAKS" "$EGAME" export SpongeMassacre/Content 2>&1 | grep -vE "^\s*$" | tail -60 > out/ue2godot.log
-          grep -E "sounds exported|meshes exported|textures exported|landscape" out/ue2godot.log | tee out/assets.md
+          grep -E "sounds exported|meshes exported|textures exported|landscape|BSP" out/ue2godot.log | tee out/assets.md
           A=game/assets; mkdir -p $A/fonts
           mv export/meshes $A/meshes; mv export/tex $A/tex; mv export/sounds $A/sounds
           cp export/levels/FirstPersonExampleMap.json game/level.json; cp game/level.json out/level.json
@@ -77,7 +77,7 @@ jobs:
         run: |
           ./godot --headless --path game --import > out/import.log 2>&1 || true
           grep -E "ERROR|SCRIPT ERROR|Parse Error" out/import.log | sort | uniq -c | sort -rn | head -20 | tee out/lab.md
-          ./godot --headless --path game --script res://tools/build_level.gd -- res://level.json 2>&1 | grep -E "LEVEL BUILT|LANDSCAPE|MATERIALS|missing|ERROR" | head -20 | tee -a out/lab.md
+          ./godot --headless --path game --script res://tools/build_level.gd -- res://level.json 2>&1 | grep -E "LEVEL BUILT|LANDSCAPE|MATERIALS|BSP|missing|ERROR" | head -20 | tee -a out/lab.md
           ./godot --headless --path game --import > out/import2.log 2>&1 || true
           ls -la game/level.tscn | tee -a out/lab.md
       - name: Lab (Linux, screenshots)
