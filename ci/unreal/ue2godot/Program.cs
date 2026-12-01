@@ -363,6 +363,7 @@ foreach (var (map, lo) in levelOut)
         JsonSerializer.Serialize(new { map, actors = lo.actors, cells = lo.cells, meshes = fixedMeshes, lights = lo.lights, objects = actorLists.GetValueOrDefault(map) ?? new List<object>(), boxes = boxesByMap.GetValueOrDefault(map) ?? new List<object>(), bsp = bspByMap.GetValueOrDefault(map) ?? new List<object>(), landscapes = landscapePlaced.Where(x => JsonSerializer.SerializeToNode(x)!.AsObject()["map"]!.ToString() == map).ToList() }, new JsonSerializerOptions { WriteIndented = true }));
     summary.Add($"level {map}: {lo.actors} actors in {lo.cells} World Partition cells + main, {lo.placed.Count} placed meshes, {lo.lights.Count} lights");
 }
+Directory.CreateDirectory(outDir); await File.WriteAllTextAsync(Path.Combine(outDir, "matdump.txt"), string.Join("\n\n=====\n", MatDump.Select(kv => kv.Key + "\n" + (kv.Value.Length > 6000 ? kv.Value[..6000] : kv.Value))));
 // every animation of the game, as per-bone keyframes converted like the glTF exporter converts bones
 // (SwapYZ, centimetres -> metres), so they play on the imported skeletons
 int animOk = 0, animAll = 0;
@@ -522,6 +523,7 @@ void BlueprintParts(UObject actor, FTransform actorXf, List<object> placedOut)
 }
 static FTransform Rel(UObject tpl) => tpl is CUE4Parse.UE4.Assets.Exports.Component.USceneComponent sc ? sc.GetRelativeTransform() : FTransform.Identity;
 // each material slot: its base colour texture (path of the exported PNG under tex/) and/or base colour
+static Dictionary<string, string> MatDump = new();
 static List<object?> Mats(CUE4Parse.UE4.Objects.UObject.FPackageIndex?[]? over, CUE4Parse.UE4.Objects.UObject.FPackageIndex?[]? defaults)
 {
     var res = new List<object?>();
@@ -555,6 +557,8 @@ static List<object?> Mats(CUE4Parse.UE4.Objects.UObject.FPackageIndex?[]? over, 
         }
         float[]? col = null;
         if (prm.TryGetLinearColor(out var c, "Color", "BaseColor", "Base Color", "Diffuse", "Base Colour", "Tint", "DiffuseColor")) col = [c.R, c.G, c.B];
+        if (tex == null && col == null && MatDump.Count < 40 && !MatDump.ContainsKey(m.Name))
+            try { MatDump[m.Name] = Newtonsoft.Json.JsonConvert.SerializeObject(m, Newtonsoft.Json.Formatting.Indented); } catch (Exception ex) { MatDump[m.Name] = ex.Message; }
         res.Add(new { name = m.Name, tex = tex?.Split('.')[0], col });
     }
     return res;

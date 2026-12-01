@@ -46,7 +46,7 @@ jobs:
           A=game/assets; mkdir -p $A/fonts
           mv export/meshes $A/meshes; mv export/tex $A/tex; mv export/sounds $A/sounds; mv export/anims $A/anims 2>/dev/null || mkdir -p $A/anims
           (cd $A && find anims -name '*.json' | sort) > out/anims.txt
-          cp export/levels/FirstPersonExampleMap.json game/level.json; cp game/level.json out/level.json
+          cp export/levels/FirstPersonExampleMap.json game/level.json; cp game/level.json out/level.json; cp export/matdump.txt out/matdump.txt 2>/dev/null || true
           python3 - <<'PY2' | tee -a out/assets.md
           import json, collections
           d = json.load(open('game/level.json')); c = collections.Counter()
