@@ -23,6 +23,7 @@ var lab := {}                # test hooks (lab only): LAB_* environment variable
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	print("Sponge Massacre starting: ", OS.get_name(), " ", RenderingServer.get_current_rendering_method(), " ", DisplayServer.screen_get_size())
 	for k in ["LAB_AUTOSTART", "LAB_INSIDE", "LAB_AT", "LAB_SHOTS", "LAB_PAGE", "LAB_GOD", "LAB_PATTIES", "LAB_KEY", "LAB_ENDING", "LAB_LOOK", "LAB_LIGHT", "LAB_MOVE", "LAB_TOP", "LAB_SHOOT"]:
 		if OS.get_environment(k) != "": lab[k] = OS.get_environment(k)
 	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():   # iOS launch arguments: -LAB_AUTOSTART=1
@@ -117,13 +118,31 @@ func show_credits():
 
 # ---------- game ----------
 func start_game():
+	print("start_game: begin")
 	music.stop()
 	await fade(true, 0.4)
+	print("start_game: faded")
 	if page: page.queue_free(); page = null
 	if game: game.queue_free()
+	# the level is big: load it in the background and show progress, so the app never looks frozen
+	var loading = Label.new(); _style(loading, 40); loading.text = "Loading..."
+	loading.set_anchors_and_offsets_preset(Control.PRESET_CENTER); loading.offset_left = -300; loading.offset_right = 300
+	loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ui.add_child(loading)
+	var t_load = Time.get_ticks_msec()
+	ResourceLoader.load_threaded_request("res://level.tscn")
+	var progress = []
+	while true:
+		var st = ResourceLoader.load_threaded_get_status("res://level.tscn", progress)
+		if st != ResourceLoader.THREAD_LOAD_IN_PROGRESS: break
+		loading.text = "Loading... %d%%" % int(progress[0] * 100 if progress.size() > 0 else 0)
+		await get_tree().process_frame
+	var packed = ResourceLoader.load_threaded_get("res://level.tscn")
+	print("start_game: level loaded in %d ms (%s)" % [Time.get_ticks_msec() - t_load, packed])
+	loading.queue_free()
 	game = load("res://game.gd").new()
-	game.main = self
+	game.main = self; game.level_scene = packed
 	add_child(game)
+	print("start_game: game ready")
 	fade(false, 1.5)   # the level's FadeIn sequence
 
 func pause_menu():

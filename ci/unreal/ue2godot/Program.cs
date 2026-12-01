@@ -345,6 +345,10 @@ Console.WriteLine(string.Join("\n", summary));
 void BlueprintParts(UObject actor, FTransform actorXf, List<object> placedOut)
 {
     var cls = actor.Class?.Object?.Value as CUE4Parse.UE4.Objects.UObject.UStruct;
+    // Characters (SpongeBob's AI): the body is the inherited "Mesh" component, set on the class default object
+    if (cls is CUE4Parse.UE4.Objects.UObject.UClass uc && uc.ClassDefaultObject != null && uc.ClassDefaultObject.TryLoad<UObject>(out var cdo)
+        && cdo.TryGetValue(out CUE4Parse.UE4.Objects.UObject.FPackageIndex meshPtr, "Mesh") && meshPtr.TryLoad<UObject>(out var meshComp))
+        Comp(meshComp, Rel(meshComp) * actorXf, "Mesh");
     var depth = 0;
     while (cls != null && depth++ < 6)
     {

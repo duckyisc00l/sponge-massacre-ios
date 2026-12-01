@@ -13,6 +13,7 @@ const AI_SPEED := 5.0
 const EYE := 0.64              # FirstPersonCamera sits 64 cm above the capsule centre
 
 var main
+var level_scene: PackedScene = null
 var data := {}
 var level: Node3D
 var objs := {}                 # actor name -> object entry from level.json
@@ -39,7 +40,9 @@ func _ready():
 	t0 = Time.get_ticks_msec()
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://level.json"))
 	for o in data["objects"]: objs[o["name"]] = o
-	level = load("res://level.tscn").instantiate(); add_child(level)
+	if level_scene == null: level_scene = load("res://level.tscn")
+	level = level_scene.instantiate(); add_child(level)
+	print("game: level instanced")
 	_environment()
 	_player()
 	_ambient()
