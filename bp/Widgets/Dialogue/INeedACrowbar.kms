@@ -1,0 +1,167 @@
+
+[Import("/Script/UMG")]
+public CanvasPanel Default__CanvasPanel;
+
+[Import("/Script/UMG")]
+public CanvasPanelSlot Default__CanvasPanelSlot;
+
+[Import("/Script/UMG")]
+public class CanvasPanel {}
+
+[Import("/Script/UMG")]
+public class CanvasPanelSlot {}
+
+[Import("/Script/UMG")]
+public class MovieScene2DTransformSection {}
+
+[Import("/Script/UMG")]
+public class MovieScene2DTransformTrack {}
+
+[Import("/Script/UMG")]
+public class TextBlock {}
+
+[Import("/Script/UMG")]
+public class UMGSequencePlayer {}
+
+[Import("/Script/UMG")]
+public class UserWidget {
+    [UnknownSignature] public  void Construct();
+    [UnknownSignature, FinalFunction] public sealed void PlayAnimation();
+}
+
+[Import("/Script/UMG")]
+public class WidgetAnimation {}
+
+[Import("/Script/UMG")]
+public class WidgetBlueprintGeneratedClass {}
+
+[Import("/Script/UMG")]
+public class WidgetTree {}
+
+[Import("/Script/UMG")]
+public class Default__MovieScene2DTransformSection {
+    public MovieSceneBuiltInEasingFunction EaseInFunction;
+    public MovieSceneBuiltInEasingFunction EaseOutFunction;
+}
+
+[Import("/Script/UMG")]
+public MovieScene2DTransformTrack Default__MovieScene2DTransformTrack;
+
+[Import("/Script/UMG")]
+public TextBlock Default__TextBlock;
+
+[Import("/Script/UMG")]
+public UserWidget Default__UserWidget;
+
+[Import("/Script/UMG")]
+public WidgetAnimation Default__WidgetAnimation;
+
+[Import("/Script/UMG")]
+public WidgetBlueprintGeneratedClass Default__WidgetBlueprintGeneratedClass;
+
+[Import("/Script/UMG")]
+public WidgetTree Default__WidgetTree;
+
+
+[Import("/Script/MovieScene")]
+public class MovieScene {}
+
+[Import("/Script/MovieScene")]
+public class MovieSceneBuiltInEasingFunction {}
+
+[Import("/Script/MovieScene")]
+public class MovieSceneCompiledData {}
+
+[Import("/Script/MovieScene")]
+public MovieScene Default__MovieScene;
+
+[Import("/Script/MovieScene")]
+public MovieSceneCompiledData Default__MovieSceneCompiledData;
+
+
+[Import("/Script/Engine")]
+public static class KismetSystemLibrary {
+    [UnknownSignature, MathFunction] public static sealed void Delay();
+}
+
+[Import("/Script/Engine")]
+public ScriptStruct LatentActionInfo;
+
+[Import("/Script/Engine")]
+public ScriptStruct PointerToUberGraphFrame;
+
+[Import("/Script/Engine")]
+public class Font {}
+
+
+[Import("/Script/CoreUObject")]
+public class Function {}
+
+[Import("/Script/CoreUObject")]
+public class Object {}
+
+[Import("/Script/CoreUObject")]
+Function Default__Function;
+
+[Import("/Script/CoreUObject")]
+public class Class {}
+
+[Import("/Script/CoreUObject")]
+public class Package {}
+
+[Import("/Script/CoreUObject")]
+public class ScriptStruct {}
+
+[Import("/Script/CoreUObject")]
+public class IntProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ObjectProperty {}
+
+[Import("/Script/CoreUObject")]
+public class StructProperty {}
+
+
+[Import("/Game/Fonts/KrabbyPatty/Krabby_Patty_Font")]
+public Font Krabby_Patty_Font;
+
+
+[Parsed, ReplicationDataIsSetUp, EditInlineNew, CompiledFromBlueprint, DefaultToInstanced, HasInstancedReference]
+class INeedACrowbar_C : UserWidget {
+    [Transient, DuplicateTransient] Struct<PointerToUberGraphFrame> UberGraphFrame;
+    [BlueprintVisible, BlueprintReadOnly, Transient, RepSkip] Object<WidgetAnimation> PopUp;
+    [UbergraphFunction]
+    sealed void ExecuteUbergraph_INeedACrowbar([BlueprintVisible, BlueprintReadOnly] int EntryPoint) {
+        // Locals
+        Object<UMGSequencePlayer> CallFunc_PlayAnimation_ReturnValue;
+        Object<UMGSequencePlayer> CallFunc_PlayAnimation_ReturnValue_1;
+
+        while (true) {
+            // Block 1
+            goto EntryPoint;
+
+            // Block 2
+            EX_LetObj(CallFunc_PlayAnimation_ReturnValue,this.PlayAnimation(this.PopUp, 0f, 1, (byte)(1), 1f, false));
+            break;
+
+            // Block 3
+            ExecuteUbergraph_INeedACrowbar_63_Construct: EX_LetObj(CallFunc_PlayAnimation_ReturnValue_1,this.PlayAnimation(this.PopUp, 0f, 1, (byte)(0), 1f, false));
+            KismetSystemLibrary.Delay(this, 3f, EX_StructConst(LatentActionInfo, 32, EX_SkipOffsetConst(15), 235902140, EX_NameConst("ExecuteUbergraph_INeedACrowbar"), this));
+            break;
+
+        }
+
+
+        // Block 4
+        ExecuteUbergraph_INeedACrowbar_165:
+
+    }
+
+    [BlueprintCosmetic, Event, BlueprintEvent]
+    public override void Construct() {
+        // Block 1
+        this.ExecuteUbergraph_INeedACrowbar(ExecuteUbergraph_INeedACrowbar_63_Construct);
+
+    }
+
+}

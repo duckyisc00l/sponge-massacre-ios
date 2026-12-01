@@ -1,0 +1,400 @@
+
+[Import("/Script/UMG")]
+public class UserWidget {
+    [UnknownSignature, FinalFunction] public sealed void AddToViewport();
+}
+
+[Import("/Script/UMG")]
+public class WidgetBlueprintLibrary {
+    [UnknownSignature, FinalFunction] public sealed void Create();
+}
+
+[Import("/Script/UMG")]
+public WidgetBlueprintLibrary Default__WidgetBlueprintLibrary;
+
+[Import("/Script/UMG")]
+public class WidgetBlueprintGeneratedClass : UserWidget {}
+
+
+[Import("/Script/NavigationSystem")]
+public class NavArea_Obstacle {}
+
+
+[Import("/Script/Engine")]
+public Actor Default__Actor;
+
+[Import("/Script/Engine")]
+public class Default__BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public BoxComponent Default__BoxComponent;
+
+[Import("/Script/Engine")]
+public class Actor {}
+
+[Import("/Script/Engine")]
+public class BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class BoxComponent {}
+
+[Import("/Script/Engine")]
+public class ComponentDelegateBinding {}
+
+[Import("/Script/Engine")]
+public class CurveVector {}
+
+[Import("/Script/Engine")]
+public static class KismetMathLibrary {
+    [UnknownSignature, MathFunction] public static sealed void GreaterEqual_IntInt();
+}
+
+[Import("/Script/Engine")]
+public static class KismetSystemLibrary {
+    [UnknownSignature, MathFunction] public static sealed void Delay();
+}
+
+[Import("/Script/Engine")]
+public class PrimitiveComponent {}
+
+[Import("/Script/Engine")]
+public class SceneComponent {
+    [UnknownSignature, FinalFunction] public sealed void K2_SetRelativeLocation();
+}
+
+[Import("/Script/Engine")]
+public class SCS_Node {}
+
+[Import("/Script/Engine")]
+public class SimpleConstructionScript {}
+
+[Import("/Script/Engine")]
+public class StaticMeshComponent : SceneComponent {}
+
+[Import("/Script/Engine")]
+public class TimelineComponent {
+    [UnknownSignature, FinalFunction] public sealed void Play();
+}
+
+[Import("/Script/Engine")]
+public class TimelineTemplate {}
+
+[Import("/Script/Engine")]
+public ComponentDelegateBinding Default__ComponentDelegateBinding;
+
+[Import("/Script/Engine")]
+public CurveVector Default__CurveVector;
+
+[Import("/Script/Engine")]
+public Enum ETimelineDirection;
+
+[Import("/Script/Engine")]
+public SceneComponent Default__SceneComponent;
+
+[Import("/Script/Engine")]
+public ScriptStruct HitResult;
+
+[Import("/Script/Engine")]
+public ScriptStruct LatentActionInfo;
+
+[Import("/Script/Engine")]
+public ScriptStruct PointerToUberGraphFrame;
+
+[Import("/Script/Engine")]
+public SCS_Node Default__SCS_Node;
+
+[Import("/Script/Engine")]
+public SimpleConstructionScript Default__SimpleConstructionScript;
+
+[Import("/Script/Engine")]
+public StaticMeshComponent Default__StaticMeshComponent;
+
+[Import("/Script/Engine")]
+public TimelineTemplate Default__TimelineTemplate;
+
+[Import("/Script/Engine")]
+public class CameraComponent {}
+
+[Import("/Script/Engine")]
+public class CapsuleComponent {}
+
+[Import("/Script/Engine")]
+public class CharacterMovementComponent {}
+
+[Import("/Script/Engine")]
+public class Material {}
+
+[Import("/Script/Engine")]
+public class SkeletalMeshComponent {}
+
+[Import("/Script/Engine")]
+public class SphereComponent {}
+
+[Import("/Script/Engine")]
+public class SpotLightComponent {}
+
+[Import("/Script/Engine")]
+public class StaticMesh {}
+
+
+[Import("/Script/CoreUObject")]
+public class Function {}
+
+[Import("/Script/CoreUObject")]
+public class Object {}
+
+[Import("/Script/CoreUObject")]
+Function Default__Function;
+
+[Import("/Script/CoreUObject")]
+public ScriptStruct Vector;
+
+[Import("/Script/CoreUObject")]
+public class Class {}
+
+[Import("/Script/CoreUObject")]
+public class Enum {}
+
+[Import("/Script/CoreUObject")]
+public class Package {}
+
+[Import("/Script/CoreUObject")]
+public class ScriptStruct {}
+
+[Import("/Script/CoreUObject")]
+public class IntProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ObjectProperty {}
+
+[Import("/Script/CoreUObject")]
+public class BoolProperty {}
+
+[Import("/Script/CoreUObject")]
+public class StructProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ByteProperty {}
+
+
+[Import("/Game/Widgets/KeyCardDoorWidget/YouNeed")]
+public WidgetBlueprintGeneratedClass YouNeed_C;
+
+[Import("/Game/Widgets/KeyCardDoorWidget/YouNeed")]
+public YouNeed_C Default__YouNeed_C;
+
+
+[Import("/Game/Materials/MetalWall/MetalWall")]
+public Material MetalWall;
+
+
+[Import("/Game/FirstPersonBP/DealDamage/BP_HealthComp")]
+public class BP_HealthComp_C {}
+
+
+[Import("/Game/FirstPersonBP/Blueprints/FirstPersonCharacter")]
+public class FirstPersonCharacter_C {
+    public BP_HealthComp_C BP_HealthComp_GEN_VARIABLE;
+    public CameraComponent CameraComponent_0__CCE3C0B4;
+    public MotionControllerComponent L_MotionController_GEN_VARIABLE;
+    public MotionControllerComponent R_MotionController_GEN_VARIABLE;
+    public SkeletalMeshComponent FP_Gun_GEN_VARIABLE;
+    public SkeletalMeshComponent SkeletalMeshComponent_8__FC42DFE8;
+    public SkeletalMeshComponent VR_Gun_GEN_VARIABLE;
+    public SphereComponent Sphere_GEN_VARIABLE;
+    public SphereComponent VR_Marker_GEN_VARIABLE;
+    public SpotLightComponent FlashLight_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Body_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Hammer_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Magazine_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Top_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Trigger_GEN_VARIABLE;
+    public BP_HealthComp_C BP_HealthComp;
+    public MotionControllerComponent L_MotionController;
+    public MotionControllerComponent R_MotionController;
+    public SkeletalMeshComponent FP_Gun;
+    public SkeletalMeshComponent VR_Gun;
+    public SphereComponent Sphere;
+    public SphereComponent VR_Marker;
+    public SpotLightComponent FlashLight;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Body;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Hammer;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Magazine;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Top;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Trigger;
+    public ObjectProperty KeyPart_TotalAmount;
+}
+
+[Import("/Game/FirstPersonBP/Blueprints/FirstPersonCharacter")]
+public class Default__FirstPersonCharacter_C {
+    public CapsuleComponent CollisionCylinder;
+    public CharacterMovementComponent CharMoveComp;
+    public SkeletalMeshComponent CharacterMesh0;
+}
+
+
+[Import("/Game/DoorWithKeyParts/door")]
+public StaticMesh door;
+
+
+[Config, Parsed, ReplicationDataIsSetUp, CompiledFromBlueprint, HasInstancedReference]
+class BP_KeyDoor_C : Actor {
+    [Transient, DuplicateTransient] Struct<PointerToUberGraphFrame> UberGraphFrame;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<BoxComponent> DoorCollision;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<StaticMeshComponent> DoorMesh;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<SceneComponent> DefaultSceneRoot;
+    [UObjectWrapper] Struct<Vector> DoorOpen_DoorOpenAnimation_7B01C4B54F7B541D9004148DBA6534BF;
+    byte DoorOpen__Direction_7B01C4B54F7B541D9004148DBA6534BF;
+    [BlueprintVisible, InstancedReference, UObjectWrapper] Object<TimelineComponent> DoorOpen;
+    [Edit, BlueprintVisible, DisableEditOnInstance] int KeyParts_Amount;
+    [UbergraphFunction, HasDefaults]
+    sealed void ExecuteUbergraph_BP_KeyDoor([BlueprintVisible, BlueprintReadOnly] int EntryPoint) {
+        // Locals
+        [InstancedReference] Object<YouNeed_C> CallFunc_Create_ReturnValue;
+        bool Temp_bool_Has_Been_Initd_Variable;
+        bool Temp_bool_IsClosed_Variable;
+        [InstancedReference] Object<PrimitiveComponent> K2Node_ComponentBoundEvent_OverlappedComponent_1;
+        Object<Actor> K2Node_ComponentBoundEvent_OtherActor_1;
+        [InstancedReference] Object<PrimitiveComponent> K2Node_ComponentBoundEvent_OtherComp_1;
+        int K2Node_ComponentBoundEvent_OtherBodyIndex_1;
+        bool K2Node_ComponentBoundEvent_bFromSweep;
+        [ContainsInstancedReference] const Struct<HitResult> K2Node_ComponentBoundEvent_SweepResult;
+        [UObjectWrapper] Object<FirstPersonCharacter_C> K2Node_DynamicCast_AsFirst_Person_Character;
+        bool K2Node_DynamicCast_bSuccess;
+        bool CallFunc_GreaterEqual_IntInt_ReturnValue;
+        [ContainsInstancedReference] Struct<HitResult> CallFunc_K2_SetRelativeLocation_SweepHitResult;
+        [InstancedReference] Object<PrimitiveComponent> K2Node_ComponentBoundEvent_OverlappedComponent;
+        Object<Actor> K2Node_ComponentBoundEvent_OtherActor;
+        [InstancedReference] Object<PrimitiveComponent> K2Node_ComponentBoundEvent_OtherComp;
+        int K2Node_ComponentBoundEvent_OtherBodyIndex;
+
+        while (true) {
+            // Block 1
+            goto EntryPoint;
+
+            // Block 2
+            ExecuteUbergraph_BP_KeyDoor_15: KismetSystemLibrary.Delay(this, 2f, EX_StructConst(LatentActionInfo, 32, EX_SkipOffsetConst(70), 779986912, EX_NameConst("ExecuteUbergraph_BP_KeyDoor"), this));
+            break;
+
+            // Block 3
+            Temp_bool_IsClosed_Variable = (bool)(false);
+            Temp_bool_Has_Been_Initd_Variable = (bool)(true);
+            break;
+
+            // Block 4
+            ExecuteUbergraph_BP_KeyDoor_93: this.DoorOpen.Play();
+            break;
+
+            // Block 5
+            ExecuteUbergraph_BP_KeyDoor_126: EX_LetObj(CallFunc_Create_ReturnValue,Default__WidgetBlueprintLibrary.Create(this, YouNeed_C, EX_NoObject()));
+            CallFunc_Create_ReturnValue.AddToViewport(0);
+            break;
+
+            // Block 6
+            ExecuteUbergraph_BP_KeyDoor_217: Temp_bool_Has_Been_Initd_Variable = (bool)(true);
+            if (!false) break;
+
+            // Block 7
+            Temp_bool_IsClosed_Variable = (bool)(true);
+            break;
+
+            // Block 8
+            ExecuteUbergraph_BP_KeyDoor_242: if (!(Temp_bool_Has_Been_Initd_Variable)) goto ExecuteUbergraph_BP_KeyDoor_217;
+
+            // Block 9
+            break;
+
+            ExecuteUbergraph_BP_KeyDoor_257:
+            while (true) {
+                // Block 10
+                goto ExecuteUbergraph_BP_KeyDoor_242;
+
+            }
+
+
+            // Block 11
+
+            ExecuteUbergraph_BP_KeyDoor_267:
+            if (Temp_bool_IsClosed_Variable) {
+                // Block 12
+                break;
+
+            }
+
+
+            // Block 13
+            ExecuteUbergraph_BP_KeyDoor_282: Temp_bool_IsClosed_Variable = (bool)(true);
+            goto ExecuteUbergraph_BP_KeyDoor_126;
+
+            // Block 14
+            ExecuteUbergraph_BP_KeyDoor_298_BndEvt__DoorCollision_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature: K2Node_DynamicCast_AsFirst_Person_Character = EX_DynamicCast("FirstPersonCharacter_C", K2Node_ComponentBoundEvent_OtherActor_1);
+            K2Node_DynamicCast_bSuccess = EX_PrimitiveCast("ObjectToBool", K2Node_DynamicCast_AsFirst_Person_Character);
+            if (!K2Node_DynamicCast_bSuccess) break;
+
+            // Block 15
+            CallFunc_GreaterEqual_IntInt_ReturnValue = (bool)(KismetMathLibrary.GreaterEqual_IntInt(K2Node_DynamicCast_AsFirst_Person_Character.KeyPart_TotalAmount, this.KeyParts_Amount));
+            if (!(CallFunc_GreaterEqual_IntInt_ReturnValue)) goto ExecuteUbergraph_BP_KeyDoor_257;
+
+            // Block 16
+            goto ExecuteUbergraph_BP_KeyDoor_93;
+
+            // Block 17
+            ExecuteUbergraph_BP_KeyDoor_452: this.DoorMesh.K2_SetRelativeLocation(this.DoorOpen_DoorOpenAnimation_7B01C4B54F7B541D9004148DBA6534BF, false, CallFunc_K2_SetRelativeLocation_SweepHitResult, false);
+            break;
+
+            // Block 18
+            ExecuteUbergraph_BP_KeyDoor_505_DoorOpen__UpdateFunc: goto ExecuteUbergraph_BP_KeyDoor_452;
+
+            // Block 19
+            ExecuteUbergraph_BP_KeyDoor_510_DoorOpen__FinishedFunc: break;
+
+            // Block 20
+            ExecuteUbergraph_BP_KeyDoor_511_BndEvt__DoorCollision_K2Node_ComponentBoundEvent_1_ComponentEndOverlapSignature__DelegateSignature: goto ExecuteUbergraph_BP_KeyDoor_15;
+
+        }
+
+
+        // Block 21
+        ExecuteUbergraph_BP_KeyDoor_516:
+
+    }
+
+    [BlueprintEvent]
+    void BndEvt__DoorCollision_K2Node_ComponentBoundEvent_1_ComponentEndOverlapSignature__DelegateSignature([BlueprintVisible, BlueprintReadOnly, InstancedReference] Object<PrimitiveComponent> OverlappedComponent, [BlueprintVisible, BlueprintReadOnly] Object<Actor> OtherActor, [BlueprintVisible, BlueprintReadOnly, InstancedReference] Object<PrimitiveComponent> OtherComp, [BlueprintVisible, BlueprintReadOnly] int OtherBodyIndex) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OverlappedComponent", OverlappedComponent);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OtherActor", OtherActor);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OtherComp", OtherComp);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OtherBodyIndex", OtherBodyIndex);
+        this.ExecuteUbergraph_BP_KeyDoor(ExecuteUbergraph_BP_KeyDoor_511_BndEvt__DoorCollision_K2Node_ComponentBoundEvent_1_ComponentEndOverlapSignature__DelegateSignature);
+
+    }
+
+    [HasOutParms, BlueprintEvent]
+    void BndEvt__DoorCollision_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature([BlueprintVisible, BlueprintReadOnly, InstancedReference] Object<PrimitiveComponent> OverlappedComponent, [BlueprintVisible, BlueprintReadOnly] Object<Actor> OtherActor, [BlueprintVisible, BlueprintReadOnly, InstancedReference] Object<PrimitiveComponent> OtherComp, [BlueprintVisible, BlueprintReadOnly] int OtherBodyIndex, [BlueprintVisible, BlueprintReadOnly] bool bFromSweep, [BlueprintVisible, BlueprintReadOnly, ContainsInstancedReference] const out ref Struct<HitResult> SweepResult) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OverlappedComponent_1", OverlappedComponent);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OtherActor_1", OtherActor);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OtherComp_1", OtherComp);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OtherBodyIndex_1", OtherBodyIndex);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_bFromSweep", bFromSweep);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_SweepResult", SweepResult);
+        this.ExecuteUbergraph_BP_KeyDoor(ExecuteUbergraph_BP_KeyDoor_298_BndEvt__DoorCollision_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature);
+
+    }
+
+    [BlueprintEvent]
+    void DoorOpen__UpdateFunc() {
+        // Block 1
+        this.ExecuteUbergraph_BP_KeyDoor(ExecuteUbergraph_BP_KeyDoor_505_DoorOpen__UpdateFunc);
+
+    }
+
+    [BlueprintEvent]
+    void DoorOpen__FinishedFunc() {
+        // Block 1
+        this.ExecuteUbergraph_BP_KeyDoor(ExecuteUbergraph_BP_KeyDoor_510_DoorOpen__FinishedFunc);
+
+    }
+
+}

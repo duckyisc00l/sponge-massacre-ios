@@ -1,0 +1,677 @@
+
+[Import("/Script/NavigationSystem")]
+public class NavArea_Obstacle {}
+
+
+[Import("/Script/InputCore")]
+public Enum ETouchIndex;
+
+
+[Import("/Script/HeadMountedDisplay")]
+public static class HeadMountedDisplayFunctionLibrary {
+    [UnknownSignature, MathFunction] public static sealed void IsHeadMountedDisplayEnabled();
+}
+
+[Import("/Script/HeadMountedDisplay")]
+public class MotionControllerComponent {}
+
+[Import("/Script/HeadMountedDisplay")]
+public MotionControllerComponent Default__MotionControllerComponent;
+
+
+[Import("/Script/Engine")]
+public AudioComponent Default__AudioComponent;
+
+[Import("/Script/Engine")]
+public class Default__BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public BoxComponent Default__BoxComponent;
+
+[Import("/Script/Engine")]
+public CameraComponent Default__CameraComponent;
+
+[Import("/Script/Engine")]
+public class Default__Character {
+    public CapsuleComponent CollisionCylinder;
+    public CharacterMovementComponent CharMoveComp;
+    public SkeletalMeshComponent CharacterMesh0;
+}
+
+[Import("/Script/Engine")]
+public class Actor {
+    [UnknownSignature, FinalFunction] public sealed void AddComponent();
+    [UnknownSignature, FinalFunction] public sealed void GetActorForwardVector();
+    [UnknownSignature, FinalFunction] public sealed void GetActorRightVector();
+    [UnknownSignature] public  void ReceiveBeginPlay();
+    [UnknownSignature] public  void ReceiveTick();
+}
+
+[Import("/Script/Engine")]
+public class ArrowComponent {}
+
+[Import("/Script/Engine")]
+public class AudioComponent {
+    [UnknownSignature, VirtualFunction] public virtual void FadeOut();
+    [UnknownSignature, VirtualFunction] public virtual void Play();
+    [UnknownSignature, VirtualFunction] public virtual void Stop();
+}
+
+[Import("/Script/Engine")]
+public class BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class BoxComponent {}
+
+[Import("/Script/Engine")]
+public class CameraComponent : SceneComponent {}
+
+[Import("/Script/Engine")]
+public class CapsuleComponent {}
+
+[Import("/Script/Engine")]
+public class Character : Actor {
+    public SceneComponent Mesh;
+    [UnknownSignature, VirtualFunction] public virtual void AddControllerYawInput();
+    [UnknownSignature, VirtualFunction] public virtual void AddControllerPitchInput();
+    [UnknownSignature, VirtualFunction] public virtual void AddMovementInput();
+    [UnknownSignature, VirtualFunction] public virtual void K2_DestroyActor();
+}
+
+[Import("/Script/Engine")]
+public class CharacterMovementComponent {}
+
+[Import("/Script/Engine")]
+public class ComponentDelegateBinding {}
+
+[Import("/Script/Engine")]
+public static class GameplayStatics {
+    [UnknownSignature, MathFunction] public static sealed void GetWorldDeltaSeconds();
+    [UnknownSignature, FinalFunction] public sealed void PlaySound2D();
+    [UnknownSignature, MathFunction] public static sealed void PlayWorldCameraShake();
+}
+
+[Import("/Script/Engine")]
+public class InputAxisDelegateBinding {}
+
+[Import("/Script/Engine")]
+public static class KismetMathLibrary {
+    [UnknownSignature, MathFunction] public static sealed void Multiply_FloatFloat();
+}
+
+[Import("/Script/Engine")]
+public static class KismetSystemLibrary {
+    [UnknownSignature, MathFunction] public static sealed void Delay();
+    [UnknownSignature, MathFunction] public static sealed void IsValid();
+    [UnknownSignature, MathFunction] public static sealed void RetriggerableDelay();
+}
+
+[Import("/Script/Engine")]
+public class Pawn {}
+
+[Import("/Script/Engine")]
+public class PointLightComponent : SceneComponent {}
+
+[Import("/Script/Engine")]
+public class PrimitiveComponent {}
+
+[Import("/Script/Engine")]
+public class SceneComponent {
+    [UnknownSignature, FinalFunction] public sealed void GetForwardVector();
+    [UnknownSignature, FinalFunction] public sealed void GetRightVector();
+    [UnknownSignature, FinalFunction] public sealed void SetVisibility();
+}
+
+[Import("/Script/Engine")]
+public class SCS_Node {}
+
+[Import("/Script/Engine")]
+public class SimpleConstructionScript {}
+
+[Import("/Script/Engine")]
+public class SkeletalMeshComponent {}
+
+[Import("/Script/Engine")]
+public ComponentDelegateBinding Default__ComponentDelegateBinding;
+
+[Import("/Script/Engine")]
+public GameplayStatics Default__GameplayStatics;
+
+[Import("/Script/Engine")]
+public InputAxisDelegateBinding Default__InputAxisDelegateBinding;
+
+[Import("/Script/Engine")]
+public PointLightComponent Default__PointLightComponent;
+
+[Import("/Script/Engine")]
+public SceneComponent Default__SceneComponent;
+
+[Import("/Script/Engine")]
+public ScriptStruct HitResult;
+
+[Import("/Script/Engine")]
+public ScriptStruct LatentActionInfo;
+
+[Import("/Script/Engine")]
+public ScriptStruct PointerToUberGraphFrame;
+
+[Import("/Script/Engine")]
+public SCS_Node Default__SCS_Node;
+
+[Import("/Script/Engine")]
+public SimpleConstructionScript Default__SimpleConstructionScript;
+
+[Import("/Script/Engine")]
+public class AnimSequence {}
+
+[Import("/Script/Engine")]
+public class Material {}
+
+[Import("/Script/Engine")]
+public class SkeletalMesh {}
+
+[Import("/Script/Engine")]
+public class SoundWave {}
+
+[Import("/Script/Engine")]
+public class SphereComponent {}
+
+[Import("/Script/Engine")]
+public class SpotLightComponent {}
+
+[Import("/Script/Engine")]
+public class StaticMeshComponent {}
+
+
+[Import("/Script/CoreUObject")]
+public class Function {}
+
+[Import("/Script/CoreUObject")]
+public class Object {}
+
+[Import("/Script/CoreUObject")]
+Function Default__Function;
+
+[Import("/Script/CoreUObject")]
+public ScriptStruct Transform;
+
+[Import("/Script/CoreUObject")]
+public ScriptStruct Vector;
+
+[Import("/Script/CoreUObject")]
+public class Class {}
+
+[Import("/Script/CoreUObject")]
+public class DelegateFunction {}
+
+[Import("/Script/CoreUObject")]
+public class Enum {}
+
+[Import("/Script/CoreUObject")]
+public class Package {}
+
+[Import("/Script/CoreUObject")]
+public class ScriptStruct {}
+
+[Import("/Script/CoreUObject")]
+public class IntProperty {}
+
+[Import("/Script/CoreUObject")]
+public class BoolProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ByteProperty {}
+
+[Import("/Script/CoreUObject")]
+public class DelegateProperty {}
+
+[Import("/Script/CoreUObject")]
+public class StructProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ObjectProperty {}
+
+[Import("/Script/CoreUObject")]
+public class FloatProperty {}
+
+
+[Import("/Script/ClothingSystemRuntimeNv")]
+public class ClothingSimulationFactoryNv {}
+
+
+[Import("/Script/AIModule")]
+public class AIAsyncTaskBlueprintProxy {
+    public ObjectProperty OnSuccess;
+    public ObjectProperty OnFail;
+}
+
+[Import("/Script/AIModule")]
+public static class AIBlueprintHelperLibrary {
+    [UnknownSignature, MathFunction] public static sealed void CreateMoveToProxyObject();
+}
+
+[Import("/Script/AIModule")]
+public class PawnSensingComponent {}
+
+[Import("/Script/AIModule")]
+public DelegateFunction OAISimpleDelegate__DelegateSignature;
+
+[Import("/Script/AIModule")]
+public Enum EPathFollowingResult;
+
+[Import("/Script/AIModule")]
+public PawnSensingComponent Default__PawnSensingComponent;
+
+
+[Import("/Game/Sound/Laugh/SpongeBobLaughing")]
+public SoundWave SpongeBobLaughing;
+
+
+[Import("/Game/Sound/ChaseMusic/SpongeBobChaseMusic")]
+public SoundWave SpongeBobChaseMusic;
+
+
+[Import("/Game/Models/SpongeBOB/SpongeBob_MAT")]
+public Material SpongeBob_MAT;
+
+
+[Import("/Game/Models/SpongeBOB/spongebob_drunk_bind")]
+public SkeletalMesh spongebob_drunk_bind;
+
+
+[Import("/Game/Models/SpongeBOB/Animations/Run")]
+public AnimSequence Run;
+
+
+[Import("/Game/FirstPersonBP/DealDamage/BP_HealthComp")]
+public class BP_HealthComp_C {}
+
+
+[Import("/Game/FirstPersonBP/Blueprints/FirstPersonCharacter")]
+public class FirstPersonCharacter_C {
+    public BP_HealthComp_C BP_HealthComp_GEN_VARIABLE;
+    public CameraComponent CameraComponent_0__CCE3C0B4;
+    public MotionControllerComponent L_MotionController_GEN_VARIABLE;
+    public MotionControllerComponent R_MotionController_GEN_VARIABLE;
+    public SkeletalMeshComponent FP_Gun_GEN_VARIABLE;
+    public SkeletalMeshComponent SkeletalMeshComponent_8__FC42DFE8;
+    public SkeletalMeshComponent VR_Gun_GEN_VARIABLE;
+    public SphereComponent Sphere_GEN_VARIABLE;
+    public SphereComponent VR_Marker_GEN_VARIABLE;
+    public SpotLightComponent FlashLight_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Body_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Hammer_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Magazine_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Top_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Trigger_GEN_VARIABLE;
+    public BP_HealthComp_C BP_HealthComp;
+    public MotionControllerComponent L_MotionController;
+    public MotionControllerComponent R_MotionController;
+    public SkeletalMeshComponent FP_Gun;
+    public SkeletalMeshComponent VR_Gun;
+    public SphereComponent Sphere;
+    public SphereComponent VR_Marker;
+    public SpotLightComponent FlashLight;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Body;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Hammer;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Magazine;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Top;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Trigger;
+}
+
+[Import("/Game/FirstPersonBP/Blueprints/FirstPersonCharacter")]
+public class Default__FirstPersonCharacter_C {
+    public CapsuleComponent CollisionCylinder;
+    public CharacterMovementComponent CharMoveComp;
+    public SkeletalMeshComponent CharacterMesh0;
+}
+
+
+[Import("/Game/CameraShake/SpongeBobTouchesYou/JumpScareShake1")]
+public class JumpScareShake1_C {}
+
+[Import("/Game/CameraShake/SpongeBobTouchesYou/JumpScareShake1")]
+public JumpScareShake1_C Default__JumpScareShake1_C;
+
+
+[Config, Parsed, ReplicationDataIsSetUp, CompiledFromBlueprint, HasInstancedReference]
+class SpongeBoB_AI_C : Character {
+    [Transient, DuplicateTransient] Struct<PointerToUberGraphFrame> UberGraphFrame;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<BoxComponent> Box;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<PointLightComponent> PointLight;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<PawnSensingComponent> PawnSensing;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<MotionControllerComponent> R_MotionController;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<MotionControllerComponent> L_MotionController;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<CameraComponent> FirstPersonCamera;
+    [Edit, BlueprintVisible, DisableEditOnInstance] Struct<Vector> GunOffset;
+    [Edit, BlueprintVisible, DisableEditOnInstance] float BaseTurnRate;
+    [Edit, BlueprintVisible, DisableEditOnInstance] float BaseLookUpRate;
+    [Edit, BlueprintVisible, DisableEditOnInstance] bool `UsingMotionControllers?`;
+    [Edit, BlueprintVisible, DisableEditOnInstance, UObjectWrapper] byte FingerIndex;
+    [Edit, BlueprintVisible, DisableEditOnInstance] bool `Can see enemy?`;
+    [Edit, BlueprintVisible, DisableEditOnInstance, InstancedReference] Object<AudioComponent> Audio;
+    [UbergraphFunction, HasDefaults]
+    sealed void ExecuteUbergraph_SpongeBoB_AI([BlueprintVisible, BlueprintReadOnly] int EntryPoint) {
+        // Locals
+        bool Temp_bool_Variable;
+        byte K2Node_CustomEvent_MovementResult_1;
+        Delegate K2Node_CreateDelegate_OutputDelegate;
+        byte K2Node_CustomEvent_MovementResult;
+        Delegate K2Node_CreateDelegate_OutputDelegate_1;
+        byte Temp_byte_Variable;
+        const Struct<Transform> Temp_struct_Variable;
+        [InstancedReference] Object<AudioComponent> CallFunc_AddComponent_ReturnValue;
+        bool Temp_bool_Has_Been_Initd_Variable;
+        float K2Node_InputAxisEvent_AxisValue_5;
+        float K2Node_InputAxisEvent_AxisValue_4;
+        float K2Node_InputAxisEvent_AxisValue_3;
+        float K2Node_InputAxisEvent_AxisValue_2;
+        bool Temp_bool_Variable_1;
+        float K2Node_InputAxisEvent_AxisValue_1;
+        float K2Node_InputAxisEvent_AxisValue;
+        float CallFunc_Multiply_FloatFloat_ReturnValue;
+        float CallFunc_Multiply_FloatFloat_ReturnValue_1;
+        float CallFunc_GetWorldDeltaSeconds_ReturnValue;
+        float CallFunc_GetWorldDeltaSeconds_ReturnValue_1;
+        float CallFunc_Multiply_FloatFloat_ReturnValue_2;
+        float CallFunc_Multiply_FloatFloat_ReturnValue_3;
+        Struct<Vector> CallFunc_GetActorForwardVector_ReturnValue;
+        Struct<Vector> CallFunc_GetActorRightVector_ReturnValue;
+        bool Temp_bool_IsClosed_Variable;
+        Struct<Vector> CallFunc_GetForwardVector_ReturnValue;
+        bool CallFunc_IsHeadMountedDisplayEnabled_ReturnValue;
+        Struct<Vector> CallFunc_GetRightVector_ReturnValue;
+        bool CallFunc_IsHeadMountedDisplayEnabled_ReturnValue_1;
+        Struct<Vector> K2Node_Select_Default;
+        Struct<Vector> K2Node_Select_Default_1;
+        Object<Pawn> K2Node_ComponentBoundEvent_Pawn;
+        [UObjectWrapper] Object<FirstPersonCharacter_C> K2Node_DynamicCast_AsFirst_Person_Character;
+        bool K2Node_DynamicCast_bSuccess;
+        Object<AIAsyncTaskBlueprintProxy> CallFunc_CreateMoveToProxyObject_ReturnValue;
+        bool CallFunc_IsValid_ReturnValue;
+        float K2Node_Event_DeltaSeconds;
+        [InstancedReference] Object<PrimitiveComponent> K2Node_ComponentBoundEvent_OverlappedComponent;
+        Object<Actor> K2Node_ComponentBoundEvent_OtherActor;
+        [InstancedReference] Object<PrimitiveComponent> K2Node_ComponentBoundEvent_OtherComp;
+        int K2Node_ComponentBoundEvent_OtherBodyIndex;
+        bool K2Node_ComponentBoundEvent_bFromSweep;
+        [ContainsInstancedReference] const Struct<HitResult> K2Node_ComponentBoundEvent_SweepResult;
+        [UObjectWrapper] Object<FirstPersonCharacter_C> K2Node_DynamicCast_AsFirst_Person_Character_1;
+        bool K2Node_DynamicCast_bSuccess_1;
+
+        while (true) {
+            // Block 1
+            goto EntryPoint;
+
+            // Block 2
+            this.`Can see enemy?` = (bool)(false);
+            EX_PopExecutionFlow();
+
+            // Block 3
+
+            if (this.`Can see enemy?`) {
+                // Block 4
+                break;
+
+            }
+
+
+            // Block 5
+            ExecuteUbergraph_SpongeBoB_AI_42: this.Audio.FadeOut(3f, 0f, (byte)(0));
+            Temp_bool_IsClosed_Variable = (bool)(false);
+            Temp_bool_Has_Been_Initd_Variable = (bool)(true);
+            EX_PopExecutionFlow();
+
+            // Block 6
+            ExecuteUbergraph_SpongeBoB_AI_113_OnFail_5F73F59E4214A8F2F68749A39A205C34: Temp_byte_Variable = K2Node_CustomEvent_MovementResult_1;
+            EX_PopExecutionFlow();
+
+            // Block 7
+            ExecuteUbergraph_SpongeBoB_AI_141_OnSuccess_5F73F59E4214A8F2F68749A39A205C34: Temp_byte_Variable = K2Node_CustomEvent_MovementResult;
+            EX_PopExecutionFlow();
+
+            // Block 8
+            ExecuteUbergraph_SpongeBoB_AI_169: Temp_struct_Variable = EX_TransformConst(0, -0, 0, 1, 0, 0, 0, 1, 1, 1);
+            EX_LetObj(CallFunc_AddComponent_ReturnValue,this.AddComponent(EX_NameConst("NODE_AddAudioComponent-2"), false, Temp_struct_Variable, this, false));
+            CallFunc_AddComponent_ReturnValue.Stop();
+            EX_LetObj(this.Audio,CallFunc_AddComponent_ReturnValue);
+            EX_PopExecutionFlow();
+
+            // Block 9
+            ExecuteUbergraph_SpongeBoB_AI_329: EX_PushExecutionFlow(ExecuteUbergraph_SpongeBoB_AI_349);
+
+            // Block 10
+
+            if (Temp_bool_Has_Been_Initd_Variable) {
+                // Block 11
+                break;
+
+                // Block 12
+
+                ExecuteUbergraph_SpongeBoB_AI_349:
+                if (Temp_bool_IsClosed_Variable) {
+                    // Block 13
+                    break;
+
+                }
+
+
+                // Block 14
+                ExecuteUbergraph_SpongeBoB_AI_364: Temp_bool_IsClosed_Variable = (bool)(true);
+                this.Audio.Play(0f);
+                break;
+
+            }
+
+
+            // Block 15
+            ExecuteUbergraph_SpongeBoB_AI_417: Temp_bool_Has_Been_Initd_Variable = (bool)(true);
+            EX_PopExecutionFlowIfNot(false);
+
+            // Block 16
+            Temp_bool_IsClosed_Variable = (bool)(true);
+            EX_PopExecutionFlow();
+
+            // Block 17
+            ExecuteUbergraph_SpongeBoB_AI_442_InpAxisEvt_Turn_K2Node_InputAxisEvent_157: this.AddControllerYawInput(K2Node_InputAxisEvent_AxisValue_5);
+            EX_PopExecutionFlow();
+
+            // Block 18
+            ExecuteUbergraph_SpongeBoB_AI_466_InpAxisEvt_LookUp_K2Node_InputAxisEvent_172: this.AddControllerPitchInput(K2Node_InputAxisEvent_AxisValue_4);
+            EX_PopExecutionFlow();
+
+            // Block 19
+            ExecuteUbergraph_SpongeBoB_AI_490_InpAxisEvt_MoveForward_K2Node_InputAxisEvent_181: CallFunc_GetActorForwardVector_ReturnValue = this.GetActorForwardVector();
+            CallFunc_GetForwardVector_ReturnValue = this.FirstPersonCamera.GetForwardVector();
+            CallFunc_IsHeadMountedDisplayEnabled_ReturnValue = (bool)(HeadMountedDisplayFunctionLibrary.IsHeadMountedDisplayEnabled());
+            Temp_bool_Variable_1 = (bool)(CallFunc_IsHeadMountedDisplayEnabled_ReturnValue);
+            this.AddMovementInput(EX_SwitchValue(673, Temp_bool_Variable_1, K2Node_Select_Default, false, 650, CallFunc_GetActorForwardVector_ReturnValue, true, 664, CallFunc_GetForwardVector_ReturnValue), K2Node_InputAxisEvent_AxisValue_3, false);
+            EX_PopExecutionFlow();
+
+            // Block 20
+            ExecuteUbergraph_SpongeBoB_AI_685_InpAxisEvt_MoveRight_K2Node_InputAxisEvent_192: CallFunc_GetActorRightVector_ReturnValue = this.GetActorRightVector();
+            CallFunc_GetRightVector_ReturnValue = this.FirstPersonCamera.GetRightVector();
+            CallFunc_IsHeadMountedDisplayEnabled_ReturnValue_1 = (bool)(HeadMountedDisplayFunctionLibrary.IsHeadMountedDisplayEnabled());
+            Temp_bool_Variable = (bool)(CallFunc_IsHeadMountedDisplayEnabled_ReturnValue_1);
+            this.AddMovementInput(EX_SwitchValue(868, Temp_bool_Variable, K2Node_Select_Default_1, false, 845, CallFunc_GetActorRightVector_ReturnValue, true, 859, CallFunc_GetRightVector_ReturnValue), K2Node_InputAxisEvent_AxisValue_2, false);
+            EX_PopExecutionFlow();
+
+            // Block 21
+            ExecuteUbergraph_SpongeBoB_AI_880_InpAxisEvt_TurnRate_K2Node_InputAxisEvent_34: CallFunc_Multiply_FloatFloat_ReturnValue = KismetMathLibrary.Multiply_FloatFloat(K2Node_InputAxisEvent_AxisValue_1, this.BaseTurnRate);
+            CallFunc_GetWorldDeltaSeconds_ReturnValue = GameplayStatics.GetWorldDeltaSeconds(this);
+            CallFunc_Multiply_FloatFloat_ReturnValue_2 = KismetMathLibrary.Multiply_FloatFloat(CallFunc_Multiply_FloatFloat_ReturnValue, CallFunc_GetWorldDeltaSeconds_ReturnValue);
+            this.AddControllerYawInput(CallFunc_Multiply_FloatFloat_ReturnValue_2);
+            EX_PopExecutionFlow();
+
+            // Block 22
+            ExecuteUbergraph_SpongeBoB_AI_1025_InpAxisEvt_LookUpRate_K2Node_InputAxisEvent_62: CallFunc_Multiply_FloatFloat_ReturnValue_1 = KismetMathLibrary.Multiply_FloatFloat(K2Node_InputAxisEvent_AxisValue, this.BaseLookUpRate);
+            CallFunc_GetWorldDeltaSeconds_ReturnValue_1 = GameplayStatics.GetWorldDeltaSeconds(this);
+            CallFunc_Multiply_FloatFloat_ReturnValue_3 = KismetMathLibrary.Multiply_FloatFloat(CallFunc_Multiply_FloatFloat_ReturnValue_1, CallFunc_GetWorldDeltaSeconds_ReturnValue_1);
+            this.AddControllerPitchInput(CallFunc_Multiply_FloatFloat_ReturnValue_3);
+            EX_PopExecutionFlow();
+
+            // Block 23
+            ExecuteUbergraph_SpongeBoB_AI_1170_BndEvt__PawnSensing_K2Node_ComponentBoundEvent_0_SeePawnDelegate__DelegateSignature: this.Mesh.SetVisibility(true, false);
+            this.PointLight.SetVisibility(true, false);
+            K2Node_DynamicCast_AsFirst_Person_Character = EX_DynamicCast("FirstPersonCharacter_C", K2Node_ComponentBoundEvent_Pawn);
+            K2Node_DynamicCast_bSuccess = EX_PrimitiveCast("ObjectToBool", K2Node_DynamicCast_AsFirst_Person_Character);
+            EX_PopExecutionFlowIfNot(K2Node_DynamicCast_bSuccess);
+
+            while (true) {
+                // Block 24
+                this.`Can see enemy?` = (bool)(true);
+                EX_LetObj(CallFunc_CreateMoveToProxyObject_ReturnValue,AIBlueprintHelperLibrary.CreateMoveToProxyObject(this, this, EX_VectorConst(0, 0, 0), K2Node_DynamicCast_AsFirst_Person_Character, 5f, false));
+                CallFunc_IsValid_ReturnValue = (bool)(KismetSystemLibrary.IsValid(CallFunc_CreateMoveToProxyObject_ReturnValue));
+                if (!(CallFunc_IsValid_ReturnValue)) goto ExecuteUbergraph_SpongeBoB_AI_329;
+
+                // Block 25
+                EX_BindDelegate("OnSuccess_5F73F59E4214A8F2F68749A39A205C34", K2Node_CreateDelegate_OutputDelegate_1, this);
+                EX_AddMulticastDelegate(CallFunc_CreateMoveToProxyObject_ReturnValue.OnSuccess, K2Node_CreateDelegate_OutputDelegate_1);
+                EX_BindDelegate("OnFail_5F73F59E4214A8F2F68749A39A205C34", K2Node_CreateDelegate_OutputDelegate, this);
+                EX_AddMulticastDelegate(CallFunc_CreateMoveToProxyObject_ReturnValue.OnFail, K2Node_CreateDelegate_OutputDelegate);
+                goto ExecuteUbergraph_SpongeBoB_AI_329;
+
+            }
+
+
+            // Block 26
+            ExecuteUbergraph_SpongeBoB_AI_1555: KismetSystemLibrary.RetriggerableDelay(this, 0.6f, EX_StructConst(LatentActionInfo, 32, EX_SkipOffsetConst(15), 1656048453, EX_NameConst("ExecuteUbergraph_SpongeBoB_AI"), this));
+            EX_PopExecutionFlow();
+
+            // Block 27
+            ExecuteUbergraph_SpongeBoB_AI_1610_ReceiveBeginPlay: goto ExecuteUbergraph_SpongeBoB_AI_169;
+
+            // Block 28
+
+            ExecuteUbergraph_SpongeBoB_AI_1615_ReceiveTick:
+            if (this.`Can see enemy?`) {
+                // Block 29
+                break;
+
+            }
+
+
+            // Block 30
+            ExecuteUbergraph_SpongeBoB_AI_1630: KismetSystemLibrary.Delay(this, 0.4f, EX_StructConst(LatentActionInfo, 32, EX_SkipOffsetConst(27), -1520184887, EX_NameConst("ExecuteUbergraph_SpongeBoB_AI"), this));
+            EX_PopExecutionFlow();
+
+            // Block 31
+            ExecuteUbergraph_SpongeBoB_AI_1685_BndEvt__Box_K2Node_ComponentBoundEvent_1_ComponentBeginOverlapSignature__DelegateSignature: K2Node_DynamicCast_AsFirst_Person_Character_1 = EX_DynamicCast("FirstPersonCharacter_C", K2Node_ComponentBoundEvent_OtherActor);
+            K2Node_DynamicCast_bSuccess_1 = EX_PrimitiveCast("ObjectToBool", K2Node_DynamicCast_AsFirst_Person_Character_1);
+            EX_PopExecutionFlowIfNot(K2Node_DynamicCast_bSuccess_1);
+
+            // Block 32
+            this.K2_DestroyActor();
+            Default__GameplayStatics.PlaySound2D(this, SpongeBobLaughing, 1f, 1f, 0f, EX_NoObject(), EX_NoObject(), true);
+            GameplayStatics.PlayWorldCameraShake(this, JumpScareShake1_C, EX_VectorConst(0, 0, 0), 1E+09f, 1E+09f, 1f, false);
+            EX_PopExecutionFlow();
+
+        }
+
+
+        // Block 33
+        ExecuteUbergraph_SpongeBoB_AI_1884:
+
+    }
+
+    [HasOutParms, BlueprintEvent]
+    void BndEvt__Box_K2Node_ComponentBoundEvent_1_ComponentBeginOverlapSignature__DelegateSignature([BlueprintVisible, BlueprintReadOnly, InstancedReference] Object<PrimitiveComponent> OverlappedComponent, [BlueprintVisible, BlueprintReadOnly] Object<Actor> OtherActor, [BlueprintVisible, BlueprintReadOnly, InstancedReference] Object<PrimitiveComponent> OtherComp, [BlueprintVisible, BlueprintReadOnly] int OtherBodyIndex, [BlueprintVisible, BlueprintReadOnly] bool bFromSweep, [BlueprintVisible, BlueprintReadOnly, ContainsInstancedReference] const out ref Struct<HitResult> SweepResult) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OverlappedComponent", OverlappedComponent);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OtherActor", OtherActor);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OtherComp", OtherComp);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OtherBodyIndex", OtherBodyIndex);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_bFromSweep", bFromSweep);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_SweepResult", SweepResult);
+        this.ExecuteUbergraph_SpongeBoB_AI(ExecuteUbergraph_SpongeBoB_AI_1685_BndEvt__Box_K2Node_ComponentBoundEvent_1_ComponentBeginOverlapSignature__DelegateSignature);
+
+    }
+
+    [Event, BlueprintEvent]
+    public override void ReceiveTick([BlueprintVisible, BlueprintReadOnly] float DeltaSeconds) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_Event_DeltaSeconds", DeltaSeconds);
+        this.ExecuteUbergraph_SpongeBoB_AI(ExecuteUbergraph_SpongeBoB_AI_1615_ReceiveTick);
+
+    }
+
+    [Event, BlueprintEvent]
+    protected override void ReceiveBeginPlay() {
+        // Block 1
+        this.ExecuteUbergraph_SpongeBoB_AI(ExecuteUbergraph_SpongeBoB_AI_1610_ReceiveBeginPlay);
+
+    }
+
+    [BlueprintEvent]
+    void BndEvt__PawnSensing_K2Node_ComponentBoundEvent_0_SeePawnDelegate__DelegateSignature([BlueprintVisible, BlueprintReadOnly] Object<Pawn> Pawn) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_Pawn", Pawn);
+        this.ExecuteUbergraph_SpongeBoB_AI(ExecuteUbergraph_SpongeBoB_AI_1170_BndEvt__PawnSensing_K2Node_ComponentBoundEvent_0_SeePawnDelegate__DelegateSignature);
+
+    }
+
+    [BlueprintEvent]
+    void InpAxisEvt_LookUpRate_K2Node_InputAxisEvent_62([BlueprintVisible, BlueprintReadOnly] float AxisValue) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputAxisEvent_AxisValue", AxisValue);
+        this.ExecuteUbergraph_SpongeBoB_AI(ExecuteUbergraph_SpongeBoB_AI_1025_InpAxisEvt_LookUpRate_K2Node_InputAxisEvent_62);
+
+    }
+
+    [BlueprintEvent]
+    void InpAxisEvt_TurnRate_K2Node_InputAxisEvent_34([BlueprintVisible, BlueprintReadOnly] float AxisValue) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputAxisEvent_AxisValue_1", AxisValue);
+        this.ExecuteUbergraph_SpongeBoB_AI(ExecuteUbergraph_SpongeBoB_AI_880_InpAxisEvt_TurnRate_K2Node_InputAxisEvent_34);
+
+    }
+
+    [BlueprintEvent]
+    void InpAxisEvt_MoveRight_K2Node_InputAxisEvent_192([BlueprintVisible, BlueprintReadOnly] float AxisValue) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputAxisEvent_AxisValue_2", AxisValue);
+        this.ExecuteUbergraph_SpongeBoB_AI(ExecuteUbergraph_SpongeBoB_AI_685_InpAxisEvt_MoveRight_K2Node_InputAxisEvent_192);
+
+    }
+
+    [BlueprintEvent]
+    void InpAxisEvt_MoveForward_K2Node_InputAxisEvent_181([BlueprintVisible, BlueprintReadOnly] float AxisValue) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputAxisEvent_AxisValue_3", AxisValue);
+        this.ExecuteUbergraph_SpongeBoB_AI(ExecuteUbergraph_SpongeBoB_AI_490_InpAxisEvt_MoveForward_K2Node_InputAxisEvent_181);
+
+    }
+
+    [BlueprintEvent]
+    void InpAxisEvt_LookUp_K2Node_InputAxisEvent_172([BlueprintVisible, BlueprintReadOnly] float AxisValue) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputAxisEvent_AxisValue_4", AxisValue);
+        this.ExecuteUbergraph_SpongeBoB_AI(ExecuteUbergraph_SpongeBoB_AI_466_InpAxisEvt_LookUp_K2Node_InputAxisEvent_172);
+
+    }
+
+    [BlueprintEvent]
+    void InpAxisEvt_Turn_K2Node_InputAxisEvent_157([BlueprintVisible, BlueprintReadOnly] float AxisValue) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputAxisEvent_AxisValue_5", AxisValue);
+        this.ExecuteUbergraph_SpongeBoB_AI(ExecuteUbergraph_SpongeBoB_AI_442_InpAxisEvt_Turn_K2Node_InputAxisEvent_157);
+
+    }
+
+    [BlueprintCallable, BlueprintEvent]
+    void OnSuccess_5F73F59E4214A8F2F68749A39A205C34([BlueprintVisible, BlueprintReadOnly] byte MovementResult) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_CustomEvent_MovementResult", MovementResult);
+        this.ExecuteUbergraph_SpongeBoB_AI(ExecuteUbergraph_SpongeBoB_AI_141_OnSuccess_5F73F59E4214A8F2F68749A39A205C34);
+
+    }
+
+    [BlueprintCallable, BlueprintEvent]
+    void OnFail_5F73F59E4214A8F2F68749A39A205C34([BlueprintVisible, BlueprintReadOnly] byte MovementResult) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_CustomEvent_MovementResult_1", MovementResult);
+        this.ExecuteUbergraph_SpongeBoB_AI(ExecuteUbergraph_SpongeBoB_AI_113_OnFail_5F73F59E4214A8F2F68749A39A205C34);
+
+    }
+
+}

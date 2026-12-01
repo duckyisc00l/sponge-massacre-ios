@@ -1,0 +1,61 @@
+{
+  "map": "SpongeMassacre/Content/FirstPersonBP/Maps/EndingDead.umap",
+  "actors": 2,
+  "cells": 0,
+  "meshes": [],
+  "lights": [],
+  "objects": [
+    {
+      "name": "WorldSettings",
+      "label": null,
+      "cls": "WorldSettings",
+      "clsPath": "/Script/Engine.WorldSettings",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "NavigationSystemConfig": "NavigationSystemModuleConfig\u0027SpongeMassacre/Content/FirstPersonBP/Maps/EndingDead.EndingDead:PersistentLevel.WorldSettings.NavigationSystemModuleConfig_0\u0027",
+        "DefaultGameMode": "BlueprintGeneratedClass\u0027SpongeMassacre/Content/ManeMenu/GameMode/ManeMenuGameMode.ManeMenuGameMode_C\u0027",
+        "BookmarkArray": "ObjectProperty[10]"
+      }
+    },
+    {
+      "name": "EndingDead_C_0",
+      "label": null,
+      "cls": "EndingDead_C",
+      "clsPath": "SpongeMassacre/Content/FirstPersonBP/Maps/EndingDead.EndingDead_C",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {}
+    }
+  ],
+  "boxes": [],
+  "landscapes": []
+}

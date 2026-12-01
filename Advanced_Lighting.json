@@ -1,0 +1,311 @@
+{
+  "map": "SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.umap",
+  "actors": 8,
+  "cells": 0,
+  "meshes": [
+    {
+      "name": "StaticMeshComponent0",
+      "actor": "SM_AssetPlatform_7",
+      "visible": true,
+      "mesh": "/SpongeMassacre/Content/StarterContent/Architecture/SM_AssetPlatform.glb",
+      "xf": {
+        "pos": [
+          0,
+          -1,
+          0
+        ],
+        "rot": [
+          0,
+          0,
+          0,
+          -1
+        ],
+        "scale": [
+          10,
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "name": "StaticMeshComponent0",
+      "actor": "PLACEHOLDERMESH",
+      "visible": true,
+      "mesh": "/Engine/Content/EditorMeshes/ColorCalibrator/SM_ColorCalibrator.glb",
+      "xf": {
+        "pos": [
+          0,
+          2,
+          0
+        ],
+        "rot": [
+          0,
+          0,
+          0,
+          -1
+        ],
+        "scale": [
+          5,
+          5,
+          5
+        ]
+      }
+    }
+  ],
+  "lights": [
+    {
+      "name": "NODE_AddDirectionalLightComponent-1",
+      "actor": "BP_LightStudio_C_0",
+      "kind": "DirectionalLight",
+      "xf": {
+        "pos": [
+          0,
+          15,
+          0
+        ],
+        "rot": [
+          0.32003084,
+          -0.674942,
+          0.22287583,
+          -0.62638634
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "name": "WorldSettings_1",
+      "label": null,
+      "cls": "WorldSettings",
+      "clsPath": "/Script/Engine.WorldSettings",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "bEnableNavigationSystem": "False",
+        "NavigationSystemConfig": "NavigationSystemConfig\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.WorldSettings_1.NavigationSystemConfig_0\u0027",
+        "BookmarkArray": "ObjectProperty[10]"
+      }
+    },
+    {
+      "name": "PlayerStart",
+      "label": null,
+      "cls": "PlayerStart",
+      "clsPath": "/Script/Engine.PlayerStart",
+      "pos": [
+        6.3999996,
+        1.1200068,
+        0
+      ],
+      "rot": [
+        0,
+        1,
+        0,
+        -2.1020558E-06
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "CapsuleComponent": "CapsuleComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.PlayerStart.CollisionCapsule\u0027",
+        "GoodSprite": "0",
+        "BadSprite": "0"
+      }
+    },
+    {
+      "name": "InstancedFoliageActor_0",
+      "label": null,
+      "cls": "InstancedFoliageActor",
+      "clsPath": "/Script/Foliage.InstancedFoliageActor",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {}
+    },
+    {
+      "name": "SM_AssetPlatform_7",
+      "label": null,
+      "cls": "StaticMeshActor",
+      "clsPath": "/Script/Engine.StaticMeshActor",
+      "pos": [
+        0,
+        -1,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        10,
+        10,
+        10
+      ],
+      "props": {
+        "StaticMeshComponent": "StaticMeshComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.SM_AssetPlatform_7.StaticMeshComponent0\u0027"
+      }
+    },
+    {
+      "name": "PLACEHOLDERMESH",
+      "label": null,
+      "cls": "StaticMeshActor",
+      "clsPath": "/Script/Engine.StaticMeshActor",
+      "pos": [
+        0,
+        2,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        5,
+        5,
+        5
+      ],
+      "props": {
+        "StaticMeshComponent": "StaticMeshComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.PLACEHOLDERMESH.StaticMeshComponent0\u0027"
+      }
+    },
+    {
+      "name": "SphereReflectionCapture_1",
+      "label": null,
+      "cls": "SphereReflectionCapture",
+      "clsPath": "/Script/Engine.SphereReflectionCapture",
+      "pos": [
+        1.1,
+        14.4,
+        3.3999994
+      ],
+      "rot": [
+        0,
+        -0.7071066,
+        0,
+        -0.70710695
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "DrawCaptureRadius": "DrawSphereComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.SphereReflectionCapture_1.DrawRadius1\u0027",
+        "CaptureComponent": "SphereReflectionCaptureComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.SphereReflectionCapture_1.NewReflectionComponent\u0027"
+      }
+    },
+    {
+      "name": "PostProcessVolume_1",
+      "label": null,
+      "cls": "PostProcessVolume",
+      "clsPath": "/Script/Engine.PostProcessVolume",
+      "pos": [
+        -0.099999994,
+        1,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "Settings": "CUE4Parse.UE4.Assets.Objects.FStructFallback (FStructFallback)",
+        "Priority": "50000000",
+        "bUnbound": "True",
+        "BrushType": "Brush_Add",
+        "Brush": "Model\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.PostProcessVolume_1.Model_7\u0027",
+        "BrushComponent": "BrushComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.PostProcessVolume_1.BrushComponent0\u0027",
+        "bHidden": "False",
+        "Layers": "NameProperty[1]"
+      }
+    },
+    {
+      "name": "BP_LightStudio_C_0",
+      "label": null,
+      "cls": "BP_LightStudio_C",
+      "clsPath": "SpongeMassacre/Content/StarterContent/Blueprints/BP_LightStudio.BP_LightStudio_C",
+      "pos": [
+        0,
+        15,
+        0
+      ],
+      "rot": [
+        0.32003084,
+        -0.674942,
+        0.22287583,
+        -0.62638634
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "SkyLight1": "SkyLightComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.BP_LightStudio_C_0.SkyLight1\u0027",
+        "ExponentialHeightFog1": "ExponentialHeightFogComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.BP_LightStudio_C_0.ExponentialHeightFog1\u0027",
+        "PrevisArrow": "StaticMeshComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.BP_LightStudio_C_0.PrevisArrow\u0027",
+        "Skybox": "StaticMeshComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.BP_LightStudio_C_0.Skybox\u0027",
+        "Scene1": "SceneComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.BP_LightStudio_C_0.Scene1\u0027",
+        "GlobalBrightness": "1.314",
+        "Use_HDRI": "True",
+        "SunBrightness": "2.75",
+        "SunTint": "FFF8F0 (FLinearColor)",
+        "StationaryLightForSun": "True",
+        "SunDirectionalLight": "DirectionalLightComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.BP_LightStudio_C_0.NODE_AddDirectionalLightComponent-1\u0027",
+        "UseAtmosphere": "False",
+        "PrevisArrowMaterial": "MaterialInstanceDynamic\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.BP_LightStudio_C_0.MaterialInstanceDynamic_1\u0027",
+        "LightColor": "FFF8F0 (FLinearColor)",
+        "OverrideSunColor": "True",
+        "SkyboxMaterial": "MaterialInstanceDynamic\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.BP_LightStudio_C_0.MaterialInstanceDynamic_0\u0027",
+        "HDRI_Rotation": "0.5752212",
+        "AtmosphericFog": "AtmosphericFogComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Advanced_Lighting.Advanced_Lighting:PersistentLevel.BP_LightStudio_C_0.NODE_AddAtmosphericFogComponent-0\u0027"
+      }
+    }
+  ],
+  "boxes": [],
+  "landscapes": []
+}

@@ -1,0 +1,665 @@
+
+[Import("/Script/NavigationSystem")]
+public class NavArea_Obstacle {}
+
+
+[Import("/Script/Foliage")]
+public class InstancedFoliageActor {}
+
+[Import("/Script/Foliage")]
+public class Default__InstancedFoliageActor {
+    public SceneComponent RootComponent0;
+}
+
+
+[Import("/Script/Engine")]
+public class Default__AmbientSound {
+    public AudioComponent AudioComponent0;
+}
+
+[Import("/Script/Engine")]
+public class Default__AtmosphericFog {
+    public AtmosphericFogComponent AtmosphericFogComponent0;
+}
+
+[Import("/Script/Engine")]
+public class Default__BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public BodySetup Default__BodySetup;
+
+[Import("/Script/Engine")]
+public BookMark Default__BookMark;
+
+[Import("/Script/Engine")]
+public class Actor {
+    [UnknownSignature] public  void ReceiveBeginPlay();
+}
+
+[Import("/Script/Engine")]
+public class AmbientSound {
+    public AnonymousClass_f2dd99f16df3434aa371f8a27c46d9ac AudioComponent;
+}
+
+[Import("/Script/Engine")]
+public class AtmosphericFog {}
+
+[Import("/Script/Engine")]
+public class AtmosphericFogComponent {}
+
+[Import("/Script/Engine")]
+public class AudioComponent {}
+
+[Import("/Script/Engine")]
+public class BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class BodySetup {}
+
+[Import("/Script/Engine")]
+public class BookMark {}
+
+[Import("/Script/Engine")]
+public class BrushComponent {}
+
+[Import("/Script/Engine")]
+public class CapsuleComponent {}
+
+[Import("/Script/Engine")]
+public class DirectionalLight {}
+
+[Import("/Script/Engine")]
+public class DirectionalLightComponent {}
+
+[Import("/Script/Engine")]
+public class DrawSphereComponent {}
+
+[Import("/Script/Engine")]
+public class Emitter {}
+
+[Import("/Script/Engine")]
+public static class KismetSystemLibrary {
+    [UnknownSignature, MathFunction] public static sealed void Delay();
+}
+
+[Import("/Script/Engine")]
+public class Level {}
+
+[Import("/Script/Engine")]
+public class LevelScriptActor {}
+
+[Import("/Script/Engine")]
+public class LightComponentBase {}
+
+[Import("/Script/Engine")]
+public class LightmassImportanceVolume {}
+
+[Import("/Script/Engine")]
+public class MaterialInstanceDynamic {}
+
+[Import("/Script/Engine")]
+public class MeshComponent {}
+
+[Import("/Script/Engine")]
+public class Model {}
+
+[Import("/Script/Engine")]
+public class NavigationSystemConfig {}
+
+[Import("/Script/Engine")]
+public class ParticleSystemComponent {}
+
+[Import("/Script/Engine")]
+public class PlayerStart {}
+
+[Import("/Script/Engine")]
+public class PointLightComponent {}
+
+[Import("/Script/Engine")]
+public class PostProcessVolume {}
+
+[Import("/Script/Engine")]
+public class SceneComponent {}
+
+[Import("/Script/Engine")]
+public class SkyLight {}
+
+[Import("/Script/Engine")]
+public class SkyLightComponent {}
+
+[Import("/Script/Engine")]
+public class SphereReflectionCapture {}
+
+[Import("/Script/Engine")]
+public class SphereReflectionCaptureComponent {}
+
+[Import("/Script/Engine")]
+public class SpotLightComponent {}
+
+[Import("/Script/Engine")]
+public class StaticMeshActor {}
+
+[Import("/Script/Engine")]
+public class StaticMeshComponent {}
+
+[Import("/Script/Engine")]
+public class TextRenderActor {}
+
+[Import("/Script/Engine")]
+public class TextRenderComponent {}
+
+[Import("/Script/Engine")]
+public class World {}
+
+[Import("/Script/Engine")]
+public class WorldSettings {}
+
+[Import("/Script/Engine")]
+public class Default__DirectionalLight {
+    public DirectionalLightComponent LightComponent0;
+}
+
+[Import("/Script/Engine")]
+public class Default__Emitter {
+    public ParticleSystemComponent ParticleSystemComponent0;
+}
+
+[Import("/Script/Engine")]
+public Level Default__Level;
+
+[Import("/Script/Engine")]
+public LevelScriptActor Default__LevelScriptActor;
+
+[Import("/Script/Engine")]
+public class Default__LightmassImportanceVolume {
+    public BrushComponent BrushComponent0;
+}
+
+[Import("/Script/Engine")]
+public MaterialInstanceDynamic Default__MaterialInstanceDynamic;
+
+[Import("/Script/Engine")]
+public Model Default__Model;
+
+[Import("/Script/Engine")]
+public NavigationSystemConfig Default__NavigationSystemConfig;
+
+[Import("/Script/Engine")]
+public class Default__PlayerStart {
+    public CapsuleComponent CollisionCapsule;
+}
+
+[Import("/Script/Engine")]
+public class Default__PostProcessVolume {
+    public BrushComponent BrushComponent0;
+}
+
+[Import("/Script/Engine")]
+public ScriptStruct LatentActionInfo;
+
+[Import("/Script/Engine")]
+public ScriptStruct PointerToUberGraphFrame;
+
+[Import("/Script/Engine")]
+public class Default__SkyLight {
+    public SkyLightComponent SkyLightComponent0;
+}
+
+[Import("/Script/Engine")]
+public class Default__SphereReflectionCapture {
+    public DrawSphereComponent DrawRadius0;
+    public DrawSphereComponent DrawRadius1;
+    public SphereReflectionCaptureComponent NewReflectionComponent;
+}
+
+[Import("/Script/Engine")]
+public class Default__StaticMeshActor {
+    public StaticMeshComponent StaticMeshComponent0;
+}
+
+[Import("/Script/Engine")]
+public class Default__TextRenderActor {
+    public TextRenderComponent NewTextRenderComponent;
+}
+
+[Import("/Script/Engine")]
+public World Default__World;
+
+[Import("/Script/Engine")]
+public WorldSettings Default__WorldSettings;
+
+[Import("/Script/Engine")]
+public class MapBuildDataRegistry {}
+
+[Import("/Script/Engine")]
+public class Material {}
+
+[Import("/Script/Engine")]
+public class ParticleSystem {}
+
+[Import("/Script/Engine")]
+public class SoundCue {}
+
+[Import("/Script/Engine")]
+public class StaticMesh {}
+
+[Import("/Script/Engine")]
+public class Texture2D {}
+
+[Import("/Script/Engine")]
+public class AnonymousClass_f2dd99f16df3434aa371f8a27c46d9ac {
+    [UnknownSignature, VirtualFunction] public virtual void Play();
+}
+
+
+[Import("/Script/CoreUObject")]
+public class Function {}
+
+[Import("/Script/CoreUObject")]
+public class Object {}
+
+[Import("/Script/CoreUObject")]
+Function Default__Function;
+
+[Import("/Script/CoreUObject")]
+public class Class {}
+
+[Import("/Script/CoreUObject")]
+public class Package {}
+
+[Import("/Script/CoreUObject")]
+public class ScriptStruct {}
+
+[Import("/Script/CoreUObject")]
+public class IntProperty {}
+
+[Import("/Script/CoreUObject")]
+public class StructProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ObjectProperty {}
+
+
+[Import("/Game/StarterContent/Shapes/Shape_Sphere")]
+public StaticMesh Shape_Sphere;
+
+
+[Import("/Game/StarterContent/Shapes/Shape_QuadPyramid")]
+public StaticMesh Shape_QuadPyramid;
+
+
+[Import("/Game/StarterContent/Shapes/Shape_Cube")]
+public StaticMesh Shape_Cube;
+
+
+[Import("/Game/StarterContent/Props/SM_WindowFrame")]
+public StaticMesh SM_WindowFrame;
+
+
+[Import("/Game/StarterContent/Props/SM_TableRound")]
+public StaticMesh SM_TableRound;
+
+
+[Import("/Game/StarterContent/Props/SM_Statue")]
+public StaticMesh SM_Statue;
+
+
+[Import("/Game/StarterContent/Props/SM_PillarFrame300")]
+public StaticMesh SM_PillarFrame300;
+
+
+[Import("/Game/StarterContent/Props/SM_PillarFrame")]
+public StaticMesh SM_PillarFrame;
+
+
+[Import("/Game/StarterContent/Props/SM_GlassWindow")]
+public StaticMesh SM_GlassWindow;
+
+
+[Import("/Game/StarterContent/Props/SM_DoorFrame")]
+public StaticMesh SM_DoorFrame;
+
+
+[Import("/Game/StarterContent/Props/SM_CornerFrame")]
+public StaticMesh SM_CornerFrame;
+
+
+[Import("/Game/StarterContent/Props/SM_Chair")]
+public StaticMesh SM_Chair;
+
+
+[Import("/Game/StarterContent/Props/MaterialSphere")]
+public StaticMesh MaterialSphere;
+
+
+[Import("/Game/StarterContent/Props/Materials/M_Chair")]
+public Material M_Chair;
+
+
+[Import("/Game/StarterContent/Particles/P_Ambient_Dust")]
+public ParticleSystem P_Ambient_Dust;
+
+
+[Import("/Game/StarterContent/Materials/M_Wood_Walnut")]
+public Material M_Wood_Walnut;
+
+
+[Import("/Game/StarterContent/Materials/M_Wood_Pine")]
+public Material M_Wood_Pine;
+
+
+[Import("/Game/StarterContent/Materials/M_Wood_Oak")]
+public Material M_Wood_Oak;
+
+
+[Import("/Game/StarterContent/Materials/M_Wood_Floor_Walnut_Worn")]
+public Material M_Wood_Floor_Walnut_Worn;
+
+
+[Import("/Game/StarterContent/Materials/M_Wood_Floor_Walnut_Polished")]
+public Material M_Wood_Floor_Walnut_Polished;
+
+
+[Import("/Game/StarterContent/Materials/M_Water_Ocean")]
+public Material M_Water_Ocean;
+
+
+[Import("/Game/StarterContent/Materials/M_Water_Lake")]
+public Material M_Water_Lake;
+
+
+[Import("/Game/StarterContent/Materials/M_Tech_Panel")]
+public Material M_Tech_Panel;
+
+
+[Import("/Game/StarterContent/Materials/M_Tech_Hex_Tile_Pulse")]
+public Material M_Tech_Hex_Tile_Pulse;
+
+
+[Import("/Game/StarterContent/Materials/M_Tech_Hex_Tile")]
+public Material M_Tech_Hex_Tile;
+
+
+[Import("/Game/StarterContent/Materials/M_Tech_Checker_Dot")]
+public Material M_Tech_Checker_Dot;
+
+
+[Import("/Game/StarterContent/Materials/M_Rock_Slate")]
+public Material M_Rock_Slate;
+
+
+[Import("/Game/StarterContent/Materials/M_Rock_Sandstone")]
+public Material M_Rock_Sandstone;
+
+
+[Import("/Game/StarterContent/Materials/M_Rock_Marble_Polished")]
+public Material M_Rock_Marble_Polished;
+
+
+[Import("/Game/StarterContent/Materials/M_Rock_Basalt")]
+public Material M_Rock_Basalt;
+
+
+[Import("/Game/StarterContent/Materials/M_Metal_Steel")]
+public Material M_Metal_Steel;
+
+
+[Import("/Game/StarterContent/Materials/M_Metal_Rust")]
+public Material M_Metal_Rust;
+
+
+[Import("/Game/StarterContent/Materials/M_Metal_Gold")]
+public Material M_Metal_Gold;
+
+
+[Import("/Game/StarterContent/Materials/M_Metal_Copper")]
+public Material M_Metal_Copper;
+
+
+[Import("/Game/StarterContent/Materials/M_Metal_Chrome")]
+public Material M_Metal_Chrome;
+
+
+[Import("/Game/StarterContent/Materials/M_Metal_Burnished_Steel")]
+public Material M_Metal_Burnished_Steel;
+
+
+[Import("/Game/StarterContent/Materials/M_Metal_Brushed_Nickel")]
+public Material M_Metal_Brushed_Nickel;
+
+
+[Import("/Game/StarterContent/Materials/M_Ground_Moss")]
+public Material M_Ground_Moss;
+
+
+[Import("/Game/StarterContent/Materials/M_Ground_Gravel")]
+public Material M_Ground_Gravel;
+
+
+[Import("/Game/StarterContent/Materials/M_Ground_Grass")]
+public Material M_Ground_Grass;
+
+
+[Import("/Game/StarterContent/Materials/M_Concrete_Tiles")]
+public Material M_Concrete_Tiles;
+
+
+[Import("/Game/StarterContent/Materials/M_Concrete_Poured")]
+public Material M_Concrete_Poured;
+
+
+[Import("/Game/StarterContent/Materials/M_Concrete_Panels")]
+public Material M_Concrete_Panels;
+
+
+[Import("/Game/StarterContent/Materials/M_Concrete_Grime")]
+public Material M_Concrete_Grime;
+
+
+[Import("/Game/StarterContent/Materials/M_CobbleStone_Smooth")]
+public Material M_CobbleStone_Smooth;
+
+
+[Import("/Game/StarterContent/Materials/M_CobbleStone_Rough")]
+public Material M_CobbleStone_Rough;
+
+
+[Import("/Game/StarterContent/Materials/M_CobbleStone_Pebble")]
+public Material M_CobbleStone_Pebble;
+
+
+[Import("/Game/StarterContent/Materials/M_Ceramic_Tile_Checker")]
+public Material M_Ceramic_Tile_Checker;
+
+
+[Import("/Game/StarterContent/Materials/M_Brick_Hewn_Stone")]
+public Material M_Brick_Hewn_Stone;
+
+
+[Import("/Game/StarterContent/Materials/M_Brick_Cut_Stone")]
+public Material M_Brick_Cut_Stone;
+
+
+[Import("/Game/StarterContent/Materials/M_Brick_Clay_Old")]
+public Material M_Brick_Clay_Old;
+
+
+[Import("/Game/StarterContent/Materials/M_Brick_Clay_New")]
+public Material M_Brick_Clay_New;
+
+
+[Import("/Game/StarterContent/Materials/M_Brick_Clay_Beveled")]
+public Material M_Brick_Clay_Beveled;
+
+
+[Import("/Game/StarterContent/Maps/StarterMap_BuiltData")]
+public MapBuildDataRegistry StarterMap_BuiltData;
+
+
+[Import("/Game/StarterContent/Blueprints/Blueprint_WallSconce")]
+public Blueprint_WallSconce_C Default__Blueprint_WallSconce_C;
+
+[Import("/Game/StarterContent/Blueprints/Blueprint_WallSconce")]
+public class Blueprint_WallSconce_C {
+    public SceneComponent SceneComponent_0;
+    public SceneComponent SceneComponent_1;
+    public SpotLightComponent SpotLightComponent_0;
+    public StaticMeshComponent StaticMeshComponent_5;
+}
+
+
+[Import("/Game/StarterContent/Blueprints/Blueprint_Effect_Steam")]
+public Blueprint_Effect_Steam_C Default__Blueprint_Effect_Steam_C;
+
+[Import("/Game/StarterContent/Blueprints/Blueprint_Effect_Steam")]
+public class Blueprint_Effect_Steam_C {
+    public AudioComponent AudioComponent_1;
+    public ParticleSystemComponent ParticleSystemComponent_1;
+    public SceneComponent SceneComponent_11;
+}
+
+
+[Import("/Game/StarterContent/Blueprints/Blueprint_Effect_Sparks")]
+public Blueprint_Effect_Sparks_C Default__Blueprint_Effect_Sparks_C;
+
+[Import("/Game/StarterContent/Blueprints/Blueprint_Effect_Sparks")]
+public class Blueprint_Effect_Sparks_C {
+    public AudioComponent AudioComponent_3;
+    public ParticleSystemComponent ParticleSystemComponent_0;
+    public SceneComponent SceneComponent_13;
+}
+
+
+[Import("/Game/StarterContent/Blueprints/Blueprint_Effect_Smoke")]
+public Blueprint_Effect_Smoke_C Default__Blueprint_Effect_Smoke_C;
+
+[Import("/Game/StarterContent/Blueprints/Blueprint_Effect_Smoke")]
+public class Blueprint_Effect_Smoke_C {
+    public AudioComponent AudioComponent_0;
+    public ParticleSystemComponent ParticleSystemComponent_0;
+    public SceneComponent SceneComponent_8;
+}
+
+
+[Import("/Game/StarterContent/Blueprints/Blueprint_Effect_Fire")]
+public Blueprint_Effect_Fire_C Default__Blueprint_Effect_Fire_C;
+
+[Import("/Game/StarterContent/Blueprints/Blueprint_Effect_Fire")]
+public class Blueprint_Effect_Fire_C {
+    public AudioComponent AudioComponent_2;
+    public ParticleSystemComponent ParticleSystemComponent_2;
+    public SceneComponent SceneComponent_12;
+}
+
+
+[Import("/Game/StarterContent/Blueprints/Blueprint_CeilingLight")]
+public Blueprint_CeilingLight_C Default__Blueprint_CeilingLight_C;
+
+[Import("/Game/StarterContent/Blueprints/Blueprint_CeilingLight")]
+public class Blueprint_CeilingLight_C {
+    public PointLightComponent PointLightComponent_0;
+    public SceneComponent SceneComponent_15;
+    public SceneComponent SceneComponent_16;
+    public StaticMeshComponent StaticMeshComponent_25;
+}
+
+
+[Import("/Game/StarterContent/Audio/Starter_Music_Cue")]
+public SoundCue Starter_Music_Cue;
+
+
+[Import("/Game/StarterContent/Audio/Starter_Background_Cue")]
+public SoundCue Starter_Background_Cue;
+
+
+[Import("/Game/StarterContent/Audio/Collapse_Cue")]
+public SoundCue Collapse_Cue;
+
+
+[Import("/Game/StarterContent/Architecture/Wall_Window_400x300")]
+public StaticMesh Wall_Window_400x300;
+
+
+[Import("/Game/StarterContent/Architecture/Wall_Door_400x300")]
+public StaticMesh Wall_Door_400x300;
+
+
+[Import("/Game/StarterContent/Architecture/Wall_400x200")]
+public StaticMesh Wall_400x200;
+
+
+[Import("/Game/StarterContent/Architecture/Floor_400x400")]
+public StaticMesh Floor_400x400;
+
+
+[Import("/Engine/EngineSky/T_Sky_Stars")]
+public Texture2D T_Sky_Stars;
+
+
+[Import("/Engine/EngineSky/T_Sky_Clouds_M")]
+public Texture2D T_Sky_Clouds_M;
+
+
+[Import("/Engine/EngineSky/T_Sky_Blue")]
+public Texture2D T_Sky_Blue;
+
+
+[Import("/Engine/EngineSky/M_Sky_Panning_Clouds2")]
+public Material M_Sky_Panning_Clouds2;
+
+
+[Import("/Engine/EngineSky/BP_Sky_Sphere")]
+public class BP_Sky_Sphere_C {
+    public SceneComponent SceneComponent_0;
+    public SceneComponent SceneComponent_1;
+    public StaticMeshComponent SkySphereMesh_GEN_VARIABLE;
+    public StaticMeshComponent SkySphereMesh;
+}
+
+[Import("/Engine/EngineSky/BP_Sky_Sphere")]
+public BP_Sky_Sphere_C Default__BP_Sky_Sphere_C;
+
+
+[Import("/Engine/EngineMaterials/AntiAliasedTextMaterialTranslucent")]
+public Material AntiAliasedTextMaterialTranslucent;
+
+
+[Config, Parsed, NotPlaceable, ReplicationDataIsSetUp, CompiledFromBlueprint, HasInstancedReference]
+class StarterMap_C : LevelScriptActor {
+    [Transient, DuplicateTransient] Struct<PointerToUberGraphFrame> UberGraphFrame;
+    [UObjectWrapper] Object<AmbientSound> Starter_Music_Cue_5_ExecuteUbergraph_StarterMap_RefProperty;
+    [UObjectWrapper] Object<AmbientSound> Collapse_Cue_2_ExecuteUbergraph_StarterMap_RefProperty;
+    [UbergraphFunction]
+    sealed void ExecuteUbergraph_StarterMap([BlueprintVisible, BlueprintReadOnly] int EntryPoint) {
+        while (true) {
+            // Block 1
+            goto EntryPoint;
+
+            // Block 2
+            ExecuteUbergraph_StarterMap_15: KismetSystemLibrary.Delay(this, 0.25f, EX_StructConst(LatentActionInfo, 32, EX_SkipOffsetConst(70), 377173142, EX_NameConst("ExecuteUbergraph_StarterMap"), this));
+            break;
+
+            // Block 3
+            this.Collapse_Cue_2_ExecuteUbergraph_StarterMap_RefProperty.AudioComponent.Play(0f);
+            break;
+
+            // Block 4
+            ExecuteUbergraph_StarterMap_134_ReceiveBeginPlay: this.Starter_Music_Cue_5_ExecuteUbergraph_StarterMap_RefProperty.AudioComponent.Play(0f);
+            goto ExecuteUbergraph_StarterMap_15;
+
+        }
+
+
+        // Block 5
+        ExecuteUbergraph_StarterMap_202:
+
+    }
+
+    [Event, BlueprintEvent]
+    protected override void ReceiveBeginPlay() {
+        // Block 1
+        this.ExecuteUbergraph_StarterMap(ExecuteUbergraph_StarterMap_134_ReceiveBeginPlay);
+
+    }
+
+}

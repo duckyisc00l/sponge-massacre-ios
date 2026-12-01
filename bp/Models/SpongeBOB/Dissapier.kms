@@ -1,0 +1,319 @@
+
+[Import("/Script/NavigationSystem")]
+public class NavArea_Obstacle {}
+
+
+[Import("/Script/FacialAnimation")]
+public AudioCurveSourceComponent Default__AudioCurveSourceComponent;
+
+[Import("/Script/FacialAnimation")]
+public class AudioCurveSourceComponent {}
+
+
+[Import("/Script/Engine")]
+public Actor Default__Actor;
+
+[Import("/Script/Engine")]
+public class Default__BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public BoxComponent Default__BoxComponent;
+
+[Import("/Script/Engine")]
+public class Actor {
+    [UnknownSignature, VirtualFunction] public virtual void K2_DestroyActor();
+}
+
+[Import("/Script/Engine")]
+public class BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class BoxComponent {}
+
+[Import("/Script/Engine")]
+public class ComponentDelegateBinding {}
+
+[Import("/Script/Engine")]
+public class GameplayStatics {
+    [UnknownSignature, FinalFunction] public sealed void PlaySound2D();
+}
+
+[Import("/Script/Engine")]
+public static class KismetSystemLibrary {
+    [UnknownSignature, MathFunction] public static sealed void Delay();
+}
+
+[Import("/Script/Engine")]
+public class PrimitiveComponent {}
+
+[Import("/Script/Engine")]
+public class SceneComponent {
+    [UnknownSignature, FinalFunction] public sealed void K2_SetWorldRotation();
+}
+
+[Import("/Script/Engine")]
+public class SCS_Node {}
+
+[Import("/Script/Engine")]
+public class SimpleConstructionScript {}
+
+[Import("/Script/Engine")]
+public class SkeletalMeshComponent : SceneComponent {}
+
+[Import("/Script/Engine")]
+public ComponentDelegateBinding Default__ComponentDelegateBinding;
+
+[Import("/Script/Engine")]
+public GameplayStatics Default__GameplayStatics;
+
+[Import("/Script/Engine")]
+public SceneComponent Default__SceneComponent;
+
+[Import("/Script/Engine")]
+public ScriptStruct HitResult;
+
+[Import("/Script/Engine")]
+public ScriptStruct LatentActionInfo;
+
+[Import("/Script/Engine")]
+public ScriptStruct PointerToUberGraphFrame;
+
+[Import("/Script/Engine")]
+public SCS_Node Default__SCS_Node;
+
+[Import("/Script/Engine")]
+public SimpleConstructionScript Default__SimpleConstructionScript;
+
+[Import("/Script/Engine")]
+public SkeletalMeshComponent Default__SkeletalMeshComponent;
+
+[Import("/Script/Engine")]
+public class AnimSequence {}
+
+[Import("/Script/Engine")]
+public class CameraComponent {}
+
+[Import("/Script/Engine")]
+public class CapsuleComponent {}
+
+[Import("/Script/Engine")]
+public class CharacterMovementComponent {}
+
+[Import("/Script/Engine")]
+public class Material {}
+
+[Import("/Script/Engine")]
+public class SkeletalMesh {}
+
+[Import("/Script/Engine")]
+public class SoundWave {}
+
+[Import("/Script/Engine")]
+public class SphereComponent {}
+
+[Import("/Script/Engine")]
+public class SpotLightComponent {}
+
+[Import("/Script/Engine")]
+public class StaticMeshComponent {}
+
+
+[Import("/Script/CoreUObject")]
+public class Function {}
+
+[Import("/Script/CoreUObject")]
+public class Object {}
+
+[Import("/Script/CoreUObject")]
+Function Default__Function;
+
+[Import("/Script/CoreUObject")]
+public class Class {}
+
+[Import("/Script/CoreUObject")]
+public class Package {}
+
+[Import("/Script/CoreUObject")]
+public class ScriptStruct {}
+
+[Import("/Script/CoreUObject")]
+public class IntProperty {}
+
+[Import("/Script/CoreUObject")]
+public class BoolProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ObjectProperty {}
+
+[Import("/Script/CoreUObject")]
+public class StructProperty {}
+
+
+[Import("/Script/ClothingSystemRuntimeNv")]
+public class ClothingSimulationFactoryNv {}
+
+
+[Import("/Game/Sound/PianoScare/Piano_jumpscare")]
+public SoundWave Piano_jumpscare;
+
+
+[Import("/Game/Sound/Laugh/SpongeBobLaughing_LOOP")]
+public SoundWave SpongeBobLaughing_LOOP;
+
+
+[Import("/Game/Models/SpongeBOB/SpongeBob_MAT")]
+public Material SpongeBob_MAT;
+
+
+[Import("/Game/Models/SpongeBOB/spongebob_drunk_bind")]
+public SkeletalMesh spongebob_drunk_bind;
+
+
+[Import("/Game/Models/SpongeBOB/Animations/Idle_")]
+public AnimSequence Idle_;
+
+
+[Import("/Game/FirstPersonBP/DealDamage/BP_HealthComp")]
+public class BP_HealthComp_C {}
+
+
+[Import("/Game/FirstPersonBP/Blueprints/FirstPersonCharacter")]
+public class FirstPersonCharacter_C {
+    public BP_HealthComp_C BP_HealthComp_GEN_VARIABLE;
+    public CameraComponent CameraComponent_0__CCE3C0B4;
+    public MotionControllerComponent L_MotionController_GEN_VARIABLE;
+    public MotionControllerComponent R_MotionController_GEN_VARIABLE;
+    public SkeletalMeshComponent FP_Gun_GEN_VARIABLE;
+    public SkeletalMeshComponent SkeletalMeshComponent_8__FC42DFE8;
+    public SkeletalMeshComponent VR_Gun_GEN_VARIABLE;
+    public SphereComponent Sphere_GEN_VARIABLE;
+    public SphereComponent VR_Marker_GEN_VARIABLE;
+    public SpotLightComponent FlashLight_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Body_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Hammer_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Magazine_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Top_GEN_VARIABLE;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Trigger_GEN_VARIABLE;
+    public BP_HealthComp_C BP_HealthComp;
+    public MotionControllerComponent L_MotionController;
+    public MotionControllerComponent R_MotionController;
+    public SkeletalMeshComponent FP_Gun;
+    public SkeletalMeshComponent VR_Gun;
+    public SphereComponent Sphere;
+    public SphereComponent VR_Marker;
+    public SpotLightComponent FlashLight;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Body;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Hammer;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Magazine;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Top;
+    public StaticMeshComponent Beretta_Pistol_Pistol_Trigger;
+}
+
+[Import("/Game/FirstPersonBP/Blueprints/FirstPersonCharacter")]
+public class Default__FirstPersonCharacter_C {
+    public CapsuleComponent CollisionCylinder;
+    public CharacterMovementComponent CharMoveComp;
+    public SkeletalMeshComponent CharacterMesh0;
+}
+
+
+[Config, Parsed, ReplicationDataIsSetUp, CompiledFromBlueprint, HasInstancedReference]
+class Dissapier_C : Actor {
+    [Transient, DuplicateTransient] Struct<PointerToUberGraphFrame> UberGraphFrame;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<AudioCurveSourceComponent> AudioCurveSource;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<BoxComponent> Box;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<SkeletalMeshComponent> SpongeBob;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<SceneComponent> DefaultSceneRoot;
+    [UbergraphFunction, HasDefaults]
+    sealed void ExecuteUbergraph_Dissapier([BlueprintVisible, BlueprintReadOnly] int EntryPoint) {
+        // Locals
+        bool Temp_bool_Has_Been_Initd_Variable;
+        bool Temp_bool_IsClosed_Variable;
+        [InstancedReference] Object<PrimitiveComponent> K2Node_ComponentBoundEvent_OverlappedComponent;
+        Object<Actor> K2Node_ComponentBoundEvent_OtherActor;
+        [InstancedReference] Object<PrimitiveComponent> K2Node_ComponentBoundEvent_OtherComp;
+        int K2Node_ComponentBoundEvent_OtherBodyIndex;
+        bool K2Node_ComponentBoundEvent_bFromSweep;
+        [ContainsInstancedReference] const Struct<HitResult> K2Node_ComponentBoundEvent_SweepResult;
+        [UObjectWrapper] Object<FirstPersonCharacter_C> K2Node_DynamicCast_AsFirst_Person_Character;
+        bool K2Node_DynamicCast_bSuccess;
+        [ContainsInstancedReference] Struct<HitResult> CallFunc_K2_SetWorldRotation_SweepHitResult;
+
+        while (true) {
+            // Block 1
+            goto EntryPoint;
+
+            // Block 2
+            ExecuteUbergraph_Dissapier_15: KismetSystemLibrary.Delay(this, 0.2f, EX_StructConst(LatentActionInfo, 32, EX_SkipOffsetConst(70), -155227230, EX_NameConst("ExecuteUbergraph_Dissapier"), this));
+            EX_PopExecutionFlow();
+
+            // Block 3
+            this.K2_DestroyActor();
+            EX_PopExecutionFlow();
+
+            // Block 4
+            ExecuteUbergraph_Dissapier_85: EX_PushExecutionFlow(ExecuteUbergraph_Dissapier_105);
+
+            // Block 5
+
+            if (Temp_bool_Has_Been_Initd_Variable) {
+                // Block 6
+                break;
+
+                // Block 7
+
+                ExecuteUbergraph_Dissapier_105:
+                if (Temp_bool_IsClosed_Variable) {
+                    // Block 8
+                    break;
+
+                }
+
+
+                // Block 9
+                ExecuteUbergraph_Dissapier_120: Temp_bool_IsClosed_Variable = (bool)(true);
+                K2Node_DynamicCast_AsFirst_Person_Character = EX_DynamicCast("FirstPersonCharacter_C", K2Node_ComponentBoundEvent_OtherActor);
+                K2Node_DynamicCast_bSuccess = EX_PrimitiveCast("ObjectToBool", K2Node_DynamicCast_AsFirst_Person_Character);
+                if (!K2Node_DynamicCast_bSuccess) break;
+
+                // Block 10
+                Default__GameplayStatics.PlaySound2D(this, Piano_jumpscare, 1f, 1f, 0f, EX_NoObject(), EX_NoObject(), true);
+                this.SpongeBob.K2_SetWorldRotation(EX_RotationConst(39, 0, 0), false, CallFunc_K2_SetWorldRotation_SweepHitResult, false);
+                goto ExecuteUbergraph_Dissapier_15;
+
+            }
+
+
+            // Block 11
+            ExecuteUbergraph_Dissapier_327: Temp_bool_Has_Been_Initd_Variable = (bool)(true);
+            EX_PopExecutionFlowIfNot(false);
+
+            // Block 12
+            Temp_bool_IsClosed_Variable = (bool)(true);
+            EX_PopExecutionFlow();
+
+            // Block 13
+            ExecuteUbergraph_Dissapier_352_BndEvt__Box_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature: goto ExecuteUbergraph_Dissapier_85;
+
+        }
+
+
+        // Block 14
+        ExecuteUbergraph_Dissapier_357:
+
+    }
+
+    [HasOutParms, BlueprintEvent]
+    void BndEvt__Box_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature([BlueprintVisible, BlueprintReadOnly, InstancedReference] Object<PrimitiveComponent> OverlappedComponent, [BlueprintVisible, BlueprintReadOnly] Object<Actor> OtherActor, [BlueprintVisible, BlueprintReadOnly, InstancedReference] Object<PrimitiveComponent> OtherComp, [BlueprintVisible, BlueprintReadOnly] int OtherBodyIndex, [BlueprintVisible, BlueprintReadOnly] bool bFromSweep, [BlueprintVisible, BlueprintReadOnly, ContainsInstancedReference] const out ref Struct<HitResult> SweepResult) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OverlappedComponent", OverlappedComponent);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OtherActor", OtherActor);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OtherComp", OtherComp);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_OtherBodyIndex", OtherBodyIndex);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_bFromSweep", bFromSweep);
+        EX_LetValueOnPersistentFrame("K2Node_ComponentBoundEvent_SweepResult", SweepResult);
+        this.ExecuteUbergraph_Dissapier(ExecuteUbergraph_Dissapier_352_BndEvt__Box_K2Node_ComponentBoundEvent_0_ComponentBeginOverlapSignature__DelegateSignature);
+
+    }
+
+}

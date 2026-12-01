@@ -1,0 +1,236 @@
+
+[Import("/Script/UMG")]
+public Button Default__Button;
+
+[Import("/Script/UMG")]
+public ButtonSlot Default__ButtonSlot;
+
+[Import("/Script/UMG")]
+public CanvasPanel Default__CanvasPanel;
+
+[Import("/Script/UMG")]
+public CanvasPanelSlot Default__CanvasPanelSlot;
+
+[Import("/Script/UMG")]
+public class Button {}
+
+[Import("/Script/UMG")]
+public class ButtonSlot {}
+
+[Import("/Script/UMG")]
+public class CanvasPanel {}
+
+[Import("/Script/UMG")]
+public class CanvasPanelSlot {}
+
+[Import("/Script/UMG")]
+public class Image {}
+
+[Import("/Script/UMG")]
+public class MovieScene2DTransformSection {}
+
+[Import("/Script/UMG")]
+public class MovieScene2DTransformTrack {}
+
+[Import("/Script/UMG")]
+public class TextBlock {}
+
+[Import("/Script/UMG")]
+public class UMGSequencePlayer {}
+
+[Import("/Script/UMG")]
+public class UserWidget {
+    [UnknownSignature] public  void Construct();
+    [UnknownSignature, FinalFunction] public sealed void PlayAnimation();
+}
+
+[Import("/Script/UMG")]
+public class WidgetAnimation {}
+
+[Import("/Script/UMG")]
+public class WidgetBlueprintGeneratedClass {}
+
+[Import("/Script/UMG")]
+public class WidgetTree {}
+
+[Import("/Script/UMG")]
+public Image Default__Image;
+
+[Import("/Script/UMG")]
+public class Default__MovieScene2DTransformSection {
+    public MovieSceneBuiltInEasingFunction EaseInFunction;
+    public MovieSceneBuiltInEasingFunction EaseOutFunction;
+}
+
+[Import("/Script/UMG")]
+public MovieScene2DTransformTrack Default__MovieScene2DTransformTrack;
+
+[Import("/Script/UMG")]
+public TextBlock Default__TextBlock;
+
+[Import("/Script/UMG")]
+public UserWidget Default__UserWidget;
+
+[Import("/Script/UMG")]
+public WidgetAnimation Default__WidgetAnimation;
+
+[Import("/Script/UMG")]
+public WidgetBlueprintGeneratedClass Default__WidgetBlueprintGeneratedClass;
+
+[Import("/Script/UMG")]
+public WidgetTree Default__WidgetTree;
+
+
+[Import("/Script/MovieScene")]
+public class MovieScene {}
+
+[Import("/Script/MovieScene")]
+public class MovieSceneBuiltInEasingFunction {}
+
+[Import("/Script/MovieScene")]
+public class MovieSceneCompiledData {}
+
+[Import("/Script/MovieScene")]
+public MovieScene Default__MovieScene;
+
+[Import("/Script/MovieScene")]
+public MovieSceneCompiledData Default__MovieSceneCompiledData;
+
+
+[Import("/Script/Engine")]
+public class ComponentDelegateBinding {}
+
+[Import("/Script/Engine")]
+public class GameplayStatics {
+    [UnknownSignature, FinalFunction] public sealed void PlaySound2D();
+}
+
+[Import("/Script/Engine")]
+public static class KismetSystemLibrary {
+    [UnknownSignature, MathFunction] public static sealed void QuitGame();
+}
+
+[Import("/Script/Engine")]
+public ComponentDelegateBinding Default__ComponentDelegateBinding;
+
+[Import("/Script/Engine")]
+public GameplayStatics Default__GameplayStatics;
+
+[Import("/Script/Engine")]
+public ScriptStruct PointerToUberGraphFrame;
+
+[Import("/Script/Engine")]
+public class Font {}
+
+[Import("/Script/Engine")]
+public class SoundWave {}
+
+
+[Import("/Script/CoreUObject")]
+public class Function {}
+
+[Import("/Script/CoreUObject")]
+public class Object {}
+
+[Import("/Script/CoreUObject")]
+Function Default__Function;
+
+[Import("/Script/CoreUObject")]
+public class Class {}
+
+[Import("/Script/CoreUObject")]
+public class Package {}
+
+[Import("/Script/CoreUObject")]
+public class ScriptStruct {}
+
+[Import("/Script/CoreUObject")]
+public class IntProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ObjectProperty {}
+
+[Import("/Script/CoreUObject")]
+public class StructProperty {}
+
+
+[Import("/Game/Sound/CreepyMusic/SpongeBob_Production_Music_Shock")]
+public SoundWave SpongeBob_Production_Music_Shock;
+
+
+[Import("/Game/Fonts/KrabbyPatty/Krabby_Patty_Font")]
+public Font Krabby_Patty_Font;
+
+
+[Import("/Game/Fonts/BlackNote/Blackdeath-Personal_Font")]
+public Font `Blackdeath-Personal_Font`;
+
+
+[Parsed, ReplicationDataIsSetUp, EditInlineNew, CompiledFromBlueprint, DefaultToInstanced, HasInstancedReference]
+class EndingDead_C : UserWidget {
+    [Transient, DuplicateTransient] Struct<PointerToUberGraphFrame> UberGraphFrame;
+    [BlueprintVisible, BlueprintReadOnly, Transient, RepSkip] Object<WidgetAnimation> FadeIn;
+    [BlueprintVisible, ExportObject, InstancedReference, RepSkip, PersistentInstance] Object<Image> Image_0;
+    [BlueprintVisible, ExportObject, InstancedReference, RepSkip, PersistentInstance] Object<Button> QuitButton;
+    [UbergraphFunction]
+    sealed void ExecuteUbergraph_EndingDead([BlueprintVisible, BlueprintReadOnly] int EntryPoint) {
+        // Locals
+        Object<UMGSequencePlayer> CallFunc_PlayAnimation_ReturnValue;
+        Object<UMGSequencePlayer> CallFunc_PlayAnimation_ReturnValue_1;
+
+        // Block 1
+        goto EntryPoint;
+
+        // Block 2
+        ExecuteUbergraph_EndingDead_10: Default__GameplayStatics.PlaySound2D(this, SpongeBob_Production_Music_Shock, 1f, 1f, 0f, EX_NoObject(), EX_NoObject(), true);
+        return;
+
+        // Block 3
+        ExecuteUbergraph_EndingDead_75_BndEvt__QuitButton_K2Node_ComponentBoundEvent_1_OnButtonHoverEvent__DelegateSignature: EX_LetObj(CallFunc_PlayAnimation_ReturnValue,this.PlayAnimation(this.FadeIn, 0f, 1, (byte)(0), 1f, false));
+        return;
+
+        // Block 4
+        ExecuteUbergraph_EndingDead_127_BndEvt__QuitButton_K2Node_ComponentBoundEvent_2_OnButtonHoverEvent__DelegateSignature: EX_LetObj(CallFunc_PlayAnimation_ReturnValue_1,this.PlayAnimation(this.FadeIn, 0f, 1, (byte)(1), 1f, false));
+        return;
+
+        // Block 5
+        ExecuteUbergraph_EndingDead_179_BndEvt__QuitButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature: KismetSystemLibrary.QuitGame(this, EX_NoObject(), (byte)(0), false);
+        return;
+
+        // Block 6
+        ExecuteUbergraph_EndingDead_199_Construct: goto ExecuteUbergraph_EndingDead_10;
+
+        // Block 7
+        ExecuteUbergraph_EndingDead_204:
+
+    }
+
+    [BlueprintCosmetic, Event, BlueprintEvent]
+    public override void Construct() {
+        // Block 1
+        this.ExecuteUbergraph_EndingDead(ExecuteUbergraph_EndingDead_199_Construct);
+
+    }
+
+    [BlueprintEvent]
+    void BndEvt__QuitButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature() {
+        // Block 1
+        this.ExecuteUbergraph_EndingDead(ExecuteUbergraph_EndingDead_179_BndEvt__QuitButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature);
+
+    }
+
+    [BlueprintEvent]
+    void BndEvt__QuitButton_K2Node_ComponentBoundEvent_2_OnButtonHoverEvent__DelegateSignature() {
+        // Block 1
+        this.ExecuteUbergraph_EndingDead(ExecuteUbergraph_EndingDead_127_BndEvt__QuitButton_K2Node_ComponentBoundEvent_2_OnButtonHoverEvent__DelegateSignature);
+
+    }
+
+    [BlueprintEvent]
+    void BndEvt__QuitButton_K2Node_ComponentBoundEvent_1_OnButtonHoverEvent__DelegateSignature() {
+        // Block 1
+        this.ExecuteUbergraph_EndingDead(ExecuteUbergraph_EndingDead_75_BndEvt__QuitButton_K2Node_ComponentBoundEvent_1_OnButtonHoverEvent__DelegateSignature);
+
+    }
+
+}

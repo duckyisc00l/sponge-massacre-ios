@@ -1,0 +1,207 @@
+
+[Import("/Script/NavigationSystem")]
+public class NavArea_Obstacle {}
+
+
+[Import("/Script/Engine")]
+public Actor Default__Actor;
+
+[Import("/Script/Engine")]
+public class Default__BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class Actor {
+    [UnknownSignature, FinalFunction] public sealed void K2_GetActorLocation();
+    [UnknownSignature] public  void ReceiveHit();
+    [UnknownSignature, VirtualFunction] public virtual void GetVelocity();
+    [UnknownSignature, VirtualFunction] public virtual void K2_DestroyActor();
+}
+
+[Import("/Script/Engine")]
+public class BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class GameplayStatics {
+    [UnknownSignature, FinalFunction] public sealed void ApplyDamage();
+}
+
+[Import("/Script/Engine")]
+public static class KismetMathLibrary {
+    [UnknownSignature, MathFunction] public static sealed void Multiply_VectorFloat();
+}
+
+[Import("/Script/Engine")]
+public class PrimitiveComponent {
+    [UnknownSignature, VirtualFunction] public virtual void IsSimulatingPhysics();
+    [UnknownSignature, VirtualFunction] public virtual void AddImpulseAtLocation();
+}
+
+[Import("/Script/Engine")]
+public class ProjectileMovementComponent {}
+
+[Import("/Script/Engine")]
+public class SceneComponent {}
+
+[Import("/Script/Engine")]
+public class SCS_Node {}
+
+[Import("/Script/Engine")]
+public class SimpleConstructionScript {}
+
+[Import("/Script/Engine")]
+public class SphereComponent {}
+
+[Import("/Script/Engine")]
+public class StaticMeshComponent {}
+
+[Import("/Script/Engine")]
+public GameplayStatics Default__GameplayStatics;
+
+[Import("/Script/Engine")]
+public ProjectileMovementComponent Default__ProjectileMovementComponent;
+
+[Import("/Script/Engine")]
+public ScriptStruct HitResult;
+
+[Import("/Script/Engine")]
+public ScriptStruct PointerToUberGraphFrame;
+
+[Import("/Script/Engine")]
+public SCS_Node Default__SCS_Node;
+
+[Import("/Script/Engine")]
+public SimpleConstructionScript Default__SimpleConstructionScript;
+
+[Import("/Script/Engine")]
+public SphereComponent Default__SphereComponent;
+
+[Import("/Script/Engine")]
+public StaticMeshComponent Default__StaticMeshComponent;
+
+[Import("/Script/Engine")]
+public class StaticMesh {}
+
+
+[Import("/Script/CoreUObject")]
+public class Function {}
+
+[Import("/Script/CoreUObject")]
+public class Object {}
+
+[Import("/Script/CoreUObject")]
+Function Default__Function;
+
+[Import("/Script/CoreUObject")]
+public ScriptStruct Vector;
+
+[Import("/Script/CoreUObject")]
+public class Class {}
+
+[Import("/Script/CoreUObject")]
+public class Package {}
+
+[Import("/Script/CoreUObject")]
+public class ScriptStruct {}
+
+[Import("/Script/CoreUObject")]
+public class IntProperty {}
+
+[Import("/Script/CoreUObject")]
+public class StructProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ObjectProperty {}
+
+[Import("/Script/CoreUObject")]
+public class BoolProperty {}
+
+[Import("/Script/CoreUObject")]
+public class FloatProperty {}
+
+
+[Import("/Game/FirstPerson/Meshes/FirstPersonProjectileMesh")]
+public StaticMesh FirstPersonProjectileMesh;
+
+
+[Config, Parsed, ReplicationDataIsSetUp, CompiledFromBlueprint, HasInstancedReference]
+class FirstPersonProjectile_C : Actor {
+    [Transient, DuplicateTransient] Struct<PointerToUberGraphFrame> UberGraphFrame;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<ProjectileMovementComponent> Projectile;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<StaticMeshComponent> Sphere;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<SphereComponent> CollisionComponent;
+    [UbergraphFunction, HasDefaults]
+    sealed void ExecuteUbergraph_FirstPersonProjectile([BlueprintVisible, BlueprintReadOnly] int EntryPoint) {
+        // Locals
+        Struct<Vector> CallFunc_K2_GetActorLocation_ReturnValue;
+        Struct<Vector> CallFunc_GetVelocity_ReturnValue;
+        Struct<Vector> CallFunc_Multiply_VectorFloat_ReturnValue;
+        [InstancedReference] Object<PrimitiveComponent> K2Node_Event_MyComp;
+        Object<Actor> K2Node_Event_Other;
+        [InstancedReference] Object<PrimitiveComponent> K2Node_Event_OtherComp;
+        bool K2Node_Event_bSelfMoved;
+        Struct<Vector> K2Node_Event_HitLocation;
+        Struct<Vector> K2Node_Event_HitNormal;
+        Struct<Vector> K2Node_Event_NormalImpulse;
+        [ContainsInstancedReference] const Struct<HitResult> K2Node_Event_Hit;
+        float CallFunc_ApplyDamage_ReturnValue;
+        bool CallFunc_IsSimulatingPhysics_ReturnValue;
+
+        while (true) {
+            // Block 1
+            goto EntryPoint;
+
+            ExecuteUbergraph_FirstPersonProjectile_15:
+            while (true) {
+                while (true) {
+                    // Block 2
+                    CallFunc_IsSimulatingPhysics_ReturnValue = (bool)(K2Node_Event_OtherComp.IsSimulatingPhysics(EX_NameConst("None")));
+                    if (!CallFunc_IsSimulatingPhysics_ReturnValue) break;
+
+                    // Block 3
+                    CallFunc_K2_GetActorLocation_ReturnValue = this.K2_GetActorLocation();
+                    CallFunc_GetVelocity_ReturnValue = this.GetVelocity();
+                    CallFunc_Multiply_VectorFloat_ReturnValue = KismetMathLibrary.Multiply_VectorFloat(CallFunc_GetVelocity_ReturnValue, 100f);
+                    K2Node_Event_OtherComp.AddImpulseAtLocation(CallFunc_Multiply_VectorFloat_ReturnValue, CallFunc_K2_GetActorLocation_ReturnValue, EX_NameConst("None"));
+                    break;
+
+                }
+
+
+                // Block 4
+                ExecuteUbergraph_FirstPersonProjectile_264: CallFunc_ApplyDamage_ReturnValue = Default__GameplayStatics.ApplyDamage(K2Node_Event_Other, 20f, EX_NoObject(), EX_NoObject(), EX_NoObject());
+                break;
+
+            }
+
+
+            // Block 5
+            ExecuteUbergraph_FirstPersonProjectile_332: this.K2_DestroyActor();
+            break;
+
+            // Block 6
+            ExecuteUbergraph_FirstPersonProjectile_347_ReceiveHit: goto ExecuteUbergraph_FirstPersonProjectile_15;
+
+        }
+
+
+        // Block 7
+        ExecuteUbergraph_FirstPersonProjectile_352:
+
+    }
+
+    [Event, HasOutParms, BlueprintEvent]
+    public override void ReceiveHit([BlueprintVisible, BlueprintReadOnly, InstancedReference] Object<PrimitiveComponent> MyComp, [BlueprintVisible, BlueprintReadOnly] Object<Actor> Other, [BlueprintVisible, BlueprintReadOnly, InstancedReference] Object<PrimitiveComponent> OtherComp, [BlueprintVisible, BlueprintReadOnly] bool bSelfMoved, [BlueprintVisible, BlueprintReadOnly] Struct<Vector> HitLocation, [BlueprintVisible, BlueprintReadOnly] Struct<Vector> HitNormal, [BlueprintVisible, BlueprintReadOnly] Struct<Vector> NormalImpulse, [BlueprintVisible, BlueprintReadOnly, ContainsInstancedReference] const out ref Struct<HitResult> Hit) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_Event_MyComp", MyComp);
+        EX_LetValueOnPersistentFrame("K2Node_Event_Other", Other);
+        EX_LetValueOnPersistentFrame("K2Node_Event_OtherComp", OtherComp);
+        EX_LetValueOnPersistentFrame("K2Node_Event_bSelfMoved", bSelfMoved);
+        EX_LetValueOnPersistentFrame("K2Node_Event_HitLocation", HitLocation);
+        EX_LetValueOnPersistentFrame("K2Node_Event_HitNormal", HitNormal);
+        EX_LetValueOnPersistentFrame("K2Node_Event_NormalImpulse", NormalImpulse);
+        EX_LetValueOnPersistentFrame("K2Node_Event_Hit", Hit);
+        this.ExecuteUbergraph_FirstPersonProjectile(ExecuteUbergraph_FirstPersonProjectile_347_ReceiveHit);
+
+    }
+
+}

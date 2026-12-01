@@ -1,0 +1,198 @@
+
+[Import("/Script/Engine")]
+public ActorComponent Default__ActorComponent;
+
+[Import("/Script/Engine")]
+public class Default__BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class Actor {
+    public ObjectProperty OnTakeAnyDamage;
+}
+
+[Import("/Script/Engine")]
+public class ActorComponent {
+    [UnknownSignature, FinalFunction] public sealed void GetOwner();
+    [UnknownSignature] public  void ReceiveBeginPlay();
+}
+
+[Import("/Script/Engine")]
+public class BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class Controller {}
+
+[Import("/Script/Engine")]
+public class DamageType {}
+
+[Import("/Script/Engine")]
+public class GameplayStatics {
+    [UnknownSignature, FinalFunction] public sealed void PlaySound2D();
+}
+
+[Import("/Script/Engine")]
+public static class KismetMathLibrary {
+    [UnknownSignature, MathFunction] public static sealed void BooleanAND();
+    [UnknownSignature, MathFunction] public static sealed void FClamp();
+    [UnknownSignature, MathFunction] public static sealed void Greater_FloatFloat();
+    [UnknownSignature, MathFunction] public static sealed void LessEqual_FloatFloat();
+    [UnknownSignature, MathFunction] public static sealed void NotEqual_BoolBool();
+    [UnknownSignature, MathFunction] public static sealed void Subtract_FloatFloat();
+}
+
+[Import("/Script/Engine")]
+public GameplayStatics Default__GameplayStatics;
+
+[Import("/Script/Engine")]
+public ScriptStruct PointerToUberGraphFrame;
+
+[Import("/Script/Engine")]
+public SparseDelegateFunction TakeAnyDamageSignature__DelegateSignature;
+
+[Import("/Script/Engine")]
+public class SoundWave {}
+
+
+[Import("/Script/CoreUObject")]
+public class Function {}
+
+[Import("/Script/CoreUObject")]
+public class Object {}
+
+[Import("/Script/CoreUObject")]
+Function Default__Function;
+
+[Import("/Script/CoreUObject")]
+public class Class {}
+
+[Import("/Script/CoreUObject")]
+public class Package {}
+
+[Import("/Script/CoreUObject")]
+public class ScriptStruct {}
+
+[Import("/Script/CoreUObject")]
+public class SparseDelegateFunction {}
+
+[Import("/Script/CoreUObject")]
+public class IntProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ObjectProperty {}
+
+[Import("/Script/CoreUObject")]
+public class DelegateProperty {}
+
+[Import("/Script/CoreUObject")]
+public class FloatProperty {}
+
+[Import("/Script/CoreUObject")]
+public class BoolProperty {}
+
+[Import("/Script/CoreUObject")]
+public class StructProperty {}
+
+[Import("/Script/CoreUObject")]
+public class MulticastInlineDelegateProperty {}
+
+
+[Import("/Game/Sound/Hitmarker/Hit_Marker_sound_effect")]
+public SoundWave Hit_Marker_sound_effect;
+
+
+[Config, Parsed, ReplicationDataIsSetUp, CompiledFromBlueprint, DefaultToInstanced, HasInstancedReference]
+class BP_HealthComp_C : ActorComponent {
+    [Transient, DuplicateTransient] Struct<PointerToUberGraphFrame> UberGraphFrame;
+    [Edit, BlueprintVisible, DisableEditOnInstance] float Health;
+    [Edit, BlueprintVisible, DisableEditOnInstance] float MaxHealth;
+    [Edit, BlueprintVisible, DisableEditOnInstance] bool IsDead;
+    [Edit, BlueprintVisible, DisableEditOnInstance, BlueprintAssignable, BlueprintCallable] MulticastInlineDelegate OnDeath;
+    [Delegate, BlueprintCallable, BlueprintEvent]
+    public void OnDeath__DelegateSignature() {
+        // Block 1
+
+    }
+
+    [UbergraphFunction]
+    sealed void ExecuteUbergraph_BP_HealthComp([BlueprintVisible, BlueprintReadOnly] int EntryPoint) {
+        // Locals
+        Object<Actor> CallFunc_GetOwner_ReturnValue;
+        Delegate K2Node_CreateDelegate_OutputDelegate;
+
+        // Block 1
+        goto EntryPoint;
+
+        // Block 2
+        ExecuteUbergraph_BP_HealthComp_10: this.MaxHealth = this.Health;
+        return;
+
+        // Block 3
+        ExecuteUbergraph_BP_HealthComp_42_ReceiveBeginPlay: EX_LetObj(CallFunc_GetOwner_ReturnValue,this.GetOwner());
+        EX_BindDelegate("On take any damage", K2Node_CreateDelegate_OutputDelegate, this);
+        EX_AddMulticastDelegate(CallFunc_GetOwner_ReturnValue.OnTakeAnyDamage, K2Node_CreateDelegate_OutputDelegate);
+        goto ExecuteUbergraph_BP_HealthComp_10;
+
+        // Block 4
+        ExecuteUbergraph_BP_HealthComp_131:
+
+    }
+
+    [Event, BlueprintEvent]
+    public override void ReceiveBeginPlay() {
+        // Block 1
+        this.ExecuteUbergraph_BP_HealthComp(ExecuteUbergraph_BP_HealthComp_42_ReceiveBeginPlay);
+
+    }
+
+    [BlueprintCallable, BlueprintEvent]
+    public void `On take any damage`([BlueprintVisible, BlueprintReadOnly] Object<Actor> DamagedActor, [BlueprintVisible, BlueprintReadOnly] float Damage, [BlueprintVisible, BlueprintReadOnly] const Object<DamageType> DamageType, [BlueprintVisible, BlueprintReadOnly] Object<Controller> InstigatedBy, [BlueprintVisible, BlueprintReadOnly] Object<Actor> DamageCauser) {
+        // Locals
+        bool CallFunc_LessEqual_FloatFloat_ReturnValue;
+        float CallFunc_Subtract_FloatFloat_ReturnValue;
+        float CallFunc_FClamp_ReturnValue;
+        bool CallFunc_Greater_FloatFloat_ReturnValue;
+        bool CallFunc_NotEqual_BoolBool_ReturnValue;
+        bool CallFunc_BooleanAND_ReturnValue;
+
+        while (true) {
+            // Block 1
+            CallFunc_Greater_FloatFloat_ReturnValue = (bool)(KismetMathLibrary.Greater_FloatFloat(Damage, 0f));
+            CallFunc_NotEqual_BoolBool_ReturnValue = (bool)(KismetMathLibrary.NotEqual_BoolBool(this.IsDead, true));
+            CallFunc_BooleanAND_ReturnValue = (bool)(KismetMathLibrary.BooleanAND(CallFunc_Greater_FloatFloat_ReturnValue, CallFunc_NotEqual_BoolBool_ReturnValue));
+            EX_PopExecutionFlowIfNot(CallFunc_BooleanAND_ReturnValue);
+
+            // Block 2
+            CallFunc_Subtract_FloatFloat_ReturnValue = KismetMathLibrary.Subtract_FloatFloat(this.Health, Damage);
+            CallFunc_FClamp_ReturnValue = KismetMathLibrary.FClamp(CallFunc_Subtract_FloatFloat_ReturnValue, 0f, this.MaxHealth);
+            this.Health = CallFunc_FClamp_ReturnValue;
+            EX_PushExecutionFlow(`On take any damage_305`);
+
+            // Block 3
+            CallFunc_LessEqual_FloatFloat_ReturnValue = (bool)(KismetMathLibrary.LessEqual_FloatFloat(this.Health, 0f));
+            EX_PopExecutionFlowIfNot(CallFunc_LessEqual_FloatFloat_ReturnValue);
+
+            // Block 4
+            this.Death();
+            EX_PopExecutionFlow();
+
+            // Block 5
+            `On take any damage_305`: Default__GameplayStatics.PlaySound2D(this, Hit_Marker_sound_effect, 1f, 1f, 0f, EX_NoObject(), EX_NoObject(), true);
+            EX_PopExecutionFlow();
+
+        }
+
+
+        // Block 6
+        `On take any damage_366`:
+
+    }
+
+    [BlueprintCallable, BlueprintEvent]
+    public void Death() {
+        // Block 1
+        this.IsDead = (bool)(true);
+        EX_CallMulticastDelegate(this.OnDeath__DelegateSignature, this.OnDeath);
+
+    }
+
+}

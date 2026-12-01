@@ -1,0 +1,727 @@
+
+[Import("/Script/UMG")]
+public class UserWidget {
+    [UnknownSignature, FinalFunction] public sealed void AddToViewport();
+}
+
+[Import("/Script/UMG")]
+public class WidgetBlueprintLibrary {
+    [UnknownSignature, FinalFunction] public sealed void Create();
+}
+
+[Import("/Script/UMG")]
+public WidgetBlueprintLibrary Default__WidgetBlueprintLibrary;
+
+[Import("/Script/UMG")]
+public class WidgetBlueprintGeneratedClass : UserWidget {
+    [UnknownSignature, VirtualFunction] public virtual void RemoveFromParent();
+}
+
+
+[Import("/Script/NavigationSystem")]
+public class NavArea_Obstacle {}
+
+
+[Import("/Script/InputCore")]
+public Enum ETouchIndex;
+
+[Import("/Script/InputCore")]
+public ScriptStruct Key;
+
+
+[Import("/Script/HeadMountedDisplay")]
+public static class HeadMountedDisplayFunctionLibrary {
+    [UnknownSignature, MathFunction] public static sealed void IsHeadMountedDisplayEnabled();
+    [UnknownSignature, MathFunction] public static sealed void ResetOrientationAndPosition();
+}
+
+[Import("/Script/HeadMountedDisplay")]
+public class MotionControllerComponent {}
+
+[Import("/Script/HeadMountedDisplay")]
+public MotionControllerComponent Default__MotionControllerComponent;
+
+
+[Import("/Script/Engine")]
+public class Default__BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public CameraComponent Default__CameraComponent;
+
+[Import("/Script/Engine")]
+public class Default__Character {
+    public CapsuleComponent CollisionCylinder;
+    public CharacterMovementComponent CharMoveComp;
+    public SkeletalMeshComponent CharacterMesh0;
+}
+
+[Import("/Script/Engine")]
+public class Actor : Pawn {
+    [UnknownSignature, FinalFunction] public sealed void GetActorForwardVector();
+    [UnknownSignature, FinalFunction] public sealed void GetActorRightVector();
+    [UnknownSignature, FinalFunction] public sealed void K2_GetActorLocation();
+    [UnknownSignature] public  void ReceiveBeginPlay();
+    [UnknownSignature] public  void UserConstructionScript();
+}
+
+[Import("/Script/Engine")]
+public class AnimInstance {
+    [UnknownSignature, FinalFunction] public sealed void Montage_Play();
+}
+
+[Import("/Script/Engine")]
+public class ArrowComponent {}
+
+[Import("/Script/Engine")]
+public class BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class CameraComponent : SceneComponent {}
+
+[Import("/Script/Engine")]
+public class CapsuleComponent {}
+
+[Import("/Script/Engine")]
+public class Character : Actor {
+    [UnknownSignature, VirtualFunction] public virtual void AddControllerYawInput();
+    [UnknownSignature, VirtualFunction] public virtual void AddControllerPitchInput();
+    [UnknownSignature, VirtualFunction] public virtual void AddMovementInput();
+    [UnknownSignature, VirtualFunction] public virtual void DisableInput();
+}
+
+[Import("/Script/Engine")]
+public class CharacterMovementComponent {}
+
+[Import("/Script/Engine")]
+public class ComponentDelegateBinding {}
+
+[Import("/Script/Engine")]
+public static class GameplayStatics {
+    [UnknownSignature, FinalFunction] public sealed void ApplyDamage();
+    [UnknownSignature, MathFunction] public static sealed void BeginDeferredActorSpawnFromClass();
+    [UnknownSignature, MathFunction] public static sealed void FinishSpawningActor();
+    [UnknownSignature, MathFunction] public static sealed void GetPlayerController();
+    [UnknownSignature, MathFunction] public static sealed void GetWorldDeltaSeconds();
+    [UnknownSignature, FinalFunction] public sealed void PlaySound2D();
+    [UnknownSignature, MathFunction] public static sealed void PlayWorldCameraShake();
+    [UnknownSignature, MathFunction] public static sealed void SetGamePaused();
+}
+
+[Import("/Script/Engine")]
+public class InputActionDelegateBinding {}
+
+[Import("/Script/Engine")]
+public class InputAxisDelegateBinding {}
+
+[Import("/Script/Engine")]
+public class InputKeyDelegateBinding {}
+
+[Import("/Script/Engine")]
+public class InputTouchDelegateBinding {}
+
+[Import("/Script/Engine")]
+public static class KismetMathLibrary {
+    [UnknownSignature, MathFunction] public static sealed void Add_VectorVector();
+    [UnknownSignature, MathFunction] public static sealed void BreakTransform();
+    [UnknownSignature, MathFunction] public static sealed void EqualEqual_ByteByte();
+    [UnknownSignature, MathFunction] public static sealed void GreaterGreater_VectorRotator();
+    [UnknownSignature, MathFunction] public static sealed void MakeTransform();
+    [UnknownSignature, MathFunction] public static sealed void Multiply_FloatFloat();
+    [UnknownSignature, MathFunction] public static sealed void Not_PreBool();
+}
+
+[Import("/Script/Engine")]
+public static class KismetSystemLibrary {
+    [UnknownSignature, MathFunction] public static sealed void PrintString();
+}
+
+[Import("/Script/Engine")]
+public class Pawn {
+    public ObjectProperty bUseControllerRotationYaw;
+}
+
+[Import("/Script/Engine")]
+public class PlayerController {
+    public ObjectProperty bShowMouseCursor;
+}
+
+[Import("/Script/Engine")]
+public class SceneComponent {
+    [UnknownSignature, FinalFunction] public sealed void GetForwardVector();
+    [UnknownSignature, FinalFunction] public sealed void GetRightVector();
+    [UnknownSignature, FinalFunction] public sealed void K2_AttachToComponent();
+    [UnknownSignature, FinalFunction] public sealed void K2_GetComponentLocation();
+    [UnknownSignature, FinalFunction] public sealed void K2_GetComponentRotation();
+    [UnknownSignature, FinalFunction] public sealed void K2_GetComponentToWorld();
+    [UnknownSignature, FinalFunction] public sealed void SetHiddenInGame();
+    [UnknownSignature, FinalFunction] public sealed void SetVisibility();
+}
+
+[Import("/Script/Engine")]
+public class SCS_Node {}
+
+[Import("/Script/Engine")]
+public class SimpleConstructionScript {}
+
+[Import("/Script/Engine")]
+public class SkeletalMeshComponent : SceneComponent {
+    [UnknownSignature, FinalFunction] public sealed void GetAnimInstance();
+}
+
+[Import("/Script/Engine")]
+public class SphereComponent : SceneComponent {}
+
+[Import("/Script/Engine")]
+public class SpotLightComponent : SceneComponent {
+    [UnknownSignature, VirtualFunction] public virtual void IsVisible();
+}
+
+[Import("/Script/Engine")]
+public class StaticMeshComponent {}
+
+[Import("/Script/Engine")]
+public ComponentDelegateBinding Default__ComponentDelegateBinding;
+
+[Import("/Script/Engine")]
+public GameplayStatics Default__GameplayStatics;
+
+[Import("/Script/Engine")]
+public InputActionDelegateBinding Default__InputActionDelegateBinding;
+
+[Import("/Script/Engine")]
+public InputAxisDelegateBinding Default__InputAxisDelegateBinding;
+
+[Import("/Script/Engine")]
+public InputKeyDelegateBinding Default__InputKeyDelegateBinding;
+
+[Import("/Script/Engine")]
+public InputTouchDelegateBinding Default__InputTouchDelegateBinding;
+
+[Import("/Script/Engine")]
+public ScriptStruct PointerToUberGraphFrame;
+
+[Import("/Script/Engine")]
+public SCS_Node Default__SCS_Node;
+
+[Import("/Script/Engine")]
+public SimpleConstructionScript Default__SimpleConstructionScript;
+
+[Import("/Script/Engine")]
+public SkeletalMeshComponent Default__SkeletalMeshComponent;
+
+[Import("/Script/Engine")]
+public SphereComponent Default__SphereComponent;
+
+[Import("/Script/Engine")]
+public SpotLightComponent Default__SpotLightComponent;
+
+[Import("/Script/Engine")]
+public StaticMeshComponent Default__StaticMeshComponent;
+
+[Import("/Script/Engine")]
+public class AnimBlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class AnimMontage {}
+
+[Import("/Script/Engine")]
+public class Material {}
+
+[Import("/Script/Engine")]
+public class ProjectileMovementComponent {}
+
+[Import("/Script/Engine")]
+public class SkeletalMesh {}
+
+[Import("/Script/Engine")]
+public class SoundWave {}
+
+[Import("/Script/Engine")]
+public class StaticMesh {}
+
+
+[Import("/Script/CoreUObject")]
+public class Function {}
+
+[Import("/Script/CoreUObject")]
+public class Object {}
+
+[Import("/Script/CoreUObject")]
+Function Default__Function;
+
+[Import("/Script/CoreUObject")]
+public ScriptStruct LinearColor;
+
+[Import("/Script/CoreUObject")]
+public ScriptStruct Rotator;
+
+[Import("/Script/CoreUObject")]
+public ScriptStruct Transform;
+
+[Import("/Script/CoreUObject")]
+public ScriptStruct Vector;
+
+[Import("/Script/CoreUObject")]
+public class Class {}
+
+[Import("/Script/CoreUObject")]
+public class Enum {}
+
+[Import("/Script/CoreUObject")]
+public class Package {}
+
+[Import("/Script/CoreUObject")]
+public class ScriptStruct {}
+
+[Import("/Script/CoreUObject")]
+public class IntProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ObjectProperty {}
+
+[Import("/Script/CoreUObject")]
+public class StructProperty {}
+
+[Import("/Script/CoreUObject")]
+public class FloatProperty {}
+
+[Import("/Script/CoreUObject")]
+public class BoolProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ByteProperty {}
+
+
+[Import("/Script/ClothingSystemRuntimeNv")]
+public class ClothingSimulationFactoryNv {}
+
+
+[Import("/Game/Sound/Weapons/9mm_shoot")]
+public SoundWave `9mm_shoot`;
+
+
+[Import("/Game/PauseMenu/PauseMenu_Widget")]
+public PauseMenu_Widget_C Default__PauseMenu_Widget_C;
+
+[Import("/Game/PauseMenu/PauseMenu_Widget")]
+public WidgetBlueprintGeneratedClass PauseMenu_Widget_C;
+
+
+[Import("/Game/Models/Pistol/PistolMaterial3")]
+public Material PistolMaterial3;
+
+
+[Import("/Game/Models/Pistol/Beretta_Pistol_Pistol_Trigger")]
+public StaticMesh Beretta_Pistol_Pistol_Trigger;
+
+
+[Import("/Game/Models/Pistol/Beretta_Pistol_Pistol_Top")]
+public StaticMesh Beretta_Pistol_Pistol_Top;
+
+
+[Import("/Game/Models/Pistol/Beretta_Pistol_Pistol_Magazine")]
+public StaticMesh Beretta_Pistol_Pistol_Magazine;
+
+
+[Import("/Game/Models/Pistol/Beretta_Pistol_Pistol_Hammer")]
+public StaticMesh Beretta_Pistol_Pistol_Hammer;
+
+
+[Import("/Game/Models/Pistol/Beretta_Pistol_Pistol_Body")]
+public StaticMesh Beretta_Pistol_Pistol_Body;
+
+
+[Import("/Game/FirstPersonBP/DealDamage/BP_HealthComp")]
+public class BP_HealthComp_C {}
+
+[Import("/Game/FirstPersonBP/DealDamage/BP_HealthComp")]
+public BP_HealthComp_C Default__BP_HealthComp_C;
+
+
+[Import("/Game/FirstPersonBP/Blueprints/M_Flashlight")]
+public Material M_Flashlight;
+
+
+[Import("/Game/FirstPersonBP/Blueprints/FirstPersonProjectile")]
+public class FirstPersonProjectile_C {
+    public ProjectileMovementComponent ProjectileMovementComponent_40__A6522401;
+    public SphereComponent SphereComponent_84__ABACB698;
+    public StaticMeshComponent StaticMeshComponent_252__1AD2D010;
+}
+
+[Import("/Game/FirstPersonBP/Blueprints/FirstPersonProjectile")]
+public FirstPersonProjectile_C Default__FirstPersonProjectile_C;
+
+
+[Import("/Game/FirstPerson/FPWeapon/Mesh/SK_FPGun")]
+public SkeletalMesh SK_FPGun;
+
+
+[Import("/Game/FirstPerson/Character/Mesh/SK_Mannequin_Arms")]
+public SkeletalMesh SK_Mannequin_Arms;
+
+
+[Import("/Game/FirstPerson/Animations/FirstPersonFire_Montage")]
+public AnimMontage FirstPersonFire_Montage;
+
+
+[Import("/Game/FirstPerson/Animations/FirstPerson_AnimBP")]
+public AnimBlueprintGeneratedClass FirstPerson_AnimBP_C;
+
+[Import("/Game/FirstPerson/Animations/FirstPerson_AnimBP")]
+public FirstPerson_AnimBP_C Default__FirstPerson_AnimBP_C;
+
+
+[Import("/Game/CameraShake/ShootShake/ShootShake")]
+public class ShootShake_C {}
+
+[Import("/Game/CameraShake/ShootShake/ShootShake")]
+public ShootShake_C Default__ShootShake_C;
+
+
+[Config, Parsed, ReplicationDataIsSetUp, CompiledFromBlueprint, HasInstancedReference]
+class FirstPersonCharacter_C : Character {
+    [Transient, DuplicateTransient] Struct<PointerToUberGraphFrame> UberGraphFrame;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<BP_HealthComp_C> BP_HealthComp;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<SpotLightComponent> FlashLight;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<StaticMeshComponent> Beretta_Pistol_Pistol_Hammer;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<StaticMeshComponent> Beretta_Pistol_Pistol_Trigger;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<StaticMeshComponent> Beretta_Pistol_Pistol_Top;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<StaticMeshComponent> Beretta_Pistol_Pistol_Magazine;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<StaticMeshComponent> Beretta_Pistol_Pistol_Body;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<SkeletalMeshComponent> VR_Gun;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<SphereComponent> VR_Marker;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<MotionControllerComponent> R_MotionController;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<MotionControllerComponent> L_MotionController;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<SphereComponent> Sphere;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<SkeletalMeshComponent> FP_Gun;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<SkeletalMeshComponent> Mesh2P;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<CameraComponent> FirstPersonCamera;
+    [Edit, BlueprintVisible, DisableEditOnInstance] Struct<Vector> GunOffset;
+    [Edit, BlueprintVisible, DisableEditOnInstance] float BaseTurnRate;
+    [Edit, BlueprintVisible, DisableEditOnInstance] float BaseLookUpRate;
+    [Edit, BlueprintVisible, DisableEditOnInstance] bool `UsingMotionControllers?`;
+    [Edit, BlueprintVisible, DisableEditOnInstance, UObjectWrapper] byte FingerIndex;
+    [Edit, BlueprintVisible, DisableEditOnInstance] int KeyPart_TotalAmount;
+    [Edit, BlueprintVisible, DisableEditOnInstance] bool `HasKey?`;
+    [UbergraphFunction, HasDefaults]
+    sealed void ExecuteUbergraph_FirstPersonCharacter([BlueprintVisible, BlueprintReadOnly] int EntryPoint) {
+        // Locals
+        Object<PlayerController> CallFunc_GetPlayerController_ReturnValue;
+        Struct<Key> K2Node_InputKeyEvent_Key;
+        [InstancedReference] Object<PauseMenu_Widget_C> CallFunc_Create_ReturnValue;
+        float K2Node_InputAxisEvent_AxisValue_5;
+        float K2Node_InputAxisEvent_AxisValue_4;
+        float K2Node_InputAxisEvent_AxisValue_3;
+        float K2Node_InputAxisEvent_AxisValue_2;
+        Struct<Key> K2Node_InputActionEvent_Key_1;
+        Struct<Key> K2Node_InputKeyEvent_Key_1;
+        Struct<Key> K2Node_InputKeyEvent_Key_2;
+        Struct<Key> K2Node_InputActionEvent_Key;
+        float K2Node_InputAxisEvent_AxisValue_1;
+        float K2Node_InputAxisEvent_AxisValue;
+        float CallFunc_Multiply_FloatFloat_ReturnValue;
+        float CallFunc_Multiply_FloatFloat_ReturnValue_1;
+        float CallFunc_GetWorldDeltaSeconds_ReturnValue;
+        float CallFunc_GetWorldDeltaSeconds_ReturnValue_1;
+        float CallFunc_Multiply_FloatFloat_ReturnValue_2;
+        float CallFunc_Multiply_FloatFloat_ReturnValue_3;
+        Struct<Vector> CallFunc_GetActorForwardVector_ReturnValue;
+        Struct<Vector> CallFunc_GetActorRightVector_ReturnValue;
+        bool Temp_bool_Variable;
+        bool CallFunc_Not_PreBool_ReturnValue;
+        Object<AnimInstance> CallFunc_GetAnimInstance_ReturnValue;
+        float CallFunc_Montage_Play_ReturnValue;
+        Struct<Vector> CallFunc_K2_GetComponentLocation_ReturnValue;
+        Struct<Rotator> CallFunc_K2_GetComponentRotation_ReturnValue;
+        Struct<Vector> CallFunc_GreaterGreater_VectorRotator_ReturnValue;
+        bool CallFunc_IsHeadMountedDisplayEnabled_ReturnValue;
+        Struct<Vector> CallFunc_Add_VectorVector_ReturnValue;
+        Struct<Transform> CallFunc_MakeTransform_ReturnValue;
+        Struct<Vector> CallFunc_GetForwardVector_ReturnValue;
+        Struct<Vector> CallFunc_GetRightVector_ReturnValue;
+        bool CallFunc_IsHeadMountedDisplayEnabled_ReturnValue_1;
+        bool CallFunc_IsHeadMountedDisplayEnabled_ReturnValue_2;
+        Struct<Transform> CallFunc_K2_GetComponentToWorld_ReturnValue;
+        Struct<Vector> CallFunc_BreakTransform_Location;
+        Struct<Rotator> CallFunc_BreakTransform_Rotation;
+        Struct<Vector> CallFunc_BreakTransform_Scale;
+        Struct<Transform> CallFunc_MakeTransform_ReturnValue_1;
+        bool Temp_bool_Variable_1;
+        bool Temp_bool_Variable_2;
+        Struct<Transform> K2Node_Select_Default;
+        Struct<Vector> K2Node_Select_Default_1;
+        Object<Actor> CallFunc_BeginDeferredActorSpawnFromClass_ReturnValue;
+        Object<FirstPersonProjectile_C> CallFunc_FinishSpawningActor_ReturnValue;
+        bool Temp_bool_Variable_3;
+        Struct<Vector> CallFunc_K2_GetActorLocation_ReturnValue;
+        Struct<Vector> K2Node_Select_Default_2;
+        bool CallFunc_IsVisible_ReturnValue;
+        bool CallFunc_Not_PreBool_ReturnValue_1;
+        float CallFunc_ApplyDamage_ReturnValue;
+        byte K2Node_InputTouchEvent_FingerIndex;
+        Struct<Vector> K2Node_InputTouchEvent_Location;
+        bool CallFunc_SetGamePaused_ReturnValue;
+        bool CallFunc_EqualEqual_ByteByte_ReturnValue;
+        bool CallFunc_SetGamePaused_ReturnValue_1;
+
+        // Block 1
+        goto EntryPoint;
+
+        // Block 2
+        ExecuteUbergraph_FirstPersonCharacter_10_InpActEvt_Escape_K2Node_InputKeyEvent_0: CallFunc_Not_PreBool_ReturnValue = (bool)(KismetMathLibrary.Not_PreBool(Temp_bool_Variable));
+        Temp_bool_Variable = (bool)(CallFunc_Not_PreBool_ReturnValue);
+
+        if (Temp_bool_Variable) {
+            // Block 3
+            EX_LetObj(CallFunc_Create_ReturnValue,Default__WidgetBlueprintLibrary.Create(this, PauseMenu_Widget_C, EX_NoObject()));
+            CallFunc_Create_ReturnValue.AddToViewport(0);
+            CallFunc_SetGamePaused_ReturnValue = (bool)(GameplayStatics.SetGamePaused(this, true));
+            EX_LetObj(CallFunc_GetPlayerController_ReturnValue,GameplayStatics.GetPlayerController(this, 0));
+            CallFunc_GetPlayerController_ReturnValue.bShowMouseCursor = (bool)(true);
+            return;
+
+        }
+
+
+        // Block 4
+        ExecuteUbergraph_FirstPersonCharacter_248: CallFunc_Create_ReturnValue.RemoveFromParent();
+        CallFunc_SetGamePaused_ReturnValue_1 = (bool)(GameplayStatics.SetGamePaused(this, false));
+        EX_LetObj(CallFunc_GetPlayerController_ReturnValue,GameplayStatics.GetPlayerController(this, 0));
+        CallFunc_GetPlayerController_ReturnValue.bShowMouseCursor = (bool)(false);
+        return;
+
+        // Block 5
+        ExecuteUbergraph_FirstPersonCharacter_370_InpAxisEvt_Turn_K2Node_InputAxisEvent_157: this.AddControllerYawInput(K2Node_InputAxisEvent_AxisValue_5);
+        return;
+
+        // Block 6
+        ExecuteUbergraph_FirstPersonCharacter_398_InpAxisEvt_LookUp_K2Node_InputAxisEvent_172: this.AddControllerPitchInput(K2Node_InputAxisEvent_AxisValue_4);
+        return;
+
+        // Block 7
+        ExecuteUbergraph_FirstPersonCharacter_426_InpAxisEvt_MoveForward_K2Node_InputAxisEvent_181: CallFunc_GetActorForwardVector_ReturnValue = this.GetActorForwardVector();
+        CallFunc_GetForwardVector_ReturnValue = this.FirstPersonCamera.GetForwardVector();
+        CallFunc_IsHeadMountedDisplayEnabled_ReturnValue_1 = (bool)(HeadMountedDisplayFunctionLibrary.IsHeadMountedDisplayEnabled());
+        Temp_bool_Variable_3 = (bool)(CallFunc_IsHeadMountedDisplayEnabled_ReturnValue_1);
+        this.AddMovementInput(EX_SwitchValue(609, Temp_bool_Variable_3, K2Node_Select_Default_2, false, 586, CallFunc_GetActorForwardVector_ReturnValue, true, 600, CallFunc_GetForwardVector_ReturnValue), K2Node_InputAxisEvent_AxisValue_3, false);
+        return;
+
+        // Block 8
+        ExecuteUbergraph_FirstPersonCharacter_625_InpAxisEvt_MoveRight_K2Node_InputAxisEvent_192: CallFunc_GetActorRightVector_ReturnValue = this.GetActorRightVector();
+        CallFunc_GetRightVector_ReturnValue = this.FirstPersonCamera.GetRightVector();
+        CallFunc_IsHeadMountedDisplayEnabled_ReturnValue_2 = (bool)(HeadMountedDisplayFunctionLibrary.IsHeadMountedDisplayEnabled());
+        Temp_bool_Variable_2 = (bool)(CallFunc_IsHeadMountedDisplayEnabled_ReturnValue_2);
+        this.AddMovementInput(EX_SwitchValue(808, Temp_bool_Variable_2, K2Node_Select_Default_1, false, 785, CallFunc_GetActorRightVector_ReturnValue, true, 799, CallFunc_GetRightVector_ReturnValue), K2Node_InputAxisEvent_AxisValue_2, false);
+        return;
+
+        // Block 9
+        ExecuteUbergraph_FirstPersonCharacter_824_InpActEvt_Fire_K2Node_InputActionEvent_1: Default__GameplayStatics.PlaySound2D(this, `9mm_shoot`, 1f, 1f, 0f, EX_NoObject(), EX_NoObject(), true);
+        CallFunc_K2_GetActorLocation_ReturnValue = this.K2_GetActorLocation();
+        GameplayStatics.PlayWorldCameraShake(this, ShootShake_C, CallFunc_K2_GetActorLocation_ReturnValue, 0f, 100f, 1f, false);
+        EX_LetObj(CallFunc_GetAnimInstance_ReturnValue,this.Mesh2P.GetAnimInstance());
+        CallFunc_Montage_Play_ReturnValue = CallFunc_GetAnimInstance_ReturnValue.Montage_Play(FirstPersonFire_Montage, 1f, (byte)(0), 0f, true);
+
+        // Block 10
+        ExecuteUbergraph_FirstPersonCharacter_1071: CallFunc_K2_GetComponentLocation_ReturnValue = this.Sphere.K2_GetComponentLocation();
+        CallFunc_K2_GetComponentRotation_ReturnValue = this.FirstPersonCamera.K2_GetComponentRotation();
+        CallFunc_GreaterGreater_VectorRotator_ReturnValue = KismetMathLibrary.GreaterGreater_VectorRotator(this.GunOffset, CallFunc_K2_GetComponentRotation_ReturnValue);
+        CallFunc_Add_VectorVector_ReturnValue = KismetMathLibrary.Add_VectorVector(CallFunc_K2_GetComponentLocation_ReturnValue, CallFunc_GreaterGreater_VectorRotator_ReturnValue);
+        CallFunc_MakeTransform_ReturnValue = KismetMathLibrary.MakeTransform(CallFunc_Add_VectorVector_ReturnValue, CallFunc_K2_GetComponentRotation_ReturnValue, EX_VectorConst(1, 1, 1));
+        CallFunc_K2_GetComponentToWorld_ReturnValue = this.VR_Marker.K2_GetComponentToWorld();
+        KismetMathLibrary.BreakTransform(CallFunc_K2_GetComponentToWorld_ReturnValue, CallFunc_BreakTransform_Location, CallFunc_BreakTransform_Rotation, CallFunc_BreakTransform_Scale);
+        CallFunc_MakeTransform_ReturnValue_1 = KismetMathLibrary.MakeTransform(CallFunc_BreakTransform_Location, CallFunc_BreakTransform_Rotation, EX_VectorConst(1, 1, 1));
+        Temp_bool_Variable_1 = (bool)(this.`UsingMotionControllers?`);
+        EX_LetObj(CallFunc_BeginDeferredActorSpawnFromClass_ReturnValue,GameplayStatics.BeginDeferredActorSpawnFromClass(this, FirstPersonProjectile_C, EX_SwitchValue(1578, Temp_bool_Variable_1, K2Node_Select_Default, false, 1555, CallFunc_MakeTransform_ReturnValue, true, 1569, CallFunc_MakeTransform_ReturnValue_1), (byte)(3), EX_NoObject()));
+        CallFunc_K2_GetComponentLocation_ReturnValue = this.Sphere.K2_GetComponentLocation();
+        CallFunc_K2_GetComponentRotation_ReturnValue = this.FirstPersonCamera.K2_GetComponentRotation();
+        CallFunc_GreaterGreater_VectorRotator_ReturnValue = KismetMathLibrary.GreaterGreater_VectorRotator(this.GunOffset, CallFunc_K2_GetComponentRotation_ReturnValue);
+        CallFunc_Add_VectorVector_ReturnValue = KismetMathLibrary.Add_VectorVector(CallFunc_K2_GetComponentLocation_ReturnValue, CallFunc_GreaterGreater_VectorRotator_ReturnValue);
+        CallFunc_MakeTransform_ReturnValue = KismetMathLibrary.MakeTransform(CallFunc_Add_VectorVector_ReturnValue, CallFunc_K2_GetComponentRotation_ReturnValue, EX_VectorConst(1, 1, 1));
+        CallFunc_K2_GetComponentToWorld_ReturnValue = this.VR_Marker.K2_GetComponentToWorld();
+        KismetMathLibrary.BreakTransform(CallFunc_K2_GetComponentToWorld_ReturnValue, CallFunc_BreakTransform_Location, CallFunc_BreakTransform_Rotation, CallFunc_BreakTransform_Scale);
+        CallFunc_MakeTransform_ReturnValue_1 = KismetMathLibrary.MakeTransform(CallFunc_BreakTransform_Location, CallFunc_BreakTransform_Rotation, EX_VectorConst(1, 1, 1));
+        Temp_bool_Variable_1 = (bool)(this.`UsingMotionControllers?`);
+        EX_LetObj(CallFunc_FinishSpawningActor_ReturnValue,GameplayStatics.FinishSpawningActor(CallFunc_BeginDeferredActorSpawnFromClass_ReturnValue, EX_SwitchValue(2088, Temp_bool_Variable_1, K2Node_Select_Default, false, 2065, CallFunc_MakeTransform_ReturnValue, true, 2079, CallFunc_MakeTransform_ReturnValue_1)));
+        return;
+
+        // Block 11
+        ExecuteUbergraph_FirstPersonCharacter_2094_InpActEvt_T_K2Node_InputKeyEvent_1: CallFunc_ApplyDamage_ReturnValue = Default__GameplayStatics.ApplyDamage(this, 1f, EX_NoObject(), EX_NoObject(), EX_NoObject());
+        return;
+
+        // Block 12
+        ExecuteUbergraph_FirstPersonCharacter_2158_InpActEvt_F_K2Node_InputKeyEvent_2: CallFunc_IsVisible_ReturnValue = (bool)(this.FlashLight.IsVisible());
+        CallFunc_Not_PreBool_ReturnValue_1 = (bool)(KismetMathLibrary.Not_PreBool(CallFunc_IsVisible_ReturnValue));
+        this.FlashLight.SetVisibility(CallFunc_Not_PreBool_ReturnValue_1, false);
+        return;
+
+        // Block 13
+        ExecuteUbergraph_FirstPersonCharacter_2280_InpActEvt_ResetVR_K2Node_InputActionEvent_0: HeadMountedDisplayFunctionLibrary.ResetOrientationAndPosition(0f, (byte)(2));
+        return;
+
+        // Block 14
+        ExecuteUbergraph_FirstPersonCharacter_2302_InpAxisEvt_TurnRate_K2Node_InputAxisEvent_34: CallFunc_Multiply_FloatFloat_ReturnValue = KismetMathLibrary.Multiply_FloatFloat(K2Node_InputAxisEvent_AxisValue_1, this.BaseTurnRate);
+        CallFunc_GetWorldDeltaSeconds_ReturnValue = GameplayStatics.GetWorldDeltaSeconds(this);
+        CallFunc_Multiply_FloatFloat_ReturnValue_2 = KismetMathLibrary.Multiply_FloatFloat(CallFunc_Multiply_FloatFloat_ReturnValue, CallFunc_GetWorldDeltaSeconds_ReturnValue);
+        this.AddControllerYawInput(CallFunc_Multiply_FloatFloat_ReturnValue_2);
+        return;
+
+        // Block 15
+        ExecuteUbergraph_FirstPersonCharacter_2451_InpAxisEvt_LookUpRate_K2Node_InputAxisEvent_62: CallFunc_Multiply_FloatFloat_ReturnValue_1 = KismetMathLibrary.Multiply_FloatFloat(K2Node_InputAxisEvent_AxisValue, this.BaseLookUpRate);
+        CallFunc_GetWorldDeltaSeconds_ReturnValue_1 = GameplayStatics.GetWorldDeltaSeconds(this);
+        CallFunc_Multiply_FloatFloat_ReturnValue_3 = KismetMathLibrary.Multiply_FloatFloat(CallFunc_Multiply_FloatFloat_ReturnValue_1, CallFunc_GetWorldDeltaSeconds_ReturnValue_1);
+        this.AddControllerPitchInput(CallFunc_Multiply_FloatFloat_ReturnValue_3);
+        return;
+
+        // Block 16
+        ExecuteUbergraph_FirstPersonCharacter_2600_ReceiveBeginPlay: CallFunc_IsHeadMountedDisplayEnabled_ReturnValue = (bool)(HeadMountedDisplayFunctionLibrary.IsHeadMountedDisplayEnabled());
+        if (!CallFunc_IsHeadMountedDisplayEnabled_ReturnValue) return;
+
+        // Block 17
+        this.bUseControllerRotationYaw = (bool)(false);
+        if (!this.`UsingMotionControllers?`) return;
+
+        // Block 18
+        this.Mesh2P.SetHiddenInGame(true, true);
+        this.VR_Gun.SetHiddenInGame(false, false);
+        return;
+
+        // Block 19
+        ExecuteUbergraph_FirstPersonCharacter_2732_BndEvt__BP_HealthComp_K2Node_ComponentBoundEvent_0_OnDeath__DelegateSignature: KismetSystemLibrary.PrintString(this, "I AM DEAD", true, true, EX_StructConst(LinearColor, 16, 0f, 0.66f, 1f, 1f), 2f);
+        this.DisableInput(EX_NoObject());
+        return;
+
+        // Block 20
+        ExecuteUbergraph_FirstPersonCharacter_2815_InpTchEvt_K2Node_InputTouchEvent_0: CallFunc_EqualEqual_ByteByte_ReturnValue = (bool)(KismetMathLibrary.EqualEqual_ByteByte(K2Node_InputTouchEvent_FingerIndex, (byte)(0)));
+        if (!CallFunc_EqualEqual_ByteByte_ReturnValue) return;
+
+        // Block 21
+        goto ExecuteUbergraph_FirstPersonCharacter_1071;
+
+        // Block 22
+        ExecuteUbergraph_FirstPersonCharacter_2865:
+
+    }
+
+    [BlueprintEvent]
+    void BndEvt__BP_HealthComp_K2Node_ComponentBoundEvent_0_OnDeath__DelegateSignature() {
+        // Block 1
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_2732_BndEvt__BP_HealthComp_K2Node_ComponentBoundEvent_0_OnDeath__DelegateSignature);
+
+    }
+
+    [Event, BlueprintEvent]
+    protected override void ReceiveBeginPlay() {
+        // Block 1
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_2600_ReceiveBeginPlay);
+
+    }
+
+    [BlueprintEvent]
+    void InpAxisEvt_LookUpRate_K2Node_InputAxisEvent_62([BlueprintVisible, BlueprintReadOnly] float AxisValue) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputAxisEvent_AxisValue", AxisValue);
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_2451_InpAxisEvt_LookUpRate_K2Node_InputAxisEvent_62);
+
+    }
+
+    [BlueprintEvent]
+    void InpAxisEvt_TurnRate_K2Node_InputAxisEvent_34([BlueprintVisible, BlueprintReadOnly] float AxisValue) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputAxisEvent_AxisValue_1", AxisValue);
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_2302_InpAxisEvt_TurnRate_K2Node_InputAxisEvent_34);
+
+    }
+
+    [BlueprintEvent]
+    void InpAxisEvt_MoveRight_K2Node_InputAxisEvent_192([BlueprintVisible, BlueprintReadOnly] float AxisValue) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputAxisEvent_AxisValue_2", AxisValue);
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_625_InpAxisEvt_MoveRight_K2Node_InputAxisEvent_192);
+
+    }
+
+    [BlueprintEvent]
+    void InpAxisEvt_MoveForward_K2Node_InputAxisEvent_181([BlueprintVisible, BlueprintReadOnly] float AxisValue) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputAxisEvent_AxisValue_3", AxisValue);
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_426_InpAxisEvt_MoveForward_K2Node_InputAxisEvent_181);
+
+    }
+
+    [BlueprintEvent]
+    void InpAxisEvt_LookUp_K2Node_InputAxisEvent_172([BlueprintVisible, BlueprintReadOnly] float AxisValue) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputAxisEvent_AxisValue_4", AxisValue);
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_398_InpAxisEvt_LookUp_K2Node_InputAxisEvent_172);
+
+    }
+
+    [BlueprintEvent]
+    void InpAxisEvt_Turn_K2Node_InputAxisEvent_157([BlueprintVisible, BlueprintReadOnly] float AxisValue) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputAxisEvent_AxisValue_5", AxisValue);
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_370_InpAxisEvt_Turn_K2Node_InputAxisEvent_157);
+
+    }
+
+    [BlueprintEvent]
+    void InpActEvt_Escape_K2Node_InputKeyEvent_0([BlueprintVisible, BlueprintReadOnly] Struct<Key> Key) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputKeyEvent_Key", Key);
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_10_InpActEvt_Escape_K2Node_InputKeyEvent_0);
+
+    }
+
+    [BlueprintEvent]
+    void InpActEvt_T_K2Node_InputKeyEvent_1([BlueprintVisible, BlueprintReadOnly] Struct<Key> Key) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputKeyEvent_Key_1", Key);
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_2094_InpActEvt_T_K2Node_InputKeyEvent_1);
+
+    }
+
+    [BlueprintEvent]
+    void InpActEvt_F_K2Node_InputKeyEvent_2([BlueprintVisible, BlueprintReadOnly] Struct<Key> Key) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputKeyEvent_Key_2", Key);
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_2158_InpActEvt_F_K2Node_InputKeyEvent_2);
+
+    }
+
+    [BlueprintEvent]
+    void InpActEvt_ResetVR_K2Node_InputActionEvent_0([BlueprintVisible, BlueprintReadOnly] Struct<Key> Key) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputActionEvent_Key", Key);
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_2280_InpActEvt_ResetVR_K2Node_InputActionEvent_0);
+
+    }
+
+    [BlueprintEvent]
+    void InpActEvt_Fire_K2Node_InputActionEvent_1([BlueprintVisible, BlueprintReadOnly] Struct<Key> Key) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputActionEvent_Key_1", Key);
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_824_InpActEvt_Fire_K2Node_InputActionEvent_1);
+
+    }
+
+    [BlueprintEvent]
+    void InpTchEvt_K2Node_InputTouchEvent_0([BlueprintVisible, BlueprintReadOnly] byte FingerIndex, [BlueprintVisible, BlueprintReadOnly] Struct<Vector> Location) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_InputTouchEvent_FingerIndex", FingerIndex);
+        EX_LetValueOnPersistentFrame("K2Node_InputTouchEvent_Location", Location);
+        this.ExecuteUbergraph_FirstPersonCharacter(ExecuteUbergraph_FirstPersonCharacter_2815_InpTchEvt_K2Node_InputTouchEvent_0);
+
+    }
+
+    [Event, BlueprintCallable, BlueprintEvent]
+    public override void UserConstructionScript() {
+        // Locals
+        bool CallFunc_K2_AttachToComponent_ReturnValue;
+
+        // Block 1
+        CallFunc_K2_AttachToComponent_ReturnValue = (bool)(this.FP_Gun.K2_AttachToComponent(this.Mesh2P, EX_NameConst("GripPoint"), (byte)(2), (byte)(2), (byte)(2), true));
+
+    }
+
+}

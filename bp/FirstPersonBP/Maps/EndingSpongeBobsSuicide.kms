@@ -1,0 +1,162 @@
+
+[Import("/Script/UMG")]
+public class UserWidget {
+    [UnknownSignature, FinalFunction] public sealed void AddToViewport();
+}
+
+[Import("/Script/UMG")]
+public class WidgetBlueprintLibrary {
+    [UnknownSignature, FinalFunction] public sealed void Create();
+}
+
+[Import("/Script/UMG")]
+public WidgetBlueprintLibrary Default__WidgetBlueprintLibrary;
+
+[Import("/Script/UMG")]
+public class WidgetBlueprintGeneratedClass : UserWidget {}
+
+
+[Import("/Script/NavigationSystem")]
+public class NavigationSystemModuleConfig {}
+
+[Import("/Script/NavigationSystem")]
+public NavigationSystemModuleConfig Default__NavigationSystemModuleConfig;
+
+
+[Import("/Script/Engine")]
+public class Default__BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class Actor {
+    [UnknownSignature] public  void ReceiveBeginPlay();
+}
+
+[Import("/Script/Engine")]
+public class BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public static class GameplayStatics {
+    [UnknownSignature, MathFunction] public static sealed void GetPlayerController();
+}
+
+[Import("/Script/Engine")]
+public class Level {}
+
+[Import("/Script/Engine")]
+public class LevelScriptActor {}
+
+[Import("/Script/Engine")]
+public class Model {}
+
+[Import("/Script/Engine")]
+public class PlayerController {
+    public ObjectProperty bShowMouseCursor;
+}
+
+[Import("/Script/Engine")]
+public class World {}
+
+[Import("/Script/Engine")]
+public class WorldSettings {}
+
+[Import("/Script/Engine")]
+public Level Default__Level;
+
+[Import("/Script/Engine")]
+public LevelScriptActor Default__LevelScriptActor;
+
+[Import("/Script/Engine")]
+public Model Default__Model;
+
+[Import("/Script/Engine")]
+public ScriptStruct PointerToUberGraphFrame;
+
+[Import("/Script/Engine")]
+public World Default__World;
+
+[Import("/Script/Engine")]
+public WorldSettings Default__WorldSettings;
+
+[Import("/Script/Engine")]
+public class SceneComponent {}
+
+
+[Import("/Script/CoreUObject")]
+public class Function {}
+
+[Import("/Script/CoreUObject")]
+public class Object {}
+
+[Import("/Script/CoreUObject")]
+Function Default__Function;
+
+[Import("/Script/CoreUObject")]
+public class Class {}
+
+[Import("/Script/CoreUObject")]
+public class Package {}
+
+[Import("/Script/CoreUObject")]
+public class ScriptStruct {}
+
+[Import("/Script/CoreUObject")]
+public class IntProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ObjectProperty {}
+
+[Import("/Script/CoreUObject")]
+public class StructProperty {}
+
+
+[Import("/Game/Widgets/Endings/EndingSpongebobs/Endingspongebobsuicide")]
+public Endingspongebobsuicide_C Default__Endingspongebobsuicide_C;
+
+[Import("/Game/Widgets/Endings/EndingSpongebobs/Endingspongebobsuicide")]
+public WidgetBlueprintGeneratedClass Endingspongebobsuicide_C;
+
+
+[Import("/Game/ManeMenu/GameMode/ManeMenuGameMode")]
+public class ManeMenuGameMode_C {
+    public SceneComponent SceneComponent_2__5855A37F;
+}
+
+[Import("/Game/ManeMenu/GameMode/ManeMenuGameMode")]
+public ManeMenuGameMode_C Default__ManeMenuGameMode_C;
+
+
+[Config, Parsed, NotPlaceable, ReplicationDataIsSetUp, CompiledFromBlueprint, HasInstancedReference]
+class EndingSpongeBobsSuicide_C : LevelScriptActor {
+    [Transient, DuplicateTransient] Struct<PointerToUberGraphFrame> UberGraphFrame;
+    [UbergraphFunction]
+    sealed void ExecuteUbergraph_EndingSpongeBobsSuicide([BlueprintVisible, BlueprintReadOnly] int EntryPoint) {
+        // Locals
+        Object<PlayerController> CallFunc_GetPlayerController_ReturnValue;
+        [InstancedReference] Object<Endingspongebobsuicide_C> CallFunc_Create_ReturnValue;
+
+        // Block 1
+        goto EntryPoint;
+
+        // Block 2
+        ExecuteUbergraph_EndingSpongeBobsSuicide_10: EX_LetObj(CallFunc_GetPlayerController_ReturnValue,GameplayStatics.GetPlayerController(this, 0));
+        CallFunc_GetPlayerController_ReturnValue.bShowMouseCursor = (bool)(true);
+        return;
+
+        // Block 3
+        ExecuteUbergraph_EndingSpongeBobsSuicide_74_ReceiveBeginPlay: EX_LetObj(CallFunc_Create_ReturnValue,Default__WidgetBlueprintLibrary.Create(this, Endingspongebobsuicide_C, EX_NoObject()));
+        CallFunc_Create_ReturnValue.AddToViewport(0);
+        goto ExecuteUbergraph_EndingSpongeBobsSuicide_10;
+
+        // Block 4
+        ExecuteUbergraph_EndingSpongeBobsSuicide_169:
+
+    }
+
+    [Event, BlueprintEvent]
+    protected override void ReceiveBeginPlay() {
+        // Block 1
+        this.ExecuteUbergraph_EndingSpongeBobsSuicide(ExecuteUbergraph_EndingSpongeBobsSuicide_74_ReceiveBeginPlay);
+
+    }
+
+}

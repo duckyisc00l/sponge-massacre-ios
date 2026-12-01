@@ -1,0 +1,97 @@
+
+[Import("/Script/Engine")]
+public class Default__BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class HUD {
+    [UnknownSignature] public  void ReceiveDrawHUD();
+}
+
+[Import("/Script/Engine")]
+public class SceneComponent {}
+
+[Import("/Script/Engine")]
+public class SCS_Node {}
+
+[Import("/Script/Engine")]
+public class SimpleConstructionScript {}
+
+[Import("/Script/Engine")]
+public HUD Default__HUD;
+
+[Import("/Script/Engine")]
+public SceneComponent Default__SceneComponent;
+
+[Import("/Script/Engine")]
+public ScriptStruct PointerToUberGraphFrame;
+
+[Import("/Script/Engine")]
+public SCS_Node Default__SCS_Node;
+
+[Import("/Script/Engine")]
+public SimpleConstructionScript Default__SimpleConstructionScript;
+
+
+[Import("/Script/CoreUObject")]
+public class Function {}
+
+[Import("/Script/CoreUObject")]
+public class Object {}
+
+[Import("/Script/CoreUObject")]
+Function Default__Function;
+
+[Import("/Script/CoreUObject")]
+public class Class {}
+
+[Import("/Script/CoreUObject")]
+public class Package {}
+
+[Import("/Script/CoreUObject")]
+public class ScriptStruct {}
+
+[Import("/Script/CoreUObject")]
+public class IntProperty {}
+
+[Import("/Script/CoreUObject")]
+public class StructProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ObjectProperty {}
+
+[Import("/Script/CoreUObject")]
+public class BoolProperty {}
+
+
+[Config, Transient, Parsed, NotPlaceable, ReplicationDataIsSetUp, CompiledFromBlueprint, HasInstancedReference]
+class FirstPersonHUD_C : HUD {
+    [Transient, DuplicateTransient] Struct<PointerToUberGraphFrame> UberGraphFrame;
+    [BlueprintVisible, InstancedReference, NonTransactional] Object<SceneComponent> DefaultSceneRoot;
+    [Edit, BlueprintVisible, DisableEditOnInstance] bool `HMDEnabled?`;
+    [UbergraphFunction]
+    sealed void ExecuteUbergraph_FirstPersonHUD([BlueprintVisible, BlueprintReadOnly] int EntryPoint) {
+        // Locals
+        int K2Node_Event_SizeX;
+        int K2Node_Event_SizeY;
+
+        // Block 1
+        goto EntryPoint;
+
+        // Block 2
+        ExecuteUbergraph_FirstPersonHUD_10_ReceiveDrawHUD:
+
+    }
+
+    [BlueprintCosmetic, Event, BlueprintEvent]
+    public override void ReceiveDrawHUD([BlueprintVisible, BlueprintReadOnly] int SizeX, [BlueprintVisible, BlueprintReadOnly] int SizeY) {
+        // Block 1
+        EX_LetValueOnPersistentFrame("K2Node_Event_SizeX", SizeX);
+        EX_LetValueOnPersistentFrame("K2Node_Event_SizeY", SizeY);
+        this.ExecuteUbergraph_FirstPersonHUD(ExecuteUbergraph_FirstPersonHUD_10_ReceiveDrawHUD);
+
+    }
+
+}

@@ -1,0 +1,645 @@
+{
+  "map": "SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.umap",
+  "actors": 18,
+  "cells": 0,
+  "meshes": [
+    {
+      "name": "StaticMeshComponent0",
+      "actor": "Floor_14",
+      "visible": true,
+      "mesh": "/SpongeMassacre/Content/StarterContent/Architecture/Floor_400x400.glb",
+      "xf": {
+        "pos": [
+          -4,
+          0.32,
+          -2
+        ],
+        "rot": [
+          0,
+          0,
+          0,
+          -1
+        ],
+        "scale": [
+          1,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "name": "StaticMeshComponent0",
+      "actor": "Table",
+      "visible": true,
+      "mesh": "/SpongeMassacre/Content/StarterContent/Props/SM_TableRound.glb",
+      "xf": {
+        "pos": [
+          -1.8,
+          0.32,
+          0
+        ],
+        "rot": [
+          0,
+          -0.9063083,
+          0,
+          -0.42261717
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "StaticMeshComponent0",
+      "actor": "Chair",
+      "visible": true,
+      "mesh": "/SpongeMassacre/Content/StarterContent/Props/SM_Chair.glb",
+      "xf": {
+        "pos": [
+          -2.1,
+          0.32,
+          1.05
+        ],
+        "rot": [
+          0,
+          -0.23768537,
+          0,
+          -0.9713422
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "StaticMeshComponent0",
+      "actor": "Chair_15",
+      "visible": true,
+      "mesh": "/SpongeMassacre/Content/StarterContent/Props/SM_Chair.glb",
+      "xf": {
+        "pos": [
+          -2.1499999,
+          0.32,
+          -1.1999999
+        ],
+        "rot": [
+          0,
+          0.5280669,
+          0,
+          -0.8492028
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "StaticMeshComponent0",
+      "actor": "Floor",
+      "visible": true,
+      "mesh": "/SpongeMassacre/Content/StarterContent/Architecture/Floor_400x400.glb",
+      "xf": {
+        "pos": [
+          0,
+          0.32,
+          -2
+        ],
+        "rot": [
+          0,
+          0,
+          0,
+          -1
+        ],
+        "scale": [
+          1,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "name": "StaticMeshComponent0",
+      "actor": "Statue",
+      "visible": true,
+      "mesh": "/SpongeMassacre/Content/StarterContent/Props/SM_Statue.glb",
+      "xf": {
+        "pos": [
+          -1.81,
+          1.02,
+          0.01
+        ],
+        "rot": [
+          0,
+          -0.9961946,
+          0,
+          -0.08715651
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      }
+    }
+  ],
+  "lights": [
+    {
+      "name": "LightComponent0",
+      "actor": "LightSource",
+      "kind": "DirectionalLight",
+      "xf": {
+        "pos": [
+          4,
+          2.52,
+          2.7
+        ],
+        "rot": [
+          0.2118881,
+          -0.7069741,
+          0.41268766,
+          -0.53383505
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "name": "WorldSettings_1",
+      "label": null,
+      "cls": "WorldSettings",
+      "clsPath": "/Script/Engine.WorldSettings",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "bEnableNavigationSystem": "False",
+        "NavigationSystemConfig": "NavigationSystemConfig\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.WorldSettings_1.NavigationSystemConfig_0\u0027",
+        "BookmarkArray": "ObjectProperty[10]"
+      }
+    },
+    {
+      "name": "LightSource",
+      "label": null,
+      "cls": "DirectionalLight",
+      "clsPath": "/Script/Engine.DirectionalLight",
+      "pos": [
+        4,
+        2.52,
+        2.7
+      ],
+      "rot": [
+        0.2118881,
+        -0.7069741,
+        0.41268766,
+        -0.53383505
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "LightComponent": "DirectionalLightComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.LightSource.LightComponent0\u0027"
+      }
+    },
+    {
+      "name": "PlayerStart",
+      "label": null,
+      "cls": "PlayerStart",
+      "clsPath": "/Script/Engine.PlayerStart",
+      "pos": [
+        1.65,
+        1.2400883,
+        0
+      ],
+      "rot": [
+        0,
+        1,
+        0,
+        -2.1020558E-06
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "CapsuleComponent": "CapsuleComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.PlayerStart.CollisionCapsule\u0027",
+        "GoodSprite": "0",
+        "BadSprite": "0"
+      }
+    },
+    {
+      "name": "InstancedFoliageActor_0",
+      "label": null,
+      "cls": "InstancedFoliageActor",
+      "clsPath": "/Script/Foliage.InstancedFoliageActor",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {}
+    },
+    {
+      "name": "AtmosphericFog_1",
+      "label": null,
+      "cls": "AtmosphericFog",
+      "clsPath": "/Script/Engine.AtmosphericFog",
+      "pos": [
+        4.8599997,
+        2.4099998,
+        -2.77
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "AtmosphericFogComponent": "AtmosphericFogComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.AtmosphericFog_1.AtmosphericFogComponent0\u0027"
+      }
+    },
+    {
+      "name": "Floor_14",
+      "label": null,
+      "cls": "StaticMeshActor",
+      "clsPath": "/Script/Engine.StaticMeshActor",
+      "pos": [
+        -4,
+        0.32,
+        -2
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        1,
+        2,
+        1
+      ],
+      "props": {
+        "StaticMeshComponent": "StaticMeshComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.Floor_14.StaticMeshComponent0\u0027"
+      }
+    },
+    {
+      "name": "Table",
+      "label": null,
+      "cls": "StaticMeshActor",
+      "clsPath": "/Script/Engine.StaticMeshActor",
+      "pos": [
+        -1.8,
+        0.32,
+        0
+      ],
+      "rot": [
+        -0,
+        -0.9063083,
+        0,
+        -0.42261717
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "StaticMeshComponent": "StaticMeshComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.Table.StaticMeshComponent0\u0027"
+      }
+    },
+    {
+      "name": "Chair",
+      "label": null,
+      "cls": "StaticMeshActor",
+      "clsPath": "/Script/Engine.StaticMeshActor",
+      "pos": [
+        -2.1,
+        0.32,
+        1.05
+      ],
+      "rot": [
+        0,
+        -0.23768537,
+        0,
+        -0.9713422
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "StaticMeshComponent": "StaticMeshComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.Chair.StaticMeshComponent0\u0027"
+      }
+    },
+    {
+      "name": "Chair_15",
+      "label": null,
+      "cls": "StaticMeshActor",
+      "clsPath": "/Script/Engine.StaticMeshActor",
+      "pos": [
+        -2.1499999,
+        0.32,
+        -1.1999999
+      ],
+      "rot": [
+        0,
+        0.5280669,
+        0,
+        -0.8492028
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "StaticMeshComponent": "StaticMeshComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.Chair_15.StaticMeshComponent0\u0027"
+      }
+    },
+    {
+      "name": "SphereReflectionCapture10",
+      "label": null,
+      "cls": "SphereReflectionCapture",
+      "clsPath": "/Script/Engine.SphereReflectionCapture",
+      "pos": [
+        1.4,
+        2.25,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "DrawCaptureRadius": "DrawSphereComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.SphereReflectionCapture10.DrawRadius1\u0027",
+        "CaptureComponent": "SphereReflectionCaptureComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.SphereReflectionCapture10.NewReflectionComponent\u0027"
+      }
+    },
+    {
+      "name": "GlobalPostProcessVolume",
+      "label": null,
+      "cls": "PostProcessVolume",
+      "clsPath": "/Script/Engine.PostProcessVolume",
+      "pos": [
+        3.6,
+        0,
+        0.099999994
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "Settings": "CUE4Parse.UE4.Assets.Objects.FStructFallback (FStructFallback)",
+        "bUnbound": "True",
+        "BrushType": "Brush_Add",
+        "Brush": "Model\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.GlobalPostProcessVolume.Model_10\u0027",
+        "BrushComponent": "BrushComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.GlobalPostProcessVolume.BrushComponent0\u0027",
+        "bHidden": "False",
+        "Layers": "NameProperty[1]"
+      }
+    },
+    {
+      "name": "Floor",
+      "label": null,
+      "cls": "StaticMeshActor",
+      "clsPath": "/Script/Engine.StaticMeshActor",
+      "pos": [
+        0,
+        0.32,
+        -2
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        1,
+        2,
+        1
+      ],
+      "props": {
+        "StaticMeshComponent": "StaticMeshComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.Floor.StaticMeshComponent0\u0027"
+      }
+    },
+    {
+      "name": "Statue",
+      "label": null,
+      "cls": "StaticMeshActor",
+      "clsPath": "/Script/Engine.StaticMeshActor",
+      "pos": [
+        -1.81,
+        1.02,
+        0.01
+      ],
+      "rot": [
+        0,
+        -0.9961946,
+        0,
+        -0.08715651
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "props": {
+        "StaticMeshComponent": "StaticMeshComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.Statue.StaticMeshComponent0\u0027"
+      }
+    },
+    {
+      "name": "Starter_Background_Cue_2",
+      "label": null,
+      "cls": "AmbientSound",
+      "clsPath": "/Script/Engine.AmbientSound",
+      "pos": [
+        2.1499999,
+        4,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "AudioComponent": "AudioComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.Starter_Background_Cue_2.AudioComponent0\u0027"
+      }
+    },
+    {
+      "name": "BP_Sky_Sphere_C_2",
+      "label": null,
+      "cls": "BP_Sky_Sphere_C",
+      "clsPath": "Engine/Content/EngineSky/BP_Sky_Sphere.BP_Sky_Sphere_C",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "SkySphereMesh": "StaticMeshComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.BP_Sky_Sphere_C_2.SkySphereMesh\u0027",
+        "Base": "SceneComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.BP_Sky_Sphere_C_2.Base\u0027",
+        "Sky material": "MaterialInstanceDynamic\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.BP_Sky_Sphere_C_2.SkySphereMesh.MaterialInstanceDynamic_0\u0027",
+        "Directional light actor": "DirectionalLight\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.LightSource\u0027",
+        "Sun height": "0.5305508",
+        "Sun brightness": "75",
+        "Cloud speed": "1.5",
+        "Cloud opacity": "1"
+      }
+    },
+    {
+      "name": "SkyLight_1",
+      "label": null,
+      "cls": "SkyLight",
+      "clsPath": "/Script/Engine.SkyLight",
+      "pos": [
+        -1.8,
+        3,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "LightComponent": "SkyLightComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.SkyLight_1.SkyLightComponent0\u0027"
+      }
+    },
+    {
+      "name": "SphereReflectionCapture_1",
+      "label": null,
+      "cls": "SphereReflectionCapture",
+      "clsPath": "/Script/Engine.SphereReflectionCapture",
+      "pos": [
+        -2.3,
+        2.3,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {
+        "DrawCaptureRadius": "DrawSphereComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.SphereReflectionCapture_1.DrawRadius1\u0027",
+        "CaptureComponent": "SphereReflectionCaptureComponent\u0027SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default:PersistentLevel.SphereReflectionCapture_1.NewReflectionComponent\u0027"
+      }
+    },
+    {
+      "name": "Minimal_Default_C_0",
+      "label": null,
+      "cls": "Minimal_Default_C",
+      "clsPath": "SpongeMassacre/Content/StarterContent/Maps/Minimal_Default.Minimal_Default_C",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0,
+        -1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "props": {}
+    }
+  ],
+  "boxes": [],
+  "landscapes": []
+}

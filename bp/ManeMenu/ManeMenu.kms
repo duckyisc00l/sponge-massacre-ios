@@ -1,0 +1,165 @@
+
+[Import("/Script/UMG")]
+public class UserWidget {
+    [UnknownSignature, FinalFunction] public sealed void AddToViewport();
+}
+
+[Import("/Script/UMG")]
+public class WidgetBlueprintLibrary {
+    [UnknownSignature, FinalFunction] public sealed void Create();
+}
+
+[Import("/Script/UMG")]
+public WidgetBlueprintLibrary Default__WidgetBlueprintLibrary;
+
+[Import("/Script/UMG")]
+public class WidgetBlueprintGeneratedClass : UserWidget {}
+
+
+[Import("/Script/NavigationSystem")]
+public class NavigationSystemModuleConfig {}
+
+[Import("/Script/NavigationSystem")]
+public NavigationSystemModuleConfig Default__NavigationSystemModuleConfig;
+
+
+[Import("/Script/Engine")]
+public class Default__BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class Actor {
+    [UnknownSignature] public  void ReceiveBeginPlay();
+}
+
+[Import("/Script/Engine")]
+public class BlueprintGeneratedClass {}
+
+[Import("/Script/Engine")]
+public class GameplayStatics {
+    [UnknownSignature, FinalFunction] public sealed void PlaySound2D();
+}
+
+[Import("/Script/Engine")]
+public class Level {}
+
+[Import("/Script/Engine")]
+public class LevelScriptActor {}
+
+[Import("/Script/Engine")]
+public class Model {}
+
+[Import("/Script/Engine")]
+public class World {}
+
+[Import("/Script/Engine")]
+public class WorldSettings {}
+
+[Import("/Script/Engine")]
+public GameplayStatics Default__GameplayStatics;
+
+[Import("/Script/Engine")]
+public Level Default__Level;
+
+[Import("/Script/Engine")]
+public LevelScriptActor Default__LevelScriptActor;
+
+[Import("/Script/Engine")]
+public Model Default__Model;
+
+[Import("/Script/Engine")]
+public ScriptStruct PointerToUberGraphFrame;
+
+[Import("/Script/Engine")]
+public World Default__World;
+
+[Import("/Script/Engine")]
+public WorldSettings Default__WorldSettings;
+
+[Import("/Script/Engine")]
+public class SceneComponent {}
+
+[Import("/Script/Engine")]
+public class SoundWave {}
+
+
+[Import("/Script/CoreUObject")]
+public class Function {}
+
+[Import("/Script/CoreUObject")]
+public class Object {}
+
+[Import("/Script/CoreUObject")]
+Function Default__Function;
+
+[Import("/Script/CoreUObject")]
+public class Class {}
+
+[Import("/Script/CoreUObject")]
+public class Package {}
+
+[Import("/Script/CoreUObject")]
+public class ScriptStruct {}
+
+[Import("/Script/CoreUObject")]
+public class IntProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ObjectProperty {}
+
+[Import("/Script/CoreUObject")]
+public class StructProperty {}
+
+
+[Import("/Game/Sound/ManeMenuMUsic/SpongeBob_Production_Music_House_of_Horror")]
+public SoundWave SpongeBob_Production_Music_House_of_Horror;
+
+
+[Import("/Game/ManeMenu/Widgets/ManeMenu_Widget")]
+public ManeMenu_Widget_C Default__ManeMenu_Widget_C;
+
+[Import("/Game/ManeMenu/Widgets/ManeMenu_Widget")]
+public WidgetBlueprintGeneratedClass ManeMenu_Widget_C;
+
+
+[Import("/Game/ManeMenu/GameMode/ManeMenuGameMode")]
+public class ManeMenuGameMode_C {
+    public SceneComponent SceneComponent_2__5855A37F;
+}
+
+[Import("/Game/ManeMenu/GameMode/ManeMenuGameMode")]
+public ManeMenuGameMode_C Default__ManeMenuGameMode_C;
+
+
+[Config, Parsed, NotPlaceable, ReplicationDataIsSetUp, CompiledFromBlueprint, HasInstancedReference]
+class ManeMenu_C : LevelScriptActor {
+    [Transient, DuplicateTransient] Struct<PointerToUberGraphFrame> UberGraphFrame;
+    [UbergraphFunction]
+    sealed void ExecuteUbergraph_ManeMenu([BlueprintVisible, BlueprintReadOnly] int EntryPoint) {
+        // Locals
+        [InstancedReference] Object<ManeMenu_Widget_C> CallFunc_Create_ReturnValue;
+
+        // Block 1
+        goto EntryPoint;
+
+        // Block 2
+        ExecuteUbergraph_ManeMenu_10: Default__GameplayStatics.PlaySound2D(this, SpongeBob_Production_Music_House_of_Horror, 1f, 1f, 0f, EX_NoObject(), EX_NoObject(), true);
+        return;
+
+        // Block 3
+        ExecuteUbergraph_ManeMenu_75_ReceiveBeginPlay: EX_LetObj(CallFunc_Create_ReturnValue,Default__WidgetBlueprintLibrary.Create(this, ManeMenu_Widget_C, EX_NoObject()));
+        CallFunc_Create_ReturnValue.AddToViewport(0);
+        goto ExecuteUbergraph_ManeMenu_10;
+
+        // Block 4
+        ExecuteUbergraph_ManeMenu_170:
+
+    }
+
+    [Event, BlueprintEvent]
+    protected override void ReceiveBeginPlay() {
+        // Block 1
+        this.ExecuteUbergraph_ManeMenu(ExecuteUbergraph_ManeMenu_75_ReceiveBeginPlay);
+
+    }
+
+}

@@ -1,0 +1,217 @@
+
+[Import("/Script/UMG")]
+public Button Default__Button;
+
+[Import("/Script/UMG")]
+public ButtonSlot Default__ButtonSlot;
+
+[Import("/Script/UMG")]
+public CanvasPanel Default__CanvasPanel;
+
+[Import("/Script/UMG")]
+public CanvasPanelSlot Default__CanvasPanelSlot;
+
+[Import("/Script/UMG")]
+public class Button {}
+
+[Import("/Script/UMG")]
+public class ButtonSlot {}
+
+[Import("/Script/UMG")]
+public class CanvasPanel {}
+
+[Import("/Script/UMG")]
+public class CanvasPanelSlot {}
+
+[Import("/Script/UMG")]
+public class Image {}
+
+[Import("/Script/UMG")]
+public class MovieScene2DTransformSection {}
+
+[Import("/Script/UMG")]
+public class MovieScene2DTransformTrack {}
+
+[Import("/Script/UMG")]
+public class TextBlock {}
+
+[Import("/Script/UMG")]
+public class UMGSequencePlayer {}
+
+[Import("/Script/UMG")]
+public class UserWidget {
+    [UnknownSignature, FinalFunction] public sealed void PlayAnimation();
+}
+
+[Import("/Script/UMG")]
+public class WidgetAnimation {}
+
+[Import("/Script/UMG")]
+public class WidgetBlueprintGeneratedClass {}
+
+[Import("/Script/UMG")]
+public class WidgetTree {}
+
+[Import("/Script/UMG")]
+public Image Default__Image;
+
+[Import("/Script/UMG")]
+public class Default__MovieScene2DTransformSection {
+    public MovieSceneBuiltInEasingFunction EaseInFunction;
+    public MovieSceneBuiltInEasingFunction EaseOutFunction;
+}
+
+[Import("/Script/UMG")]
+public MovieScene2DTransformTrack Default__MovieScene2DTransformTrack;
+
+[Import("/Script/UMG")]
+public TextBlock Default__TextBlock;
+
+[Import("/Script/UMG")]
+public UserWidget Default__UserWidget;
+
+[Import("/Script/UMG")]
+public WidgetAnimation Default__WidgetAnimation;
+
+[Import("/Script/UMG")]
+public WidgetBlueprintGeneratedClass Default__WidgetBlueprintGeneratedClass;
+
+[Import("/Script/UMG")]
+public WidgetTree Default__WidgetTree;
+
+
+[Import("/Script/MovieScene")]
+public class MovieScene {}
+
+[Import("/Script/MovieScene")]
+public class MovieSceneBuiltInEasingFunction {}
+
+[Import("/Script/MovieScene")]
+public class MovieSceneCompiledData {}
+
+[Import("/Script/MovieScene")]
+public MovieScene Default__MovieScene;
+
+[Import("/Script/MovieScene")]
+public MovieSceneCompiledData Default__MovieSceneCompiledData;
+
+
+[Import("/Script/Engine")]
+public class ComponentDelegateBinding {}
+
+[Import("/Script/Engine")]
+public static class GameplayStatics {
+    [UnknownSignature, MathFunction] public static sealed void OpenLevel();
+    [UnknownSignature, FinalFunction] public sealed void PlaySound2D();
+}
+
+[Import("/Script/Engine")]
+public ComponentDelegateBinding Default__ComponentDelegateBinding;
+
+[Import("/Script/Engine")]
+public GameplayStatics Default__GameplayStatics;
+
+[Import("/Script/Engine")]
+public ScriptStruct PointerToUberGraphFrame;
+
+[Import("/Script/Engine")]
+public class Font {}
+
+[Import("/Script/Engine")]
+public class SoundWave {}
+
+
+[Import("/Script/CoreUObject")]
+public class Function {}
+
+[Import("/Script/CoreUObject")]
+public class Object {}
+
+[Import("/Script/CoreUObject")]
+Function Default__Function;
+
+[Import("/Script/CoreUObject")]
+public class Class {}
+
+[Import("/Script/CoreUObject")]
+public class Package {}
+
+[Import("/Script/CoreUObject")]
+public class ScriptStruct {}
+
+[Import("/Script/CoreUObject")]
+public class IntProperty {}
+
+[Import("/Script/CoreUObject")]
+public class ObjectProperty {}
+
+[Import("/Script/CoreUObject")]
+public class StructProperty {}
+
+
+[Import("/Game/Sound/ManeMenu/ButtonClick")]
+public SoundWave ButtonClick;
+
+
+[Import("/Game/Fonts/KrabbyPatty/Krabby_Patty_Font")]
+public Font Krabby_Patty_Font;
+
+
+[Parsed, ReplicationDataIsSetUp, EditInlineNew, CompiledFromBlueprint, DefaultToInstanced, HasInstancedReference]
+class Controlls_Widget_C : UserWidget {
+    [Transient, DuplicateTransient] Struct<PointerToUberGraphFrame> UberGraphFrame;
+    [BlueprintVisible, BlueprintReadOnly, Transient, RepSkip] Object<WidgetAnimation> StartPop;
+    [BlueprintVisible, ExportObject, InstancedReference, RepSkip, PersistentInstance] Object<Image> Image_0;
+    [BlueprintVisible, ExportObject, InstancedReference, RepSkip, PersistentInstance] Object<Button> StartButton;
+    [UbergraphFunction]
+    sealed void ExecuteUbergraph_Controlls_Widget([BlueprintVisible, BlueprintReadOnly] int EntryPoint) {
+        // Locals
+        Object<UMGSequencePlayer> CallFunc_PlayAnimation_ReturnValue;
+        Object<UMGSequencePlayer> CallFunc_PlayAnimation_ReturnValue_1;
+
+        // Block 1
+        goto EntryPoint;
+
+        // Block 2
+        ExecuteUbergraph_Controlls_Widget_10: Default__GameplayStatics.PlaySound2D(this, ButtonClick, 1f, 1f, 0f, EX_NoObject(), EX_NoObject(), true);
+        return;
+
+        // Block 3
+        ExecuteUbergraph_Controlls_Widget_75_BndEvt__StartButton_K2Node_ComponentBoundEvent_0_OnButtonHoverEvent__DelegateSignature: EX_LetObj(CallFunc_PlayAnimation_ReturnValue,this.PlayAnimation(this.StartPop, 0f, 1, (byte)(0), 1f, false));
+        return;
+
+        // Block 4
+        ExecuteUbergraph_Controlls_Widget_127_BndEvt__StartButton_K2Node_ComponentBoundEvent_1_OnButtonHoverEvent__DelegateSignature: EX_LetObj(CallFunc_PlayAnimation_ReturnValue_1,this.PlayAnimation(this.StartPop, 0f, 1, (byte)(1), 1f, false));
+        return;
+
+        // Block 5
+        ExecuteUbergraph_Controlls_Widget_179_BndEvt__StartButton_K2Node_ComponentBoundEvent_2_OnButtonClickedEvent__DelegateSignature: GameplayStatics.OpenLevel(this, EX_NameConst("FirstPersonExampleMap"), true, "");
+        goto ExecuteUbergraph_Controlls_Widget_10;
+
+        // Block 6
+        ExecuteUbergraph_Controlls_Widget_211:
+
+    }
+
+    [BlueprintEvent]
+    void BndEvt__StartButton_K2Node_ComponentBoundEvent_2_OnButtonClickedEvent__DelegateSignature() {
+        // Block 1
+        this.ExecuteUbergraph_Controlls_Widget(ExecuteUbergraph_Controlls_Widget_179_BndEvt__StartButton_K2Node_ComponentBoundEvent_2_OnButtonClickedEvent__DelegateSignature);
+
+    }
+
+    [BlueprintEvent]
+    void BndEvt__StartButton_K2Node_ComponentBoundEvent_1_OnButtonHoverEvent__DelegateSignature() {
+        // Block 1
+        this.ExecuteUbergraph_Controlls_Widget(ExecuteUbergraph_Controlls_Widget_127_BndEvt__StartButton_K2Node_ComponentBoundEvent_1_OnButtonHoverEvent__DelegateSignature);
+
+    }
+
+    [BlueprintEvent]
+    void BndEvt__StartButton_K2Node_ComponentBoundEvent_0_OnButtonHoverEvent__DelegateSignature() {
+        // Block 1
+        this.ExecuteUbergraph_Controlls_Widget(ExecuteUbergraph_Controlls_Widget_75_BndEvt__StartButton_K2Node_ComponentBoundEvent_0_OnButtonHoverEvent__DelegateSignature);
+
+    }
+
+}
