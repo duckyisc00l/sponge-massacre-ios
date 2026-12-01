@@ -355,7 +355,7 @@ func _ai(a, dt):
 	if a["sees"] and not locked:
 		var flat = Vector3(to_p.x, 0, to_p.z)
 		if flat.length() > 0.1:
-			b.rotation.y = atan2(flat.x, flat.z) - PI / 2   # meshes face +X like in Unreal
+			b.rotation.y = atan2(flat.x, flat.z) + PI / 2   # face the player (checked in the lab screenshots)
 			var v = flat.normalized() * AI_SPEED
 			b.velocity.x = v.x; b.velocity.z = v.z
 	else:
@@ -373,7 +373,7 @@ func _caught(a):   # SpongeBobJumpdcare sequence, 3 s, EndingDead
 	var b: CharacterBody3D = a["body"]
 	var fwd = -cam.global_transform.basis.z; fwd.y = 0; fwd = fwd.normalized()
 	b.global_position = player.global_position + fwd * 0.9
-	b.rotation.y = atan2(-fwd.x, -fwd.z) - PI / 2   # face the player (meshes face +X)
+	b.rotation.y = atan2(-fwd.x, -fwd.z) + PI / 2   # face the player
 	_play2d("Sound/Laugh/SpongeBobLaughing_LOUD"); shake = 3.0
 	await get_tree().create_timer(3.0).timeout
 	main.end_game(1)
