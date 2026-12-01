@@ -50,6 +50,9 @@ static string Owner(string m) { var i = m.IndexOf("/_Generated_/", StringCompari
 var levelOut = new Dictionary<string, (List<object> placed, List<object> lights, int actors, int cells)>();
 
 var meshes = new Dictionary<string, UStaticMesh>(StringComparer.OrdinalIgnoreCase);
+var actorLists = new Dictionary<string, List<object>>();
+var landscapes = new List<CUE4Parse.UE4.Assets.Exports.Actor.ALandscapeProxy>();
+var landscapePlaced = new List<object>();
 Directory.CreateDirectory(Path.Combine(outDir, "levels"));
 foreach (var map in maps)
 {
@@ -116,6 +119,46 @@ foreach (var map in maps)
         try { foreach (var a in new WorldDto(sl.World).Actors) if (a.RootComponent is { } r) Walk(r, FTransform.Identity); }
         catch (Exception e) { summary.Add($"  streaming level {sl.World.Name}: {e.Message}"); }
     }
+    // every actor with its class, world transform and saved settings (for rebuilding gameplay), and landscapes
+    try
+    {
+        var lvl = world.PersistentLevel.Load<CUE4Parse.UE4.Objects.Engine.ULevel>();
+        var acts = new List<object>();
+        foreach (var ptr in lvl!.Actors)
+        {
+            if (ptr == null || !ptr.TryLoad<UObject>(out var a)) continue;
+            var t = FTransform.Identity;
+            if (a.GetOrDefault<CUE4Parse.UE4.Objects.UObject.FPackageIndex?>("RootComponent") is { } rc && rc.TryLoad<CUE4Parse.UE4.Assets.Exports.Component.USceneComponent>(out var sc))
+                try { t = sc.GetAbsoluteTransform(); } catch { t = sc.GetRelativeTransform(); }
+            var props = new Dictionary<string, string>();
+            foreach (var pt in a.Properties.Take(60))
+            {
+                var name = pt.Name.Text;
+                if (name is "RootComponent" or "BlueprintCreatedComponents" or "InstanceComponents" or "ActorLabel" or "LandscapeComponents" or "CollisionComponents") continue;
+                string v; try { v = pt.Tag?.GenericValue?.ToString() ?? ""; } catch { v = "?"; }
+                if (v.Length > 300) v = v[..300];
+                props[name] = v;
+            }
+            acts.Add(new
+            {
+                name = a.Name,
+                label = (a as CUE4Parse.UE4.Assets.Exports.Actor.AActor)?.ActorLabel,
+                cls = a.ExportType,
+                clsPath = a.Class?.GetPathName(),
+                pos = V(Gltf.SwapYZ(t.Translation * 0.01f)),
+                rot = Q(Gltf.SwapYZ(t.Rotation)),
+                scale = V(Gltf.SwapYZ(t.Scale3D)),
+                props,
+            });
+            if (a is CUE4Parse.UE4.Assets.Exports.Actor.ALandscapeProxy lp)
+            {
+                landscapes.Add(lp);
+                landscapePlaced.Add(new { map = key, path = lp.GetPathName(), pos = V(Gltf.SwapYZ(t.Translation * 0.01f)), rot = Q(Gltf.SwapYZ(t.Rotation)), scale = V(Gltf.SwapYZ(t.Scale3D)) });
+            }
+        }
+        actorLists[key] = acts;
+    }
+    catch (Exception e) { summary.Add($"{map}: actor list failed: {e.Message}"); }
     summary.Add($"{map}: {dto.Actors.Count} actors, {dto.StreamingLevels.Count} streaming levels, placed so far for {Path.GetFileName(key)}: {placed.Count} meshes, {lights.Count} lights; components {string.Join(" ", kinds.OrderByDescending(k => k.Value).Take(8).Select(k => $"{k.Key.Replace("ComponentDto", "")}={k.Value}"))}");
 }
 
@@ -141,10 +184,12 @@ foreach (var m in meshes.Values.Where(m => m.RenderData?.LODs is null).Take(1))
 // export every used mesh as glTF (textures decoded, ETC1 included)
 var session = new ExportSession { MaxDegreeOfParallelism = Environment.ProcessorCount };
 foreach (var m in meshes.Values) session.Add(m);
+foreach (var l in landscapes) session.Add(l);
 var results = await session.RunAsync(Path.Combine(outDir, "meshes"), new ExportOptions(meshFormat: EMeshFormat.Gltf2, textureFormat: ETextureFormat.Png));
 summary.Add($"meshes exported: {results.Count(r => r.Success)} of {meshes.Count}");
 foreach (var r in results.Where(r => !r.Success).Take(15)) summary.Add($"  failed {r.ObjectPath}: {r.Error?.Message}");
 foreach (var r in results.Where(r => r.Success).Take(5)) summary.Add($"  ok {r.ObjectPath} -> {string.Join(", ", r.DiskFilePaths ?? [])}");
+foreach (var r in results.Where(r => r.ObjectPath.Contains("Landscape", StringComparison.OrdinalIgnoreCase))) summary.Add($"  landscape {r.Success} {r.ObjectPath} -> {string.Join(", ", r.DiskFilePaths ?? [])} {r.Error?.Message}");
 var meshDir = Path.Combine(outDir, "meshes");
 var written = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 foreach (var r in results.Where(r => r.Success))
@@ -154,7 +199,7 @@ foreach (var (map, lo) in levelOut)
 {
     var fixedMeshes = lo.placed.Select(o => { var d = JsonSerializer.SerializeToNode(o)!.AsObject(); var m = (string)d["mesh"]!; if (written.TryGetValue(m, out var w)) d["mesh"] = w; return d; }).ToList();
     await File.WriteAllTextAsync(Path.Combine(outDir, "levels", Path.GetFileNameWithoutExtension(map) + ".json"),
-        JsonSerializer.Serialize(new { map, actors = lo.actors, cells = lo.cells, meshes = fixedMeshes, lights = lo.lights }, new JsonSerializerOptions { WriteIndented = true }));
+        JsonSerializer.Serialize(new { map, actors = lo.actors, cells = lo.cells, meshes = fixedMeshes, lights = lo.lights, objects = actorLists.GetValueOrDefault(map) ?? new List<object>(), landscapes = landscapePlaced.Where(x => JsonSerializer.SerializeToNode(x)!.AsObject()["map"]!.ToString() == map).ToList() }, new JsonSerializerOptions { WriteIndented = true }));
     summary.Add($"level {map}: {lo.actors} actors in {lo.cells} World Partition cells + main, {lo.placed.Count} placed meshes, {lo.lights.Count} lights");
 }
 // every texture of the game as PNG (CUE4Parse decodes Android's ETC1/ETC2; UE Viewer writes those as empty .tga)
