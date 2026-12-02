@@ -611,7 +611,12 @@ static List<object?> Mats(CUE4Parse.UE4.Objects.UObject.FPackageIndex?[]? over, 
     return res;
 }
 static string MeshFile(UStaticMesh m) => MeshFileOf(m.GetPathName());
-static string MeshFileOf(string objectPath) => objectPath.Split('.')[0] + ".glb";
+// one package can hold several meshes (Plankton's eye, antenna and front): key each by package + its own name
+static string MeshFileOf(string objectPath)
+{
+    var parts = objectPath.Split('.'); var pkg = parts[0]; var name = parts.Length > 1 ? parts[^1].Split(':')[0] : "";
+    return (name == "" || pkg.EndsWith("/" + name) ? pkg : pkg + "/" + name) + ".glb";
+}
 static float[] V(FVector v) => [v.X, v.Y, v.Z];
 static float[] Q(FQuat q) => [q.X, q.Y, q.Z, q.W];
 
