@@ -110,7 +110,7 @@ func _player():
 	player.global_position = _v(o["pos"])
 	var fwd = Basis(_q(o["rot"])) * Vector3(1, 0, 0)    # UE actors face +X
 	player.rotation.y = atan2(-fwd.x, -fwd.z)
-	cam = Camera3D.new(); cam.position = Vector3(0, EYE, 0); cam.fov = 90.0; cam.near = 0.05; cam.far = 300.0
+	cam = Camera3D.new(); cam.position = Vector3(0, EYE, 0); cam.keep_aspect = Camera3D.KEEP_WIDTH; cam.fov = 90.0; cam.near = 0.05; cam.far = 300.0   # Unreal: 90 degrees across
 	player.add_child(cam); cam.current = true
 	flashlight = SpotLight3D.new(); flashlight.spot_range = 25.0; flashlight.spot_angle = 28.0; flashlight.light_energy = 6.0
 	flashlight.shadow_enabled = true; flashlight.position = Vector3(0.15, -0.1, 0); flashlight.visible = false
@@ -156,10 +156,10 @@ func _player():
 			if sz.x > sz.z: holder.rotation.y = PI / 2
 			holder.scale = Vector3.ONE * scale_fix
 		var centre = holder.transform * box.get_center()
-		holder.position = Vector3(0.2, -0.24, -0.42) - centre
+		holder.position = Vector3(0.2, -0.13, -0.42) - centre
 		# held like the original: bottom right, the barrel angled in towards the middle of the screen
 		var turn = Basis(Vector3.UP, deg_to_rad(10.0)) * Basis(Vector3.RIGHT, deg_to_rad(4.0))
-		holder.transform = Transform3D(turn, Vector3(0.2, -0.24, -0.42)) * Transform3D(Basis.IDENTITY, -Vector3(0.2, -0.24, -0.42)) * holder.transform
+		holder.transform = Transform3D(turn, Vector3(0.2, -0.13, -0.42)) * Transform3D(Basis.IDENTITY, -Vector3(0.2, -0.13, -0.42)) * holder.transform
 		print("SHOT gun: size %s, scale %.2f" % [sz, scale_fix])
 	if gun.get_child_count() == 0:   # fallback position if the pistol parts are missing
 		var b = MeshInstance3D.new(); var bm = BoxMesh.new(); bm.size = Vector3(0.05, 0.1, 0.22); b.mesh = bm
