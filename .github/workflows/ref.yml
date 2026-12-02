@@ -2,6 +2,8 @@ name: ref
 # Downloads the screenshots shown on the games' public store pages, to compare the rebuild against (temporary release, deleted after use)
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   ref:
     runs-on: ubuntu-latest
@@ -24,4 +26,4 @@ jobs:
       - name: Upload
         run: |
           cd ref; gh release delete ref-shots -y -R "$GITHUB_REPOSITORY" 2>/dev/null || true
-          gh release create ref-shots -R "$GITHUB_REPOSITORY" --title ref-shots --notes "temporary" $(ls | grep -vE '\.html$') 
+          gh release create ref-shots -R "$GITHUB_REPOSITORY" --title ref-shots --notes "temporary" $(ls | grep -E '\.(png|jpg|jpeg)$') 
