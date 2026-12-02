@@ -614,7 +614,7 @@ static List<object?> Mats(CUE4Parse.UE4.Objects.UObject.FPackageIndex?[]? over, 
             if (m.TryGetValue(out CUE4Parse.UE4.Assets.Objects.FStructFallback ced2, "CachedExpressionData")
                 && ced2.TryGetValue(out CUE4Parse.UE4.Assets.Objects.FStructFallback pars2, "Parameters")
                 && pars2.TryGetValue(out float[] svals, "ScalarValues"))
-                for (var i = 0; i < svals.Length; i++) scal.TryAdd($"#{i}", svals[i]);
+                for (var si = 0; si < svals.Length; si++) scal.TryAdd($"#{si}", svals[si]);
         }
         catch { }
         res.Add(new { name = m.Name, tex = tex?.Split('.')[0], col, sc = scal.Count > 0 ? scal : null, parent = (m as CUE4Parse.UE4.Assets.Exports.Material.UMaterialInstance)?.Parent?.Name });
