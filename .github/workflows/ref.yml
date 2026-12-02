@@ -1,0 +1,27 @@
+name: ref
+# Downloads the screenshots shown on the games' public store pages, to compare the rebuild against (temporary release, deleted after use)
+on:
+  workflow_dispatch:
+jobs:
+  ref:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch store-page screenshots
+        run: |
+          mkdir -p ref; cd ref
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
+          for page in "sm|https://triple-dev.itch.io/sponge-massacre" "sbma|https://primal-games.itch.io/spongebobs-meth-addiction" "smfh|https://filehippo.com/download_sponge-massacre/"; do
+            n=${page%%|*}; u=${page#*|}
+            curl -sL -A "$UA" "$u" -o $n.html || true
+            echo "== $n $(wc -c < $n.html)"
+            grep -oE 'https://[a-z0-9./_-]*(img\.itch\.zone|filehippo)[^"'"'"' )]*\.(png|jpg|jpeg|gif|webp)' $n.html | sort -u > $n.urls || true
+            cat $n.urls | head -40
+            i=0; while read -r im; do i=$((i+1)); curl -sL -A "$UA" "$im" -o "${n}_$(printf %02d $i).${im##*.}" || true; done < $n.urls
+          done
+          ls -la
+      - name: Upload
+        run: |
+          cd ref; gh release delete ref-shots -y -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh release create ref-shots -R "$GITHUB_REPOSITORY" --title ref-shots --notes "temporary" $(ls | grep -vE '\.html$') 
