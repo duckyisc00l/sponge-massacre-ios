@@ -16,7 +16,7 @@ jobs:
             n=${page%%|*}; u=${page#*|}
             curl -sL -A "$UA" "$u" -o $n.html || true
             echo "== $n $(wc -c < $n.html)"
-            grep -oE 'https://[a-z0-9./_-]*(img\.itch\.zone|filehippo)[^"'"'"' )]*\.(png|jpg|jpeg|gif|webp)' $n.html | sort -u > $n.urls || true
+            grep -oE 'https://[a-z0-9./_-]*(img\.itch\.zone|filehippo)[^"'"'"' )]*\.(png|jpg|jpeg|gif|webp)' $n.html | grep -E '/original/|filehippo' | grep -v '35x35' | sort -u > $n.urls || true
             cat $n.urls | head -40
             i=0; while read -r im; do i=$((i+1)); curl -sL -A "$UA" "$im" -o "${n}_$(printf %02d $i).${im##*.}" || true; done < $n.urls
           done
