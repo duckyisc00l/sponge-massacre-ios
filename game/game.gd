@@ -19,6 +19,7 @@ var level: Node3D
 var objs := {}                 # actor name -> object entry from level.json
 var player: CharacterBody3D
 var cam: Camera3D
+const FLASH := 3.0
 var gun: Node3D
 var flashlight: SpotLight3D
 var touch                      # touch.gd overlay
@@ -112,7 +113,7 @@ func _player():
 	player.rotation.y = atan2(-fwd.x, -fwd.z)
 	cam = Camera3D.new(); cam.position = Vector3(0, EYE, 0); cam.keep_aspect = Camera3D.KEEP_WIDTH; cam.fov = 90.0; cam.near = 0.05; cam.far = 300.0   # Unreal: 90 degrees across
 	player.add_child(cam); cam.current = true
-	flashlight = SpotLight3D.new(); flashlight.spot_range = 25.0; flashlight.spot_angle = 28.0; flashlight.light_energy = 6.0
+	flashlight = SpotLight3D.new(); flashlight.spot_range = 25.0; flashlight.spot_angle = 44.0; flashlight.spot_angle_attenuation = 2.0; flashlight.light_energy = FLASH   # the BP FlashLight: 44-degree cone, no inner cone (soft from the middle out)
 	flashlight.shadow_enabled = true; flashlight.position = Vector3(0.15, -0.1, 0); flashlight.visible = false
 	cam.add_child(flashlight)
 	# the character's own pistol (Beretta parts placed with the player in the level) goes into the view
@@ -157,8 +158,8 @@ func _player():
 			holder.scale = Vector3.ONE * scale_fix
 		var centre = holder.transform * box.get_center()
 		holder.position = Vector3(0.13, -0.1, -0.42) - centre
-		# held like the original: bottom right, the barrel angled in towards the middle of the screen
-		var turn = Basis(Vector3.UP, deg_to_rad(10.0)) * Basis(Vector3.RIGHT, deg_to_rad(4.0))
+		# held like the original: bottom right, barrel pointing into the screen, angled in towards the middle
+		var turn = Basis(Vector3.UP, deg_to_rad(10.0)) * Basis(Vector3.RIGHT, -PI / 2)
 		holder.transform = Transform3D(turn, Vector3(0.13, -0.1, -0.42)) * Transform3D(Basis.IDENTITY, -Vector3(0.13, -0.1, -0.42)) * holder.transform
 		print("SHOT gun: size %s, scale %.2f" % [sz, scale_fix])
 	if gun.get_child_count() == 0:   # fallback position if the pistol parts are missing
@@ -264,7 +265,7 @@ func _end_cutscene():   # EndCutScene (12 s): you watch SpongeBob in his secret 
 	if bv: bv.collision_layer = 1
 	await get_tree().create_timer(3.0).timeout
 	main.fade(false, 1.0)
-	locked = false; flashlight.light_energy = 6.0
+	locked = false; flashlight.light_energy = FLASH
 
 func _ending2():
 	locked = true
