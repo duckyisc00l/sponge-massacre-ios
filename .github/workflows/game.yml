@@ -170,6 +170,8 @@ jobs:
           run tour-house3 LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_GOD=1 LAB_TOUR="-134,74,-66,102,8,houseC"
           run tour-house4 LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_GOD=1 LAB_TOUR="-134,106,-66,132,8,houseD"
           run tour-outside LAB_AUTOSTART=1 LAB_GOD=1 LAB_TOUR="-40,-45,30,40,10,out"
+          run ref3 LAB_AUTOSTART=1 LAB_AT="-77.5,1.96,88,216" LAB_LIGHT=1 LAB_LOOK="216,-12" LAB_SHOTS="4:ref3,4.5:ref3b"
+          run ref3w LAB_AUTOSTART=1 LAB_AT="-77.5,1.96,88,186" LAB_LIGHT=1 LAB_LOOK="186,-5" LAB_SHOTS="4:ref3w"
           run jump LAB_AUTOSTART=1 LAB_INSIDE=1 LAB_JUMP=4 LAB_SHOTS="4.2:jump,5.2:jump-after"
           run top-outside LAB_AUTOSTART=1 LAB_TOP="-5,0,40" LAB_SHOTS="4:top-outside"
           run top-house LAB_AUTOSTART=1 LAB_TOP="-90,50,190" LAB_SHOTS="4:top-house"
