@@ -104,16 +104,23 @@ func _init():
 		print("LANDSCAPE: %s aabb %s scale %s -> world %s" % [found, aabb, s, land.transform * aabb])
 	# BSP brush geometry: the house's walls, floors and ceilings
 	var bsp_root = Node3D.new(); bsp_root.name = "A_BSP"; root.add_child(bsp_root); bsp_root.owner = root
-	var tris := 0
+	var tris := 0; var bsp_flipped := 0
 	for g in data.get("bsp", []):
 		var p: Array = g["p"]; var uv: Array = g["uv"]; var nn: Array = g["n"]; var luv: Array = g.get("luv", [])
 		if p.size() < 9: continue
 		var st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for i in range(p.size() / 3):
-			st.set_normal(Vector3(nn[i * 3], nn[i * 3 + 1], nn[i * 3 + 2]))
-			st.set_uv(Vector2(uv[i * 2], uv[i * 2 + 1]))
-			if luv.size() > i * 2 + 1: st.set_uv2(Vector2(luv[i * 2], luv[i * 2 + 1]))
-			st.add_vertex(Vector3(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]))
+		# Godot's front faces wind clockwise; the axis swap from Unreal can leave a face wound backwards, and a
+		# double-sided face seen from its "back" gets its normal flipped (lit from the wrong side: black ceilings)
+		for t0 in range(0, p.size() / 3 - 2, 3):
+			var ids = [t0, t0 + 1, t0 + 2]
+			var a = Vector3(p[t0 * 3], p[t0 * 3 + 1], p[t0 * 3 + 2]); var b = Vector3(p[t0 * 3 + 3], p[t0 * 3 + 4], p[t0 * 3 + 5]); var c = Vector3(p[t0 * 3 + 6], p[t0 * 3 + 7], p[t0 * 3 + 8])
+			if (c - a).cross(b - a).dot(Vector3(nn[t0 * 3], nn[t0 * 3 + 1], nn[t0 * 3 + 2])) < 0.0:
+				ids = [t0, t0 + 2, t0 + 1]; bsp_flipped += 1
+			for i in ids:
+				st.set_normal(Vector3(nn[i * 3], nn[i * 3 + 1], nn[i * 3 + 2]))
+				st.set_uv(Vector2(uv[i * 2], uv[i * 2 + 1]))
+				if luv.size() > i * 2 + 1: st.set_uv2(Vector2(luv[i * 2], luv[i * 2 + 1]))
+				st.add_vertex(Vector3(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]))
 		st.generate_tangents()
 		var mi = MeshInstance3D.new(); mi.mesh = st.commit(); bsp_root.add_child(mi); mi.owner = root
 		var info = g.get("mat")
@@ -127,7 +134,7 @@ func _init():
 		shape.backface_collision = true; cs.shape = shape
 		body.add_child(cs); mi.add_child(body); body.owner = root; cs.owner = root
 		tris += p.size() / 9
-	print("BSP: %d triangles in %d materials" % [tris, bsp_root.get_child_count()])
+	print("BSP: %d triangles in %d materials, %d triangles turned to face their normal" % [tris, bsp_root.get_child_count(), bsp_flipped])
 	# invisible walls (BlockingVolume brushes are 2 m cubes scaled by the actor)
 	for o in data.get("objects", []):
 		if o["cls"] == "BlockingVolume":
@@ -288,7 +295,7 @@ func _make_light(l, med_cd: float) -> Light3D:
 			var d = DirectionalLight3D.new(); lt = d; lt.light_energy = clampf(float(l.get("intensity", 3.14)) / PI, 0.0, 2.0); light_stats["sun"] += 1
 		_: return null
 	lt.light_color = Color(float(c[0]), float(c[1]), float(c[2]))
-	lt.shadow_enabled = false
+	lt.shadow_enabled = false; lt.set_meta("ue_shadow", bool(l.get("shadows", true)))
 	lt.name = str(l["name"]).validate_node_name()
 	var t = _xf(l["xf"])
 	lt.transform = Transform3D(t.basis.orthonormalized() * Basis(Vector3.UP, -PI / 2), t.origin)

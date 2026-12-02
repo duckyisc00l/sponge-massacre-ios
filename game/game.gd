@@ -460,12 +460,13 @@ func apply_quality(q):
 	# phones run hot at 120 Hz with dozens of lights: cap the frame rate and draw at a lower resolution, then scale up
 	var vp = get_viewport()
 	match q:
-		"Low": vp.scaling_3d_scale = 0.55; vp.msaa_3d = Viewport.MSAA_DISABLED; flashlight.shadow_enabled = false; cam.far = 60.0; max_lights = 4
-		"Medium": vp.scaling_3d_scale = 0.7; vp.msaa_3d = Viewport.MSAA_DISABLED; flashlight.shadow_enabled = true; cam.far = 120.0; max_lights = 6
-		_: vp.scaling_3d_scale = 0.85; vp.msaa_3d = Viewport.MSAA_2X; flashlight.shadow_enabled = true; cam.far = 300.0; max_lights = 8
+		"Low": vp.scaling_3d_scale = 0.55; vp.msaa_3d = Viewport.MSAA_DISABLED; flashlight.shadow_enabled = false; cam.far = 60.0; max_lights = 4; max_shadows = 0
+		"Medium": vp.scaling_3d_scale = 0.7; vp.msaa_3d = Viewport.MSAA_DISABLED; flashlight.shadow_enabled = true; cam.far = 120.0; max_lights = 6; max_shadows = 1
+		_: vp.scaling_3d_scale = 0.85; vp.msaa_3d = Viewport.MSAA_2X; flashlight.shadow_enabled = true; cam.far = 300.0; max_lights = 8; max_shadows = 2
 
 # Only the lamps nearest the player are switched on (each extra light is another drawing pass on a phone)
 var max_lights := 8
+var max_shadows := 2
 var light_t := 0.0
 var level_lights := []
 func _cull_lights(dt):
@@ -483,7 +484,10 @@ func _cull_lights(dt):
 		if d < r + 4.0: cand.append([d, l])
 		else: l.visible = false
 	cand.sort_custom(func(x, y): return x[0] < y[0])
-	for i in cand.size(): cand[i][1].visible = i < max_lights
+	for i in cand.size():
+		cand[i][1].visible = i < max_lights
+		# Unreal's stationary lamps cast shadows; on a phone only the nearest ones do
+		cand[i][1].shadow_enabled = i < max_shadows and cand[i][1].get_meta("ue_shadow", false)
 
 # ---------- helpers ----------
 static func _v(a): return Vector3(a[0], a[1], a[2])
