@@ -177,7 +177,7 @@ func _init():
 	var scene = PackedScene.new(); scene.pack(root)
 	ResourceSaver.save(scene, "res://level.tscn")
 	print("MATERIALS: ", mat_stats)
-	print("LIGHTMAPS: ", lm_stats)
+	print("LIGHTMAPS: ", lm_stats, " tiled materials: ", tiled_mats)
 	print("ANIMATIONS: ", anim_stats)
 	print("LEVEL BUILT: placed %d meshes, %d actors, %d collision shapes, %d lights, missing %d files" % [placed, actors.size(), shapes, nl, missing.size()])
 	for k in missing.keys().slice(0, 10): print("  missing ", k)
@@ -197,7 +197,7 @@ func _materials(mi: MeshInstance3D, mats: Array):
 			if own is BaseMaterial3D: mi.set_surface_override_material(i, _two_sided(own))
 			continue
 		# several packages reuse names such as "02_-_Default" (SpongeBob's and Squidward's houses): key on the looks too
-		var key = "%s|%s|%s" % [info.get("name", ""), info.get("tex"), info.get("col")]
+		var key = "%s|%s|%s|%s" % [info.get("name", ""), info.get("tex"), info.get("col"), info.get("sc")]
 		if not matcache.has(key):
 			var m: StandardMaterial3D = null
 			var t = info.get("tex")
@@ -205,11 +205,14 @@ func _materials(mi: MeshInstance3D, mats: Array):
 				var p = "res://assets/tex/" + str(t).trim_prefix("/") + ".png"
 				if ResourceLoader.exists(p):
 					m = StandardMaterial3D.new(); m.albedo_texture = load(p); m.resource_name = key
-			if m == null and key == "WorldGridMaterial":
+			if m == null and str(info.get("name", "")) == "WorldGridMaterial":
 				m = StandardMaterial3D.new(); m.albedo_texture = _world_grid(); m.resource_name = key
 			if m == null and info.get("col") != null:
 				var c = info["col"]; m = StandardMaterial3D.new(); m.albedo_color = Color(c[0], c[1], c[2]).linear_to_srgb(); m.resource_name = key
 			if m: m.roughness = 0.85; m.cull_mode = BaseMaterial3D.CULL_DISABLED   # Unreal draws these two-sided
+			if m:
+				var tl = _tiling(info)
+				if tl != Vector2.ONE: m.uv1_scale = Vector3(tl.x, tl.y, 1.0); tiled_mats += 1
 			matcache[key] = m
 		var mm = matcache[key]
 		if mm and (not own_tex or mm.albedo_texture != null):
@@ -255,6 +258,23 @@ void fragment() {
 		q.transform = Transform3D(xf.basis.orthonormalized() * Basis(Vector3.UP, PI / 2), xf.origin)   # actor nodes sit at the origin
 		q.visible = bool(d.get("visible", true)); n += 1
 	print("DECALS: ", n)
+
+# a material instance's tiling, from its scalar parameters (UTiling/VTiling, Tiling, UV Scale ...)
+static func _tiling(info) -> Vector2:
+	var sc = info.get("sc") if info else null
+	if sc == null: return Vector2.ONE
+	var t = Vector2.ONE; var found = false
+	for k in sc:
+		var n = str(k).to_lower()
+		if n.contains("normal") or n.contains("rough") or n.contains("spec") or n.contains("metal") or n.begins_with("#"): continue
+		if not (n.contains("til") or n.contains("uv") or n.contains("repeat") or n == "scale" or n.contains("texture scale")): continue
+		var v = float(sc[k])
+		if v <= 0.0: continue
+		if n.begins_with("u") and not n.begins_with("uv"): t.x = v
+		elif n.begins_with("v"): t.y = v
+		else: t = Vector2(v, v)
+		found = true
+	return t if found else Vector2.ONE
 
 # Unreal's default grey grid (the floors in this game use it)
 var _grid_tex: Texture2D
@@ -374,6 +394,7 @@ func make_animation(d: Dictionary, sk: Skeleton3D, base: Node) -> Animation:
 # ---- baked lighting (Unreal lightmaps) ----
 var lm_shader: Shader = null
 var lm_mats := {}
+var tiled_mats := 0
 var lm_samples := []
 var lm_images := {}
 # Unreal's baked brightness at the middle of a mesh's lightmap area (UE4 HQ decode, facing up), for the exposure
@@ -407,12 +428,13 @@ func _lightmap(mi: MeshInstance3D, lm) -> bool:
 		var src = mi.get_surface_override_material(i)
 		if src == null: src = mi.mesh.surface_get_material(i)
 		var tex: Texture2D = null; var col = Color.WHITE
-		if src is BaseMaterial3D: tex = src.albedo_texture; col = src.albedo_color
+		var uvs = Vector2.ONE
+		if src is BaseMaterial3D: tex = src.albedo_texture; col = src.albedo_color; uvs = Vector2(src.uv1_scale.x, src.uv1_scale.y)
 		var sc = lm["scale"]; var bi = lm["bias"]; var sv = lm["sv"]; var av = lm["av"]
-		var key = "%s|%s|%s|%s|%s|%s|%s" % [tex.resource_path if tex else "", col, p, sc, bi, sv, av]
+		var key = "%s|%s|%s|%s|%s|%s|%s|%s" % [tex.resource_path if tex else "", col, p, sc, bi, sv, av, uvs]
 		if not lm_mats.has(key):
 			var m = ShaderMaterial.new(); m.shader = lm_shader
-			m.set_shader_parameter("albedo_color", col); m.set_shader_parameter("use_tex", tex != null)
+			m.set_shader_parameter("albedo_color", col); m.set_shader_parameter("use_tex", tex != null); m.set_shader_parameter("uv_scale", uvs)
 			if tex: m.set_shader_parameter("albedo_tex", tex)
 			m.set_shader_parameter("lightmap_tex", load(p))
 			m.set_shader_parameter("lm_sb", Vector4(sc[0], sc[1], bi[0], bi[1]))

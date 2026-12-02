@@ -606,7 +606,18 @@ static List<object?> Mats(CUE4Parse.UE4.Objects.UObject.FPackageIndex?[]? over, 
             catch { }
         if (tex == null && col == null && Dbg.MatDump.Count < 40 && !Dbg.MatDump.ContainsKey(m.Name))
             try { Dbg.MatDump[m.Name] = Newtonsoft.Json.JsonConvert.SerializeObject(m, Newtonsoft.Json.Formatting.Indented); } catch (Exception ex) { Dbg.MatDump[m.Name] = ex.Message; }
-        res.Add(new { name = m.Name, tex = tex?.Split('.')[0], col });
+        // scalar parameters (tiling and the like) as the material instance sets them
+        var sc = new Dictionary<string, float>();
+        foreach (var kv in prm.Scalars) sc[kv.Key] = kv.Value;
+        try
+        {
+            if (m.TryGetValue(out CUE4Parse.UE4.Assets.Objects.FStructFallback ced2, "CachedExpressionData")
+                && ced2.TryGetValue(out CUE4Parse.UE4.Assets.Objects.FStructFallback pars2, "Parameters")
+                && pars2.TryGetValue(out float[] svals, "ScalarValues"))
+                for (var i = 0; i < svals.Length; i++) sc.TryAdd($"#{i}", svals[i]);
+        }
+        catch { }
+        res.Add(new { name = m.Name, tex = tex?.Split('.')[0], col, sc = sc.Count > 0 ? sc : null, parent = (m as CUE4Parse.UE4.Assets.Exports.Material.UMaterialInstance)?.Parent?.Name });
     }
     return res;
 }

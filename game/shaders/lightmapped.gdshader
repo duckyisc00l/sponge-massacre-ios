@@ -7,6 +7,7 @@ render_mode cull_disabled, specular_disabled;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform bool use_tex = false;
+uniform vec2 uv_scale = vec2(1.0);   // the material instance's tiling parameter
 uniform sampler2D lightmap_tex : filter_linear, repeat_disable;
 uniform float lm_gain = 1.0;
 uniform vec4 lm_sb = vec4(1.0, 1.0, 0.0, 0.0);   // coordinate scale (xy) and bias (zw)
@@ -17,7 +18,7 @@ uniform vec4 lm_a1 = vec4(0.0);
 
 void fragment() {
 	vec3 base = albedo_color.rgb;
-	if (use_tex) base *= texture(albedo_tex, UV).rgb;
+	if (use_tex) base *= texture(albedo_tex, UV * uv_scale).rgb;
 	vec2 c = UV2 * lm_sb.xy + lm_sb.zw;
 	vec4 l0 = texture(lightmap_tex, vec2(c.x, c.y * 0.5));
 	vec4 l1 = texture(lightmap_tex, vec2(c.x, c.y * 0.5 + 0.5));
