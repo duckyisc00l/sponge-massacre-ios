@@ -136,33 +136,54 @@ func _player():
 		for c in gun.get_children(): gun.remove_child(c); holder.add_child(c)
 		gun.add_child(holder)
 		var sz = box.size
-		# orient by the parts themselves: the magazine is below the body (grip down), the hammer is at the back
-		var parts = {}
-		for mi in holder.find_children("*", "MeshInstance3D", true, false):
-			var nm = mi.get_parent().name if not str(mi.name).begins_with("Beretta") else mi.name
-			for k in ["Body", "Magazine", "Hammer"]:
-				if str(nm).contains(k) or str(mi.name).contains(k):
-					parts[k] = (gun.global_transform.affine_inverse() * mi.global_transform) * mi.get_aabb().get_center()
 		var scale_fix = clampf(0.3 / max(max(sz.x, max(sz.y, sz.z)), 0.001), 0.2, 5.0)   # as big in view as the original's
 		# the original's pistol is near-black gunmetal (store-page screenshots), and it moves, so no baked light on it
 		var gm = StandardMaterial3D.new(); gm.albedo_color = Color(0.045, 0.045, 0.05); gm.metallic = 0.6; gm.roughness = 0.35
 		for mi in holder.find_children("*", "MeshInstance3D", true, false):
 			mi.material_override = gm
-		if parts.has("Body") and parts.has("Magazine") and parts.has("Hammer"):
-			var down = (parts["Magazine"] - parts["Body"]).normalized()
-			var gfwd = parts["Body"] - parts["Hammer"]; gfwd = (gfwd - down * gfwd.dot(down)).normalized()
-			var up_s = -down; var back_s = -gfwd; var right_s = up_s.cross(back_s).normalized()
-			holder.basis = (Basis(Vector3.RIGHT, PI) * Basis(right_s, up_s, back_s).inverse()).scaled(Vector3.ONE * scale_fix)   # the part names put it upside down and backwards: turn it over
-		else:
-			if sz.x > sz.z: holder.rotation.y = PI / 2
-			holder.scale = Vector3.ONE * scale_fix
+		# Orient by the pistol's own shape (the part names proved unreliable): in the main part's own frame the
+		# longest side is the barrel and the next longest the height; the grip is the half of the height that covers
+		# only part of the length (the slide runs the whole length), and the grip sits at the back of the barrel
+		var ref: MeshInstance3D = null; var best_n = -1
+		var all_mi = holder.find_children("*", "MeshInstance3D", true, false)
+		for mi in all_mi:
+			if mi.mesh == null: continue
+			var nv = 0
+			for si in mi.mesh.get_surface_count(): nv += mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX].size()
+			if nv > best_n: best_n = nv; ref = mi
+		var gi = gun.global_transform.affine_inverse()
+		var t_ref: Transform3D = gi * ref.global_transform
+		var pts := PackedVector3Array()
+		for mi in all_mi:
+			if mi.mesh == null: continue
+			var t = t_ref.affine_inverse() * gi * mi.global_transform
+			for si in mi.mesh.get_surface_count():
+				for v in mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]: pts.append(t * v)
+		var lo = pts[0]; var hi = pts[0]
+		for v in pts: lo = lo.min(v); hi = hi.max(v)
+		var ext = hi - lo; var mid = (lo + hi) * 0.5
+		var ax = [0, 1, 2]; ax.sort_custom(func(p, q): return ext[p] > ext[q])
+		var la: int = ax[0]; var ha: int = ax[1]
+		var span = [[1e9, -1e9], [1e9, -1e9]]; var cen = [0.0, 0.0]; var cnt = [0, 0]   # length covered by each half of the height
+		for v in pts:
+			var side = 0 if v[ha] < mid[ha] else 1
+			span[side][0] = min(span[side][0], v[la]); span[side][1] = max(span[side][1], v[la]); cen[side] += v[la]; cnt[side] += 1
+		var grip = 0 if span[0][1] - span[0][0] < span[1][1] - span[1][0] else 1
+		var up_l = Vector3.ZERO; up_l[ha] = 1.0 if grip == 0 else -1.0
+		var grip_c = cen[grip] / max(cnt[grip], 1)
+		var fwd_l = Vector3.ZERO; fwd_l[la] = 1.0 if grip_c < mid[la] else -1.0   # the grip is at the back
+		var f = (t_ref.basis * fwd_l).normalized(); var u = (t_ref.basis * up_l); u = (u - f * u.dot(f)).normalized()
+		var bk = -f; var r = u.cross(bk).normalized()
+		holder.basis = Basis(r, u, bk).inverse().orthonormalized().scaled(Vector3.ONE * scale_fix)
+		print("SHOT gun axes: length %d height %d grip half %d, ext %s" % [la, ha, grip, ext])
 		var centre = holder.transform * box.get_center()
-		holder.position = Vector3(0.13, -0.1, -0.42) - centre
+		var at = Vector3(0.17, -0.15, -0.45)
+		holder.position = at - centre
 		# held like the original: bottom right, barrel pointing into the screen, angled in towards the middle
-		var turn = Basis(Vector3.UP, deg_to_rad(15.0)) * Basis(Vector3.RIGHT, deg_to_rad(5.0))   # from the lab's turn test: the parts already point in; angle it towards the middle like the original
+		var turn = Basis(Vector3.UP, deg_to_rad(12.0)) * Basis(Vector3.RIGHT, deg_to_rad(4.0))
 		if main.lab.has("LAB_GUNROT"):   # lab: try a turn (degrees about x, y, z)
 			var g = main.lab["LAB_GUNROT"].split(","); turn = Basis.from_euler(Vector3(deg_to_rad(float(g[0])), deg_to_rad(float(g[1])), deg_to_rad(float(g[2]))))
-		holder.transform = Transform3D(turn, Vector3(0.13, -0.1, -0.42)) * Transform3D(Basis.IDENTITY, -Vector3(0.13, -0.1, -0.42)) * holder.transform
+		holder.transform = Transform3D(turn, at) * Transform3D(Basis.IDENTITY, -at) * holder.transform
 		print("SHOT gun: size %s, scale %.2f" % [sz, scale_fix])
 	if gun.get_child_count() == 0:   # fallback position if the pistol parts are missing
 		var b = MeshInstance3D.new(); var bm = BoxMesh.new(); bm.size = Vector3(0.05, 0.1, 0.22); b.mesh = bm
