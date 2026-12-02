@@ -93,7 +93,7 @@ func _init():
 			if tp != "" and ResourceLoader.exists(tp):
 				# the landscape material tiles its texture over the world (about every 4 m here)
 				sand.albedo_color = Color.WHITE; sand.albedo_texture = load(tp)
-				sand.uv1_triplanar = true; sand.uv1_world_triplanar = true; sand.uv1_scale = Vector3.ONE * 0.25
+				sand.uv1_triplanar = true; sand.uv1_world_triplanar = true; sand.uv1_scale = Vector3.ONE / 3.0   # TexturesCom "3x3": a 3 m square of sand
 				print("LANDSCAPE: material ", lmats[0].get("name"), " texture ", tp)
 			elif lmats[0].get("col") != null:
 				var lc = lmats[0]["col"]; sand.albedo_color = Color(lc[0], lc[1], lc[2]).linear_to_srgb()

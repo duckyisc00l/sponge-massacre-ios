@@ -83,7 +83,8 @@ func _environment():
 	var sky = Sky.new(); var sm = ProceduralSkyMaterial.new()
 	sm.sky_top_color = Color.html("33323F"); sm.sky_horizon_color = Color.html("A9665E"); sm.sky_energy_multiplier = 0.35
 	sm.ground_bottom_color = Color(0, 0, 0); sm.ground_horizon_color = Color.html("A9665E"); sm.sun_angle_max = 0.0
-	sky.sky_material = sm; e.sky = sky; e.background_mode = Environment.BG_SKY
+	sky.sky_material = sm; e.sky = sky
+	e.background_mode = Environment.BG_COLOR; e.background_color = Color.BLACK   # the store screenshots show a black night sky
 	# the original is lit by baked lightmaps, which don't carry over: a soft blue-grey fill light stands in for them
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.62, 0.66, 0.75); e.ambient_light_energy = 1.0
 	# ExponentialHeightFog: density 0.05, black inscattering (Unreal: exp2(-0.05/1000 per cm) = Godot exp(-0.0035 per m))
@@ -93,7 +94,7 @@ func _environment():
 	_post_overlay()
 	if int(level.get_meta("lightmapped", 0)) > 100:
 		# the walls and props carry Unreal's own baked lighting plus the level's live lights; a faint fill only lifts the characters
-		e.ambient_light_energy = 0.12; e.ambient_light_color = Color(0.55, 0.58, 0.66)
+		e.ambient_light_energy = 0.3; e.ambient_light_color = Color(0.55, 0.58, 0.66)   # the stationary SkyLight: ceilings and walls stay faintly visible
 	env.environment = e; add_child(env)
 	if int(level.get_meta("lightmapped", 0)) <= 100:
 		var sun = DirectionalLight3D.new(); sun.light_energy = 0.7; sun.light_color = Color(0.75, 0.82, 1.0)
@@ -141,7 +142,11 @@ func _player():
 			for k in ["Body", "Magazine", "Hammer"]:
 				if str(nm).contains(k) or str(mi.name).contains(k):
 					parts[k] = (gun.global_transform.affine_inverse() * mi.global_transform) * mi.get_aabb().get_center()
-		var scale_fix = clampf(0.22 / max(max(sz.x, max(sz.y, sz.z)), 0.001), 0.2, 5.0)   # a pistol about 22 cm long
+		var scale_fix = clampf(0.3 / max(max(sz.x, max(sz.y, sz.z)), 0.001), 0.2, 5.0)   # as big in view as the original's
+		# the original's pistol is near-black gunmetal (store-page screenshots), and it moves, so no baked light on it
+		var gm = StandardMaterial3D.new(); gm.albedo_color = Color(0.045, 0.045, 0.05); gm.metallic = 0.6; gm.roughness = 0.35
+		for mi in holder.find_children("*", "MeshInstance3D", true, false):
+			mi.material_override = gm
 		if parts.has("Body") and parts.has("Magazine") and parts.has("Hammer"):
 			var down = (parts["Magazine"] - parts["Body"]).normalized()
 			var gfwd = parts["Body"] - parts["Hammer"]; gfwd = (gfwd - down * gfwd.dot(down)).normalized()
@@ -151,7 +156,10 @@ func _player():
 			if sz.x > sz.z: holder.rotation.y = PI / 2
 			holder.scale = Vector3.ONE * scale_fix
 		var centre = holder.transform * box.get_center()
-		holder.position = Vector3(0.17, -0.17, -0.38) - centre
+		holder.position = Vector3(0.2, -0.24, -0.42) - centre
+		# held like the original: bottom right, the barrel angled in towards the middle of the screen
+		var turn = Basis(Vector3.UP, deg_to_rad(10.0)) * Basis(Vector3.RIGHT, deg_to_rad(4.0))
+		holder.transform = Transform3D(turn, Vector3(0.2, -0.24, -0.42)) * Transform3D(Basis.IDENTITY, -Vector3(0.2, -0.24, -0.42)) * holder.transform
 		print("SHOT gun: size %s, scale %.2f" % [sz, scale_fix])
 	if gun.get_child_count() == 0:   # fallback position if the pistol parts are missing
 		var b = MeshInstance3D.new(); var bm = BoxMesh.new(); bm.size = Vector3(0.05, 0.1, 0.22); b.mesh = bm
