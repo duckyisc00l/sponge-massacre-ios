@@ -159,7 +159,7 @@ func _player():
 		var centre = holder.transform * box.get_center()
 		holder.position = Vector3(0.13, -0.1, -0.42) - centre
 		# held like the original: bottom right, barrel pointing into the screen, angled in towards the middle
-		var turn = Basis(Vector3.UP, deg_to_rad(10.0)) * Basis(Vector3.RIGHT, PI / 2) * Basis(Vector3.UP, PI)   # stood on its muzzle: tip it forward
+		var turn = Basis(Vector3.UP, PI)   # picked from the lab's turn test against the store screenshot: seen from behind, slide up, aimed in
 		if main.lab.has("LAB_GUNROT"):   # lab: try a turn (degrees about x, y, z)
 			var g = main.lab["LAB_GUNROT"].split(","); turn = Basis.from_euler(Vector3(deg_to_rad(float(g[0])), deg_to_rad(float(g[1])), deg_to_rad(float(g[2]))))
 		holder.transform = Transform3D(turn, Vector3(0.13, -0.1, -0.42)) * Transform3D(Basis.IDENTITY, -Vector3(0.13, -0.1, -0.42)) * holder.transform
