@@ -260,7 +260,10 @@ void fragment() {
 	print("DECALS: ", n)
 
 # a material instance's tiling, from its scalar parameters (UTiling/VTiling, Tiling, UV Scale ...)
+# tiling that lives inside a parent material's shader (not exported): measured against the store-page screenshots
+const TILING_SEEN := {"WallRed_Mat_Inst": 4.0}
 static func _tiling(info) -> Vector2:
+	if info and TILING_SEEN.has(str(info.get("name", ""))): return Vector2.ONE * TILING_SEEN[str(info["name"])]
 	var sc = info.get("sc") if info else null
 	if sc == null: return Vector2.ONE
 	var t = Vector2.ONE; var found = false

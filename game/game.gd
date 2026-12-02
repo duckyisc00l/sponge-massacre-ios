@@ -94,7 +94,7 @@ func _environment():
 	_post_overlay()
 	if int(level.get_meta("lightmapped", 0)) > 100:
 		# the walls and props carry Unreal's own baked lighting plus the level's live lights; a faint fill only lifts the characters
-		e.ambient_light_energy = 0.3; e.ambient_light_color = Color(0.55, 0.58, 0.66)   # the stationary SkyLight: ceilings and walls stay faintly visible
+		e.ambient_light_energy = 0.18; e.ambient_light_color = Color(0.55, 0.58, 0.66)   # the stationary SkyLight: ceilings and walls stay faintly visible
 	env.environment = e; add_child(env)
 	if int(level.get_meta("lightmapped", 0)) <= 100:
 		var sun = DirectionalLight3D.new(); sun.light_energy = 0.7; sun.light_color = Color(0.75, 0.82, 1.0)
@@ -156,10 +156,10 @@ func _player():
 			if sz.x > sz.z: holder.rotation.y = PI / 2
 			holder.scale = Vector3.ONE * scale_fix
 		var centre = holder.transform * box.get_center()
-		holder.position = Vector3(0.2, -0.13, -0.42) - centre
+		holder.position = Vector3(0.13, -0.1, -0.42) - centre
 		# held like the original: bottom right, the barrel angled in towards the middle of the screen
 		var turn = Basis(Vector3.UP, deg_to_rad(10.0)) * Basis(Vector3.RIGHT, deg_to_rad(4.0))
-		holder.transform = Transform3D(turn, Vector3(0.2, -0.13, -0.42)) * Transform3D(Basis.IDENTITY, -Vector3(0.2, -0.13, -0.42)) * holder.transform
+		holder.transform = Transform3D(turn, Vector3(0.13, -0.1, -0.42)) * Transform3D(Basis.IDENTITY, -Vector3(0.13, -0.1, -0.42)) * holder.transform
 		print("SHOT gun: size %s, scale %.2f" % [sz, scale_fix])
 	if gun.get_child_count() == 0:   # fallback position if the pistol parts are missing
 		var b = MeshInstance3D.new(); var bm = BoxMesh.new(); bm.size = Vector3(0.05, 0.1, 0.22); b.mesh = bm
