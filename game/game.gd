@@ -19,7 +19,7 @@ var level: Node3D
 var objs := {}                 # actor name -> object entry from level.json
 var player: CharacterBody3D
 var cam: Camera3D
-const FLASH := 3.0
+const FLASH := 2.0
 var gun: Node3D
 var flashlight: SpotLight3D
 var touch                      # touch.gd overlay
@@ -159,7 +159,7 @@ func _player():
 		var centre = holder.transform * box.get_center()
 		holder.position = Vector3(0.13, -0.1, -0.42) - centre
 		# held like the original: bottom right, barrel pointing into the screen, angled in towards the middle
-		var turn = Basis(Vector3.UP, deg_to_rad(10.0)) * Basis(Vector3.RIGHT, -PI / 2)
+		var turn = Basis(Vector3.UP, deg_to_rad(10.0) + PI)   # the parts face the camera: turn them round
 		holder.transform = Transform3D(turn, Vector3(0.13, -0.1, -0.42)) * Transform3D(Basis.IDENTITY, -Vector3(0.13, -0.1, -0.42)) * holder.transform
 		print("SHOT gun: size %s, scale %.2f" % [sz, scale_fix])
 	if gun.get_child_count() == 0:   # fallback position if the pistol parts are missing
