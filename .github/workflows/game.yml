@@ -41,7 +41,7 @@ jobs:
       - name: Assets (CUE4Parse)
         run: |
           git clone -q --depth 1 https://github.com/FabianFG/CUE4Parse c4p
-          dotnet run -c Release --project ci/unreal/ue2godot -- "$PAKS" "$EGAME" export SpongeMassacre/Content 2>&1 | grep -vE "^\s*$" | tail -60 > out/ue2godot.log
+          dotnet run -c Release --project ci/unreal/ue2godot -- "$PAKS" "$EGAME" export SpongeMassacre/Content 2>&1 | grep -vE "^\s*$" | tail -60 > out/ue2godot.log; [ -d export/meshes ] || { echo "ue2godot failed:"; tail -40 out/ue2godot.log; exit 1; }
           grep -E "sounds exported|meshes exported|textures exported|animations exported|anim |landscape|BSP|lightmaps" out/ue2godot.log | tee out/assets.md
           A=game/assets; mkdir -p $A/fonts
           mv export/meshes $A/meshes; mv export/tex $A/tex; mv export/sounds $A/sounds; mv export/anims $A/anims 2>/dev/null || mkdir -p $A/anims
